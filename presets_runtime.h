@@ -25,13 +25,30 @@ static void (*pm_update_stats)(void *,const void *,bool,void *);
 static bool (*pm_begin)(const char *,bool *,int);
 static void (*pm_end)(void),(*pm_text)(const char *,...),(*pm_same_line)(float,float),(*pm_end_child)(void);
 static bool (*pm_button_ex)(const char *,const PM_Vec2 *,int);
+static bool (*pm_button_fn)(const char *,const PM_Vec2 *);
 static bool (*pm_input)(const char *,const char *,char *,int,const PM_Vec2 *,int,void *,void *);
 static bool (*pm_selectable)(const char *,bool,int,const PM_Vec2 *);
 static bool (*pm_begin_child)(const char *,unsigned,const PM_Vec2 *,bool,int);
 static unsigned char *pm_live_roster;
 static void *pm_live_selected;
 static const void *pm_live_squad;
-static bool pm_button(const char *label) {const PM_Vec2 size={0,0};return pm_button_ex(label,&size,0);}
+/* DK2 1.12 exposes ButtonEx; 1.13 exposes Button instead. Both calls
+ * pass ImVec2 by reference. ButtonEx is used only with default flags. */
+static bool pm_button(const char *label) {
+    const PM_Vec2 size={0,0};
+    if(pm_button_fn)return pm_button_fn(label,&size);
+    return pm_button_ex?pm_button_ex(label,&size,0):false;
+}
+static bool pm_bind_button(void) {
+    pm_button_fn=(bool (*)(const char *,const PM_Vec2 *))loader->ResolveSymbol("ImGui::Button");
+    pm_button_ex=(bool (*)(const char *,const PM_Vec2 *,int))loader->ResolveSymbol("ImGui::ButtonEx");
+    if(!pm_button_fn&&!pm_button_ex) {
+        loader->Log("GMO compatibility: neither ImGui::Button nor ImGui::ButtonEx resolved");
+        return false;
+    }
+    loader->Log("GMO compatibility: using %s",pm_button_fn?"ImGui::Button":"ImGui::ButtonEx");
+    return true;
+}
 static void *pm_pointer(const void *p,int off) {void *v;memcpy(&v,(const unsigned char *)p+off,sizeof v);return v;}
 static bool pm_read_static(const void *p,int off,char *out,size_t capacity) {
     const char *text=(const char *)p+off;
@@ -294,47 +311,47 @@ static void pm_layout_loaded(void) {
         loader->Log("Could not bind the loadout preset button.");
 }
 static bool init_presets(void) {
-    pm_game_gui=loader->ResolveSymbol("g_pGameGUI");
-    pm_gui_manager=loader->ResolveSymbol("g_pGUIManager");
-    void *input_update=loader->ResolveSymbol("GUIManager::UpdateInput");
-    pm_get_squad=(const void *(*)(const void *))loader->ResolveSymbol("Roster::GetSquadForTrooper");
-    pm_roster_save=(void (*)(void))loader->ResolveSymbol("Roster::Save");
-    pm_update_inventory=(void (*)(void *,void *))loader->ResolveSymbol("Customize_UpdateInventory");
-    pm_update_stats=(void (*)(void *,const void *,bool,void *))loader->ResolveSymbol("Customize_UpdateEquipmentRelatedStats");
-    pm_begin=(bool (*)(const char *,bool *,int))loader->ResolveSymbol("ImGui::Begin");
-    pm_end=(void (*)(void))loader->ResolveSymbol("ImGui::End");
-    pm_text=(void (*)(const char *,...))loader->ResolveSymbol("ImGui::Text");
-    pm_same_line=(void (*)(float,float))loader->ResolveSymbol("ImGui::SameLine");
-    pm_button_ex=(bool (*)(const char *,const PM_Vec2 *,int))loader->ResolveSymbol("ImGui::ButtonEx");
-    pm_input=(bool (*)(const char *,const char *,char *,int,const PM_Vec2 *,int,void *,void *))loader->ResolveSymbol("ImGui::InputTextEx");
-    pm_selectable=(bool (*)(const char *,bool,int,const PM_Vec2 *))loader->ResolveSymbol("ImGui::Selectable");
-    pm_begin_child=(bool (*)(const char *,unsigned,const PM_Vec2 *,bool,int))loader->ResolveSymbol("ImGui::BeginChildEx");
-    pm_end_child=(void (*)(void))loader->ResolveSymbol("ImGui::EndChild");
-    pm_gui_selected=loader->GetFieldOffset("GameGUI","m_pCustomizeSelection");
-    pm_gui_screen=loader->GetFieldOffset("GameGUI","m_pCustomizationScreen");
-    pm_squad_roster=loader->GetFieldOffset("Roster::Squad","roster");
-    pm_squad_count=loader->GetFieldOffset("Roster::Squad","numInRoster");
-    pm_squad_unit=loader->GetFieldOffset("Roster::Squad","unit");
-    pm_squad_name=loader->GetFieldOffset("Roster::Squad","name");
-    pm_class_offset=loader->GetFieldOffset("Roster::Trooper","className");
+    pm_game_gui=gmo_require_symbol("g_pGameGUI");
+    pm_gui_manager=gmo_require_symbol("g_pGUIManager");
+    void *input_update=gmo_require_symbol("GUIManager::UpdateInput");
+    pm_get_squad=(const void *(*)(const void *))gmo_require_symbol("Roster::GetSquadForTrooper");
+    pm_roster_save=(void (*)(void))gmo_require_symbol("Roster::Save");
+    pm_update_inventory=(void (*)(void *,void *))gmo_require_symbol("Customize_UpdateInventory");
+    pm_update_stats=(void (*)(void *,const void *,bool,void *))gmo_require_symbol("Customize_UpdateEquipmentRelatedStats");
+    pm_begin=(bool (*)(const char *,bool *,int))gmo_require_symbol("ImGui::Begin");
+    pm_end=(void (*)(void))gmo_require_symbol("ImGui::End");
+    pm_text=(void (*)(const char *,...))gmo_require_symbol("ImGui::Text");
+    pm_same_line=(void (*)(float,float))gmo_require_symbol("ImGui::SameLine");
+    bool button_available=pm_bind_button();
+    pm_input=(bool (*)(const char *,const char *,char *,int,const PM_Vec2 *,int,void *,void *))gmo_require_symbol("ImGui::InputTextEx");
+    pm_selectable=(bool (*)(const char *,bool,int,const PM_Vec2 *))gmo_require_symbol("ImGui::Selectable");
+    pm_begin_child=(bool (*)(const char *,unsigned,const PM_Vec2 *,bool,int))gmo_require_symbol("ImGui::BeginChildEx");
+    pm_end_child=(void (*)(void))gmo_require_symbol("ImGui::EndChild");
+    pm_gui_selected=gmo_require_field("GameGUI","m_pCustomizeSelection");
+    pm_gui_screen=gmo_require_field("GameGUI","m_pCustomizationScreen");
+    pm_squad_roster=gmo_require_field("Roster::Squad","roster");
+    pm_squad_count=gmo_require_field("Roster::Squad","numInRoster");
+    pm_squad_unit=gmo_require_field("Roster::Squad","unit");
+    pm_squad_name=gmo_require_field("Roster::Squad","name");
+    pm_class_offset=gmo_require_field("Roster::Trooper","className");
     if(!pm_game_gui || !pm_gui_manager || !input_update || !pm_get_squad || !pm_roster_save || !pm_update_inventory || !pm_update_stats || !pm_begin || !pm_end ||
-       !pm_text || !pm_same_line || !pm_button_ex || !pm_input || !pm_selectable || !pm_begin_child || !pm_end_child ||
+       !pm_text || !pm_same_line || !button_available || !pm_input || !pm_selectable || !pm_begin_child || !pm_end_child ||
        pm_gui_selected<0 || pm_gui_screen<0 || pm_squad_roster<0 || pm_squad_count<0 || pm_squad_unit<0 || pm_squad_name<0 ||
        pm_class_offset<0 ||
        (unsigned)string_offset+PM_TEXT>(unsigned)hash_offset)return false;
     for(int g=0;g<PM_EQUIPMENT;++g) {
         int64_t value;
-        if(loader->GetEnumValue("Inventory::eType",pm_slot_enums[g],&value)!=DK2ML_OK || value<0 ||
+        if(gmo_require_enum("Inventory::eType",pm_slot_enums[g],&value)!=DK2ML_OK || value<0 ||
            (uint64_t)inventory_offset+((uint64_t)value+1)*string_size>trooper_size)return false;
         pm_inventory_slots[g]=(int)value;
     }
     const char *flags[]={"ImGuiWindowFlags_AlwaysAutoResize","ImGuiWindowFlags_NoSavedSettings","ImGuiWindowFlags_NoCollapse"};
     for(unsigned i=0;i<sizeof flags/sizeof flags[0];++i) {
-        int64_t value;if(loader->GetEnumValue("ImGuiWindowFlags_",flags[i],&value)!=DK2ML_OK)return false;
+        int64_t value;if(gmo_require_enum("ImGuiWindowFlags_",flags[i],&value)!=DK2ML_OK)return false;
         pm_window_flags|=(int)value;
     }
     int64_t click;
-    if(loader->GetEnumValue("GUI::Item::eItemEventType","EVENT_CLICK",&click)!=DK2ML_OK)return false;
+    if(gmo_require_enum("GUI::Item::eItemEventType","EVENT_CLICK",&click)!=DK2ML_OK)return false;
     pm_click_event=(int)click;
     if(loader->CreateSafeHook(input_update,pm_gui_input_pre,NULL,NULL)!=DK2ML_OK || loader->EnableHook(input_update)!=DK2ML_OK)return false;
     return loader->Subscribe(DK2ML_EVENT_FRAME,pm_frame,NULL)==DK2ML_OK;
