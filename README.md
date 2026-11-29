@@ -12,7 +12,7 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 
 The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. To try the rebuilt DLL in-game, replace the DLL in the `native` folder of an existing GMO package while the game is closed. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
 
-## DK2 1.13 development port (0.5.10-dev)
+## DK2 1.13 development port (0.5.10)
 
 This branch addresses the documented ImGui Button/ButtonEx difference between DK2 1.12 and 1.13. Required symbols, fields, sizes and enum lookups log their names when unavailable. API 3 is unchanged. No native offsets or addresses have been guessed.
 
