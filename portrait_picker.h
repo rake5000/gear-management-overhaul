@@ -128,26 +128,26 @@ missing:
     pg_panel=NULL;loader->Log("Portrait picker controls were not available; original portrait arrows remain usable.");
 }
 static bool init_portraits(void) {
-    pg_texture_manager=loader->ResolveSymbol("g_textureManager");
-    pg_load_texture=(unsigned (*)(void *,const char *,bool))loader->ResolveSymbol("TextureManagerImpl::Load");
-    pg_set_texture=(void (*)(void *,unsigned))loader->ResolveSymbol("RenderObject2D::SetTexture");
-    pg_update_portrait=(void (*)(void *,void *))loader->ResolveSymbol("Customize_UpdatePortrait");
-    pg_deploy_update=(void (*)(void *))loader->ResolveSymbol("GameGUI::Deploy_Update");
-    pg_selection_offset=loader->GetFieldOffset("GameGUI","m_deploySelection");
-    pg_selection_roster=loader->GetFieldOffset("GameGUI::sDeploySlot","roster");
-    pg_list_offset=loader->GetFieldOffset("ObjectLibrary","m_humanPortraits");
-    pg_data_offset=loader->GetFieldOffset("List<sHumanPortrait>","m_list");
-    pg_count_offset=loader->GetFieldOffset("List<sHumanPortrait>","m_elements");
-    pg_tex_offset=loader->GetFieldOffset("sHumanPortrait","tex");
-    pg_unit_offset=loader->GetFieldOffset("sHumanPortrait","unit");
-    pg_class_offset=loader->GetFieldOffset("sHumanPortrait","className");
-    pg_gender_offset=loader->GetFieldOffset("sHumanPortrait","gender");
-    pg_id_offset=loader->GetFieldOffset("Roster::Trooper","id");
-    pg_id_tex=loader->GetFieldOffset("sHumanId","tex");
-    pg_id_hash=loader->GetFieldOffset("sHumanId","texHash");
-    pg_id_gender=loader->GetFieldOffset("sHumanId","gender");
-    pg_render_offset=loader->GetFieldOffset("GUI::StaticImage","m_renderObject");
-    pg_stride=loader->GetTypeSize("sHumanPortrait");
+    pg_texture_manager=gmo_require_symbol("g_textureManager");
+    pg_load_texture=(unsigned (*)(void *,const char *,bool))gmo_require_symbol("TextureManagerImpl::Load");
+    pg_set_texture=(void (*)(void *,unsigned))gmo_require_symbol("RenderObject2D::SetTexture");
+    pg_update_portrait=(void (*)(void *,void *))gmo_require_symbol("Customize_UpdatePortrait");
+    pg_deploy_update=(void (*)(void *))gmo_require_symbol("GameGUI::Deploy_Update");
+    pg_selection_offset=gmo_require_field("GameGUI","m_deploySelection");
+    pg_selection_roster=gmo_require_field("GameGUI::sDeploySlot","roster");
+    pg_list_offset=gmo_require_field("ObjectLibrary","m_humanPortraits");
+    pg_data_offset=gmo_require_field("List<sHumanPortrait>","m_list");
+    pg_count_offset=gmo_require_field("List<sHumanPortrait>","m_elements");
+    pg_tex_offset=gmo_require_field("sHumanPortrait","tex");
+    pg_unit_offset=gmo_require_field("sHumanPortrait","unit");
+    pg_class_offset=gmo_require_field("sHumanPortrait","className");
+    pg_gender_offset=gmo_require_field("sHumanPortrait","gender");
+    pg_id_offset=gmo_require_field("Roster::Trooper","id");
+    pg_id_tex=gmo_require_field("sHumanId","tex");
+    pg_id_hash=gmo_require_field("sHumanId","texHash");
+    pg_id_gender=gmo_require_field("sHumanId","gender");
+    pg_render_offset=gmo_require_field("GUI::StaticImage","m_renderObject");
+    pg_stride=gmo_require_size("sHumanPortrait");
     if(!pg_deploy_update || pg_selection_offset<0 || pg_selection_roster<0 || !pg_texture_manager || !pg_load_texture || !pg_set_texture || !pg_update_portrait || pg_list_offset<0 || pg_data_offset<0 ||
        pg_count_offset<0 || pg_tex_offset<0 || pg_unit_offset<0 || pg_class_offset<0 || pg_gender_offset<0 || pg_id_offset<0 ||
        pg_id_tex<0 || pg_id_hash<0 || pg_id_gender<0 || pg_render_offset<0 || !pg_stride ||
