@@ -1,8 +1,29 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include <stdbool.h>
 
-DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.9", "Rake5000", "", 112);
+DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.10-dev", "Rake5000", "", 113);
 static const DK2ML_API *loader;
+/* Initialization-only diagnostics. Never substitute unverified addresses or layouts. */
+static void *gmo_require_symbol(const char *name) {
+    void *p=loader->ResolveSymbol(name);
+    if(!p)loader->Log("GMO compatibility: missing symbol %s",name);
+    return p;
+}
+static int32_t gmo_require_field(const char *type,const char *field) {
+    int32_t offset=loader->GetFieldOffset(type,field);
+    if(offset<0)loader->Log("GMO compatibility: missing field %s::%s",type,field);
+    return offset;
+}
+static uint32_t gmo_require_size(const char *type) {
+    uint32_t size=loader->GetTypeSize(type);
+    if(!size)loader->Log("GMO compatibility: missing type size %s",type);
+    return size;
+}
+static DK2ML_Status gmo_require_enum(const char *type,const char *name,int64_t *value) {
+    DK2ML_Status result=loader->GetEnumValue(type,name,value);
+    if(result!=DK2ML_OK)loader->Log("GMO compatibility: missing enum %s::%s (status %d)",type,name,(int)result);
+    return result;
+}
 static void **object_library;
 static const void *(*get_equipment)(const void *, const char *);
 static bool (*can_use)(const void *, const void *);
@@ -90,28 +111,28 @@ static void copy_post(DK2ML_Regs *regs, void *user) {
 }
 
 static bool init_copying(void) {
-    void *copy = loader->ResolveSymbol("CopyTrooperLoadoutTo");
-    void *paste = loader->ResolveSymbol("GameGUI::Customize_OnPasteLoadout");
-    object_library = loader->ResolveSymbol("g_pObjectLibrary");
-    get_equipment = (const void *(*)(const void *, const char *))loader->ResolveSymbol("?GetEquipment@ObjectLibrary@@QEBAPEBVEquipment_Template@@PEBD@Z");
-    can_use = (bool (*)(const void *, const void *))loader->ResolveSymbol("CanEquipmentBeUsedBy");
-    inventory_offset = loader->GetFieldOffset("Roster::Trooper", "inventory");
-    string_offset = loader->GetFieldOffset("StaticString<48>", "m_szString");
-    hash_offset = loader->GetFieldOffset("StaticString<48>", "m_hash");
-    unlock_cost_offset = loader->GetFieldOffset("Equipment_Template", "unlockCostBH");
-    list_data_offset = loader->GetFieldOffset("List<StaticString<48> >", "m_list");
-    list_count_offset = loader->GetFieldOffset("List<StaticString<48> >", "m_elements");
-    string_size = loader->GetTypeSize("StaticString<48>");
-    trooper_size = loader->GetTypeSize("Roster::Trooper");
+    void *copy = gmo_require_symbol("CopyTrooperLoadoutTo");
+    void *paste = gmo_require_symbol("GameGUI::Customize_OnPasteLoadout");
+    object_library = gmo_require_symbol("g_pObjectLibrary");
+    get_equipment = (const void *(*)(const void *, const char *))gmo_require_symbol("?GetEquipment@ObjectLibrary@@QEBAPEBVEquipment_Template@@PEBD@Z");
+    can_use = (bool (*)(const void *, const void *))gmo_require_symbol("CanEquipmentBeUsedBy");
+    inventory_offset = gmo_require_field("Roster::Trooper", "inventory");
+    string_offset = gmo_require_field("StaticString<48>", "m_szString");
+    hash_offset = gmo_require_field("StaticString<48>", "m_hash");
+    unlock_cost_offset = gmo_require_field("Equipment_Template", "unlockCostBH");
+    list_data_offset = gmo_require_field("List<StaticString<48> >", "m_list");
+    list_count_offset = gmo_require_field("List<StaticString<48> >", "m_elements");
+    string_size = gmo_require_size("StaticString<48>");
+    trooper_size = gmo_require_size("Roster::Trooper");
     int64_t count;
     if (!copy || !paste || !object_library || !get_equipment || !can_use || inventory_offset < 0 ||
         string_offset < 0 || hash_offset < 0 || unlock_cost_offset < 0 || list_data_offset < 0 || list_count_offset < 0 ||
         !string_size || !trooper_size || (unsigned)hash_offset + sizeof(uint32_t) > string_size ||
-        loader->GetEnumValue("Inventory::eType", "NUM_VALUES", &count) != DK2ML_OK || count <= 0 ||
+        gmo_require_enum("Inventory::eType", "NUM_VALUES", &count) != DK2ML_OK || count <= 0 ||
         (uint64_t)inventory_offset + (uint64_t)count * string_size > trooper_size) return false;
     for (unsigned i = 0; i < sizeof slots / sizeof slots[0]; ++i) {
         int64_t slot;
-        if (loader->GetEnumValue("Inventory::eType", slot_names[i], &slot) != DK2ML_OK || slot < 0 || slot >= count) return false;
+        if (gmo_require_enum("Inventory::eType", slot_names[i], &slot) != DK2ML_OK || slot < 0 || slot >= count) return false;
         slots[i] = (int)slot;
     }
     if (loader->CreateSafeHook(paste, paste_pre, paste_post, NULL) != DK2ML_OK ||
@@ -152,6 +173,7 @@ static void check_layout(const DK2ML_Event *event, void *user) {
 DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api, const DK2ML_PluginInfo *info) {
     (void)info;
     loader = api;
+    api->Log("GMO compatibility: initializing for DK2 %u",api->GetGameVersion());
     if (!init_copying()) {
         api->Log("Extended paste initialization failed; no guessing of game layouts or addresses.");
         return 1;
@@ -165,6 +187,6 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api, const DK2ML_PluginInfo *
         return 3;
     }
     if (api->Subscribe(DK2ML_EVENT_GUI_LOADED, check_layout, NULL) != DK2ML_OK) return 1;
-    api->Log("Gear Management Overhaul v0.5.9 loaded. Modal preset input and cached library; portrait picker and extended paste retained.");
+    api->Log("Gear Management Overhaul v0.5.10-dev loaded. Modal preset input and cached library; portrait picker and extended paste retained.");
     return 0;
 }
