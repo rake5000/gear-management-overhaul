@@ -1,0 +1,83 @@
+<Mod title="Gear Management Overhaul" gameVersion="113" author="Rake5000" description="✅ THE EQUIPMENT SCREEN DOES NOT REQUIRE THE MODLOADER MODULE AND WORKS WITH THE LATEST UPDATE 1.13.
+
+⚠️ THE PRESET FEATURES DO REQUIRE THEM AND ARE CURRENTLY NOT WORKING WITH THE LATEST UPDATE 1.13.
+
+⚠️ DOOR KICKERS 2 WAS SURPRISINGLY UPDATED TO 1.13 AFTER MORE  THAN ONE YEAR OF NO UPDATES.
+
+⚠️ I&apos;M IN CONTACT WITH THE AUTHOR OF MODLOADER. HE&apos;S WORKING ON GETTING IT UPDATED AS SOON AS POSSIBE.
+
+⚠️ I&apos;M WORKING ON GETTING THIS MOD UPDATED AS SOON AS POSSIBLE.
+
+⚠️ BOTH REQUIRES REVERSE-ENGINEERING. IT&apos;S NOT TRIVIAL, WE&apos;RE ON IT.
+
+
+
+Thanks for your patience. 🙏
+
+
+
+[hr][/hr]
+
+
+
+[h1]Manage all your gear on one screen.
+
+Save and reuse loadouts across your roster.[/h1]
+
+I made Gear Management Overhaul because I wanted to spend less time switching menus and rebuilding the same loadouts. Set up an entire section, save it as a named preset, and restore each trooper’s loadout on another compatible section. For example, you can save [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3650250787]Blue Vector[/url]’s CHALK 1 and apply it to CHALK 2.
+
+
+
+[h1]What it adds[/h1]
+
+[list]
+
+[*][b]One-page equipment screen.[/b] Choose glasses, gloves, patches, and both extra equipment slots for Vector One and other mods using them alongside your regular gear.
+
+[*][b]Expanded copy and paste.[/b] Both extra equipment slots and all nine cosmetic slots carry over, including patches.
+
+[*][b]Named loadout presets.[/b] Save, apply, rename, and delete presets for individual troopers, sections, and whole units. Section and unit presets keep each member’s loadout separate. The preset list filters by unit type and compatible roles.
+
+[*][b]Portrait picker.[/b] Click the large trooper portrait to browse a grid and pick one directly. The default arrows still work, but you no longer have to click them 69 times to get the portrait you want.
+
+[/list]
+
+
+
+[h1]Requirements and compatibility[/h1]
+
+⚠️ DK2 Modloader is required for expanded copy/paste, presets, and the portrait picker. Follow the [url=https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players]DK2 Modloader installation instructions[/url].
+
+After enabling GMO, quit the game fully and relaunch it through Steam so the Modloader can load it.
+
+
+
+For camouflage options, I recommend using [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3286103408]In-Game Camouflage Selector[/url] alongside GMO. Enable [b]GMO last[/b] so Camo Selector provides the camouflage options and GMO provides the one-page equipment layout.
+
+
+
+You should disable [b]Trooper Toolbox[/b] when using GMO, since both cover the same equipment screen. If some mods like Dron&apos;s Armory &quot;force&quot; you to enable Trooper Toolbox, just activate GMO after Trooper Toobox and it should work just fine.
+
+
+
+[h1]Quick start[/h1]
+
+[list]
+
+[*]Click [b]Presets[/b] next to the copy and paste buttons, choose [b]Trooper[/b], [b]Section[/b], or [b]Unit[/b], and save under a name.
+
+[*]Select a saved preset in the same window and use the apply button for the scope you want.
+
+[/list]
+
+
+
+[h1]Credits[/h1]
+
+Huge thanks to [b]Sly[/b] for Trooper Toolbox, which inspired this overhaul, to [b]AnthonyNonStop[/b] for In-game Camo Selector, and special thanks to [b]gabrweu [/b]for creating Door Kickers 2 Modloader.
+
+
+
+[i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
+
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="0.5.11 - Fixes the overlap between the equipment grid and the operator name and rename pencil when using era&apos;s UI Enhancements. Keep era&apos;s mod enabled and load Gear Management Overhaul after it." languageMod="" tags="UI" ugcId="3844387255"/>

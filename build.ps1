@@ -23,4 +23,10 @@ if ($RunTests) {
     }
 }
 
+$package = Join-Path $build 'package'
+$gui = Join-Path $package 'gui'
+New-Item -ItemType Directory -Force -Path $gui | Out-Null
+Copy-Item -LiteralPath (Join-Path $source 'package\gui\equipment_picker.xml') -Destination $gui -Force
+Copy-Item -LiteralPath (Join-Path $source 'package\mod.xml') -Destination $package -Force
+
 Write-Output "Built $dll"
