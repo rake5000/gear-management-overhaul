@@ -80,4 +80,4 @@ Huge thanks to [b]Sly[/b] for Trooper Toolbox, which inspired this overhaul, to 
 
 [i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
 
-Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="0.5.11 - Fixes the overlap between the equipment grid and the operator name and rename pencil when using era&apos;s UI Enhancements. Keep era&apos;s mod enabled and load Gear Management Overhaul after it." languageMod="" tags="UI" ugcId="3844387255"/>
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="0.5.12-dev - Static DK2 1.15 compatibility review; prefer the exact ImGui Button signature while retaining legacy fallbacks. Runtime validation pending.&#10;&#10;0.5.11 - Fixes the overlap between the equipment grid and the operator name and rename pencil when using era&apos;s UI Enhancements. Keep era&apos;s mod enabled and load Gear Management Overhaul after it." languageMod="" tags="UI" ugcId="3844387255"/>

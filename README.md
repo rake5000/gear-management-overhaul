@@ -12,13 +12,16 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 
 The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. To try the rebuilt DLL in-game, replace the DLL in the `native` folder of an existing GMO package while the game is closed. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
 
-## DK2 1.13 development port (0.5.10)
+## DK2 1.15 development compatibility (0.5.12-dev)
 
-This branch addresses the documented ImGui Button/ButtonEx difference between DK2 1.12 and 1.13. Required symbols, fields, sizes and enum lookups log their names when unavailable. API 3 is unchanged. No native offsets or addresses have been guessed.
+Static review of the 1.15 EXE/PDB (Steam build 27417332) against 1.14-B and source commit `d446c390` found no need for a version-specific native layout or address profile. See [pinned migration research](https://github.com/rake5000/dk2-symbol-checks/blob/78a6a0254010dd4c62761f8251c925eb8b65a8c9/handover/115/README.md#5-gear-management-overhaul).
 
-The DLL has not yet been validated against the matching 1.13 executable/PDB or in-game. In particular, verify CopyTrooperLoadoutTo, GameGUI::Customize_OnPasteLoadout, the remaining ImGui functions and their signatures, equipment and portrait data layouts, and the Workshop XML layout against 1.13. Do not substitute GameGUI::Deploy_OnEvent for the paste handler: it is not the same operation. Confirm that the paste hook still surrounds CopyTrooperLoadoutTo before changing that logic.
+- All required symbol names used by extended paste, presets and portraits have matches; the optional legacy ImGui ButtonEx is absent. Prefer the verified Button(const char*, const ImVec2&) decorated signature, with existing plain-name and ButtonEx fallbacks.
+- The 1.15 paste handler still calls CopyTrooperLoadoutTo before Roster::Save and the inventory/stat refresh. The string GetEquipment overload remains available.
+- Compared roster, inventory, equipment, portrait, GUI fields and required enum values agree with 1.14-B. Continue using dynamic PDB resolution and existing missing-symbol/field diagnostics and layout checks. API 3 and manifest gameVersion 113 remain unchanged; no PE-only restriction.
+- The package identity, XML layout, roster and preset formats, modal input and portrait behavior are unchanged.
 
-Build with `.\build.ps1 -RunTests`, inspect `dk2ml.log` for "GMO compatibility", and exercise copying/pasting (including extra support gear and all cosmetics), preset capture/apply/input and portrait selection, including roster persistence. Test the Workshop package version/layout separately. Retain the last working package and back up the roster and presets before deploying this development DLL.
+Runtime compatibility remains pending. With the matching game/Modloader pair, use the unified updater (`"Update DK2 Mods.cmd" -Module GMO`) and restart the game fully. Check `dk2ml.log` for `GMO compatibility: initializing for DK2 115`, the Button resolution line, the matching 0.5.12-dev manifest/load message and the combined gear layout check. Exercise extended paste (including rejected incompatible/locked items), preset save/apply and modal input, portrait selection, and persistence across restarts. Repeat on 1.14-B when practical. Existing tests cover copying, presets, portrait data and modal input; the Button fixture now also covers exact-signature-only resolution. No builds, tests or runtime validation were performed for this revision.
 
 ## Compatibility with era's UI Enhancements
 

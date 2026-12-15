@@ -32,15 +32,18 @@ static bool (*pm_begin_child)(const char *,unsigned,const PM_Vec2 *,bool,int);
 static unsigned char *pm_live_roster;
 static void *pm_live_selected;
 static const void *pm_live_squad;
-/* DK2 1.12 exposes ButtonEx; 1.13 exposes Button instead. Both calls
- * pass ImVec2 by reference. ButtonEx is used only with default flags. */
+/* DK2 1.15 retains Button(label, const ImVec2&) but not ButtonEx.
+ * Prefer its exact signature; retain the plain-name and legacy ButtonEx
+ * fallbacks for older PDBs. ButtonEx is used only with default flags. */
 static bool pm_button(const char *label) {
     const PM_Vec2 size={0,0};
     if(pm_button_fn)return pm_button_fn(label,&size);
     return pm_button_ex?pm_button_ex(label,&size,0):false;
 }
 static bool pm_bind_button(void) {
-    pm_button_fn=(bool (*)(const char *,const PM_Vec2 *))loader->ResolveSymbol("ImGui::Button");
+    pm_button_fn=(bool (*)(const char *,const PM_Vec2 *))loader->ResolveSymbol("?Button@ImGui@@YA_NPEBDAEBUImVec2@@@Z");
+    if(!pm_button_fn)
+        pm_button_fn=(bool (*)(const char *,const PM_Vec2 *))loader->ResolveSymbol("ImGui::Button");
     pm_button_ex=(bool (*)(const char *,const PM_Vec2 *,int))loader->ResolveSymbol("ImGui::ButtonEx");
     if(!pm_button_fn&&!pm_button_ex) {
         loader->Log("GMO compatibility: neither ImGui::Button nor ImGui::ButtonEx resolved");
