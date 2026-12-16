@@ -45,7 +45,6 @@ Huge thanks to:
 
 [i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
 
-Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="GMO 0.5.13
-- Verified compatibility with Door Kickers 2 v1.15.
-- Improved reliability of preset UI button detection.
-- Updated game version metadata to 1.15." languageMod="" tags="UI" ugcId="3844387255"/>
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="GMO 0.5.16
+- Choose Empty to clear any of the nine customization slots or three support gear slots, including in modded squads.
+- Every squad can now equip the standard crowbar in the third support gear slot, even after removing it." languageMod="" tags="UI" ugcId="3844387255"/>

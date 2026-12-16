@@ -10,7 +10,12 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 .\build.ps1 -RunTests
 ```
 
-The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. To try the rebuilt DLL in-game, replace the DLL in the `native` folder of an existing GMO package while the game is closed. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
+The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. With the game closed, update the DLL in the `native` folder of an existing GMO package and copy the contents of `build/package` into the package root, including the Empty item definitions in `equipment`. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
+
+## GMO 0.5.16
+
+- Choose Empty to clear any of the nine customization slots or three support gear slots, including in modded squads.
+- Every squad can now equip the standard crowbar in the third support gear slot, even after removing it.
 
 ## DK2 1.15 compatibility (0.5.13)
 
