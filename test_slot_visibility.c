@@ -56,7 +56,7 @@ int main(void) {
     refresh(roster[0],&panel);
     assert(changes==14);
     refresh(roster[1],&panel);
-    assert(changes==28 && shown[24] && shown[13]);
+    assert(changes==27 && shown[24] && shown[13] && !shown[16]);
     strcpy(roster[0][24],"RosterOnly");
     refresh(roster[0],&panel);
     assert(shown[24] && !shown[13]);
