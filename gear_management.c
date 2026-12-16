@@ -1,7 +1,7 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include <stdbool.h>
 
-DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.14-dev", "Rake5000", "", 115);
+DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.15-dev", "Rake5000", "", 115);
 static const DK2ML_API *loader;
 /* Initialization-only diagnostics. Never substitute unverified addresses or layouts. */
 static void *gmo_require_symbol(const char *name) {
@@ -143,7 +143,7 @@ static bool init_copying(void) {
 
 #include "presets_runtime.h"
 #include "portrait_picker.h"
-#include "empty_bindings.h"
+#include "universal_bindings.h"
 
 static void check_layout(const DK2ML_Event *event, void *user) {
     (void)event;
@@ -187,12 +187,12 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api, const DK2ML_PluginInfo *
         api->Log("Portrait picker initialization failed.");
         return 3;
     }
-    if (!init_empty_bindings()) {
-        api->Log("Universal Empty binding initialization failed.");
+    if (!init_universal_bindings()) {
+        api->Log("Universal equipment binding initialization failed.");
         return 4;
     }
-    api->Log("Universal Empty choices active for Custom1-9 and SupportGear1-3.");
+    api->Log("Universal Empty choices active for Custom1-9 and SupportGear1-3. Crowbar active for SupportGear1 and SupportGear3.");
     if (api->Subscribe(DK2ML_EVENT_GUI_LOADED, check_layout, NULL) != DK2ML_OK) return 1;
-    api->Log("Gear Management Overhaul v0.5.14-dev loaded. Modal preset input and cached library; portrait picker and extended paste retained.");
+    api->Log("Gear Management Overhaul v0.5.15-dev loaded. Modal preset input and cached library; portrait picker and extended paste retained.");
     return 0;
 }

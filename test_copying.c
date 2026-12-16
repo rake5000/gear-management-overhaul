@@ -53,39 +53,40 @@ static void assert_inventory_matches(void) {
     for (int i=0; i<inventory_offset; ++i) assert(target[i]==0x5a);
     for (size_t i=inventory_offset+11*string_size; i<sizeof target; ++i) assert(target[i]==0x5a);
 }
-static void test_empty_bindings(void) {
+static void test_universal_bindings(void) {
     struct Key { const char *text; uint32_t hash; } key;
-    empty_text_offset=0;
-    empty_hash_offset=sizeof(char *);
+    universal_text_offset=0;
+    universal_hash_offset=sizeof(char *);
     DK2ML_Regs r={0};
     r.rdx=(uintptr_t)&key;
     const char *units[]={"FOG","Rangers","FutureModUnit","UnknownClass"};
-    assert(GMO_EMPTY_COUNT==12);
-    for(unsigned i=0;i<GMO_EMPTY_COUNT;++i) empty_hashes[i]=pm_hash(empty_names[i]);
-    for(unsigned i=0;i<12;++i) {
+    assert(GMO_UNIVERSAL_COUNT==14);
+    for(unsigned i=0;i<GMO_UNIVERSAL_COUNT;++i) universal_hashes[i]=pm_hash(universal_names[i]);
+    for(unsigned i=0;i<14;++i) {
         char name[48];
         if(i<9) snprintf(name,sizeof name,"EmptyCustom%u",i+1);
         else if(i==9) strcpy(name,"EmptySupportGear");
-        else snprintf(name,sizeof name,"EmptySupportGear%u",i-8);
+        else if(i<12) snprintf(name,sizeof name,"EmptySupportGear%u",i-8);
+        else strcpy(name,i==12?"Crowbar":"GMO_Crowbar");
         key.hash=pm_hash(name);
         for(unsigned j=0;j<4;++j) {
             r.r8=(uintptr_t)units[j]; r.rax=0;
             key.text=name;
-            assert(empty_binding_pre(&r,NULL)==DK2ML_SKIP_ORIGINAL && r.rax==1);
+            assert(universal_binding_pre(&r,NULL)==DK2ML_SKIP_ORIGINAL && r.rax==1);
         }
         key.text=NULL;
-        assert(empty_binding_pre(&r,NULL)==DK2ML_CALL_ORIGINAL);
+        assert(universal_binding_pre(&r,NULL)==DK2ML_CALL_ORIGINAL);
         key.text="UnrelatedItem";
-        assert(empty_binding_pre(&r,NULL)==DK2ML_CALL_ORIGINAL);
+        assert(universal_binding_pre(&r,NULL)==DK2ML_CALL_ORIGINAL);
     }
-    const char *other[]={"EmptyCustom10","EmptySupportGear1","EmptySupportGear4","EmptyArmor","Empty","RegularItem"};
+    const char *other[]={"EmptyCustom10","EmptySupportGear1","EmptySupportGear4","EmptyArmor","Empty","RegularItem","e_Crowbar","RACE_Crowbar","BV_Halligan","IGCS_Crowbar_selector"};
     for(unsigned i=0;i<sizeof other/sizeof other[0];++i) {
         key.text=other[i]; key.hash=pm_hash(key.text); r.rax=0;
-        assert(empty_binding_pre(&r,NULL)==DK2ML_CALL_ORIGINAL && !r.rax);
+        assert(universal_binding_pre(&r,NULL)==DK2ML_CALL_ORIGINAL && !r.rax);
     }
 }
 int main(void) {
-    test_empty_bindings();
+    test_universal_bindings();
     setup();
     assert(supplement_loadout(unlock_list, source, target)==0);
     assert_inventory_matches(); // both extras, final cosmetic, hashes; identity/stats preserved
