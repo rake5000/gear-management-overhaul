@@ -9,7 +9,7 @@ $dll = Join-Path $build 'Rake5000GearManagementOverhaul.dll'
 if ($LASTEXITCODE -ne 0) { throw 'Plugin build failed.' }
 
 if ($RunTests) {
-    foreach ($test in @('test_copying', 'test_presets', 'test_preset_input')) {
+    foreach ($test in @('test_copying', 'test_presets', 'test_slot_visibility', 'test_preset_input')) {
         $exe = Join-Path $build ($test + '.exe')
         $optimization = if ($test -eq 'test_preset_input') { '-O0' } else { '-O2' }
         & $Zig cc -target x86_64-windows-gnu $optimization -Wall -Wextra -Werror (Join-Path $source ($test + '.c')) -o $exe

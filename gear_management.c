@@ -1,7 +1,7 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include <stdbool.h>
 
-DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.16", "Rake5000", "", 115);
+DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.17-dev", "Rake5000", "", 115);
 static const DK2ML_API *loader;
 /* Initialization-only diagnostics. Never substitute unverified addresses or layouts. */
 static void *gmo_require_symbol(const char *name) {
@@ -144,6 +144,7 @@ static bool init_copying(void) {
 #include "presets_runtime.h"
 #include "portrait_picker.h"
 #include "universal_bindings.h"
+#include "slot_visibility.h"
 
 static void check_layout(const DK2ML_Event *event, void *user) {
     (void)event;
@@ -192,7 +193,9 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api, const DK2ML_PluginInfo *
         return 4;
     }
     api->Log("Universal Empty choices active for Custom1-9 and SupportGear1-3. Crowbar active for SupportGear3.");
+    if (init_slot_visibility()) api->Log("Automatic inventory slot visibility active.");
+    else api->Log("Automatic slot visibility unavailable. Keeping the original inventory layout.");
     if (api->Subscribe(DK2ML_EVENT_GUI_LOADED, check_layout, NULL) != DK2ML_OK) return 1;
-    api->Log("Gear Management Overhaul v0.5.16 loaded. Modal preset input and cached library; portrait picker and extended paste retained.");
+    api->Log("Gear Management Overhaul v0.5.17-dev loaded. Modal preset input and cached library; portrait picker and extended paste retained.");
     return 0;
 }
