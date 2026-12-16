@@ -3,7 +3,7 @@
 static const char *const universal_names[] = {
     "EmptyCustom1", "EmptyCustom2", "EmptyCustom3", "EmptyCustom4", "EmptyCustom5",
     "EmptyCustom6", "EmptyCustom7", "EmptyCustom8", "EmptyCustom9",
-    "EmptySupportGear", "EmptySupportGear2", "EmptySupportGear3", "Crowbar", "GMO_Crowbar"
+    "EmptySupportGear", "EmptySupportGear2", "EmptySupportGear3", "Crowbar"
 };
 #define GMO_UNIVERSAL_COUNT (sizeof universal_names / sizeof universal_names[0])
 static uint32_t universal_hashes[GMO_UNIVERSAL_COUNT];

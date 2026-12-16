@@ -33,13 +33,4 @@ $equipment = Join-Path $package 'equipment'
 New-Item -ItemType Directory -Force -Path $equipment | Out-Null
 Copy-Item -LiteralPath (Join-Path $source 'package\equipment\gmo_empty.xml') -Destination $equipment -Force
 
-$waypoints = Join-Path $package 'action_waypoints'
-New-Item -ItemType Directory -Force -Path $waypoints | Out-Null
-Copy-Item -LiteralPath (Join-Path $source 'package\equipment\gmo_crowbar.xml') -Destination $equipment -Force
-Copy-Item -LiteralPath (Join-Path $source 'package\action_waypoints\gmo_crowbar.xml') -Destination $waypoints -Force
-$bar = ([xml](Get-Content (Join-Path $equipment 'gmo_crowbar.xml') -Raw)).Equipment.Crowbar
-$action = ([xml](Get-Content (Join-Path $waypoints 'gmo_crowbar.xml') -Raw)).ActionWaypoints.wp
-if ($bar.name -cne 'GMO_Crowbar' -or $bar.inventoryBinding -cne 'SupportGear1' -or
-    $action.equipment -cne $bar.name -or $action.type -cne 'CROWBAR') { throw 'Invalid GMO Crowbar package.' }
-
 Write-Output "Built $dll"

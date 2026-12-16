@@ -60,14 +60,14 @@ static void test_universal_bindings(void) {
     DK2ML_Regs r={0};
     r.rdx=(uintptr_t)&key;
     const char *units[]={"FOG","Rangers","FutureModUnit","UnknownClass"};
-    assert(GMO_UNIVERSAL_COUNT==14);
+    assert(GMO_UNIVERSAL_COUNT==13);
     for(unsigned i=0;i<GMO_UNIVERSAL_COUNT;++i) universal_hashes[i]=pm_hash(universal_names[i]);
-    for(unsigned i=0;i<14;++i) {
+    for(unsigned i=0;i<13;++i) {
         char name[48];
         if(i<9) snprintf(name,sizeof name,"EmptyCustom%u",i+1);
         else if(i==9) strcpy(name,"EmptySupportGear");
         else if(i<12) snprintf(name,sizeof name,"EmptySupportGear%u",i-8);
-        else strcpy(name,i==12?"Crowbar":"GMO_Crowbar");
+        else strcpy(name,"Crowbar");
         key.hash=pm_hash(name);
         for(unsigned j=0;j<4;++j) {
             r.r8=(uintptr_t)units[j]; r.rax=0;
@@ -79,7 +79,7 @@ static void test_universal_bindings(void) {
         key.text="UnrelatedItem";
         assert(universal_binding_pre(&r,NULL)==DK2ML_CALL_ORIGINAL);
     }
-    const char *other[]={"EmptyCustom10","EmptySupportGear1","EmptySupportGear4","EmptyArmor","Empty","RegularItem","e_Crowbar","RACE_Crowbar","BV_Halligan","IGCS_Crowbar_selector"};
+    const char *other[]={"EmptyCustom10","EmptySupportGear1","EmptySupportGear4","EmptyArmor","Empty","RegularItem","GMO_Crowbar","e_Crowbar","RACE_Crowbar","BV_Halligan","IGCS_Crowbar_selector"};
     for(unsigned i=0;i<sizeof other/sizeof other[0];++i) {
         key.text=other[i]; key.hash=pm_hash(key.text); r.rax=0;
         assert(universal_binding_pre(&r,NULL)==DK2ML_CALL_ORIGINAL && !r.rax);
