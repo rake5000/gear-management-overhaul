@@ -61,6 +61,7 @@
     </Bind>
     <Empty name="EmptySupportGear2" inventoryBinding="SupportGear2" tooltip="@menu_cust_item_empty"/>
     <Bind eqp="EmptySupportGear3">
+        <to name="FOG"/>
         <to name="Rangers"/>
         <to name="CIA"/>
         <to name="Nowheraki"/>
