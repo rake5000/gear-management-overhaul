@@ -29,4 +29,8 @@ New-Item -ItemType Directory -Force -Path $gui | Out-Null
 Copy-Item -LiteralPath (Join-Path $source 'package\gui\equipment_picker.xml') -Destination $gui -Force
 Copy-Item -LiteralPath (Join-Path $source 'package\mod.xml') -Destination $package -Force
 
+$equipment = Join-Path $package 'equipment'
+New-Item -ItemType Directory -Force -Path $equipment | Out-Null
+Copy-Item -LiteralPath (Join-Path $source 'package\equipment\gmo_empty.xml') -Destination $equipment -Force
+
 Write-Output "Built $dll"

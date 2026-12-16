@@ -4,10 +4,10 @@ I made Gear Management Overhaul because I wanted to spend less time switching me
 
 [h1]What it adds[/h1]
 [list]
-[][b]One-page equipment screen.[/b] Choose glasses, gloves, patches, and both extra equipment slots for Vector One and other mods using them alongside your regular gear.
-[][b]Expanded copy and paste.[/b] Both extra equipment slots and all nine cosmetic slots carry over, including patches.
-[][b]Named loadout presets.[/b] Save, apply, rename, and delete presets for individual troopers, sections, and whole units. Section and unit presets keep each member&apos;s loadout separate. The preset list filters by unit type and compatible roles.
-[][b]Portrait picker.[/b] Click the large trooper portrait to browse a grid and pick one directly. The default arrows still work, but you no longer have to click them 69 times to get the portrait you want.
+[*][b]One-page equipment screen.[/b] Choose glasses, gloves, patches, and both extra equipment slots for Vector One and other mods using them alongside your regular gear.
+[*][b]Expanded copy and paste.[/b] Both extra equipment slots and all nine cosmetic slots carry over, including patches.
+[*][b]Named loadout presets.[/b] Save, apply, rename, and delete presets for individual troopers, sections, and whole units. Section and unit presets keep each member&apos;s loadout separate. The preset list filters by unit type and compatible roles.
+[*][b]Portrait picker.[/b] Click the large trooper portrait to browse a grid and pick one directly. The default arrows still work, but you no longer have to click them 69 times to get the portrait you want.
 [/list]
 
 [h1]Requirements and compatibility[/h1]
@@ -17,31 +17,35 @@ After enabling GMO, quit the game fully and relaunch it through Steam so the Mod
 
 [h2]Recommended companion mods[/h2]
 [list]
-[][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850719310]era&apos;s UI Enhancements[/url][/b] adds tons of cool improvements to the game&apos;s UI, including a convenient grid-based equipment picker that works great with GMO. GMO includes a compatibility patch that adapts the equipment grid to its one-page layout.
-[][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3286103408]In-Game Camouflage Selector[/url][/b] adds camouflage options to the equipment screen.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850719310]era&apos;s UI Enhancements[/url][/b] adds tons of cool improvements to the game&apos;s UI, including a convenient grid-based equipment picker that works great with GMO. GMO includes a compatibility patch that adapts the equipment grid to its one-page layout.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3286103408]In-Game Camouflage Selector[/url][/b] adds camouflage options to the equipment screen.
 [/list]
 Keep these mods enabled and load [b]GMO last[/b] to enjoy their additional features within GMO&apos;s one-page equipment layout.
 
 [h2]Trooper Toolbox[/h2]
-You should disable [b]Trooper Toolbox[/b] when using GMO, since both cover the same equipment screen. If some mods like Dron&apos;s Armory &quot;force&quot; you to enable Trooper Toolbox, just activate GMO after Trooper Toolbox and it should work just fine.
+⚠️ You should disable [b]Trooper Toolbox[/b] when using GMO, since both cover the same equipment screen. era&apos;s UI Enhancements supports TT. But if you want GMO and era&apos;s UI Enhancements, leave TT disabled.
+If some mods like Dron&apos;s Armory &quot;force&quot; you to enable Trooper Toolbox, [b]activate GMO last / after Trooper Toolbox[/b] and it should work just fine.
 
 Tested with Door Kickers 2 [b]v1.14 on Windows[/b].
 
 [h1]Quick start[/h1]
 [list]
-[]Click [b]Presets[/b] next to the copy and paste buttons, choose [b]Trooper[/b], [b]Section[/b], or [b]Unit[/b], and save under a name.
-[]Select a saved preset in the same window and use the apply button for the scope you want.
+[*]Click [b]Presets[/b] next to the copy and paste buttons, choose [b]Trooper[/b], [b]Section[/b], or [b]Unit[/b], and save under a name.
+[*]Select a saved preset in the same window and use the apply button for the scope you want.
 [/list]
 
 [h1]Credits[/h1]
 Huge thanks to:
 [list]
-[][b]Sly[/b] for Trooper Toolbox, which inspired this overhaul.
-[][b]AnthonyNonStop[/b] for In-Game Camouflage Selector.
-[][b]era[/b] for UI Enhancements, the equipment picker and permission to include the adapted layout.
-[][b]gabrweu[/b] for creating Door Kickers 2 Modloader.
+[*][b]Sly[/b] for Trooper Toolbox, which inspired this overhaul.
+[*][b]AnthonyNonStop[/b] for In-Game Camouflage Selector.
+[*][b]era[/b] for UI Enhancements.
+[*][b]gabrweu[/b] for creating Door Kickers 2 Modloader.
 [/list]
 
 [i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
 
-Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.13 adds Door Kickers 2 v1.15 support for the preset library, extended loadout paste and portrait picker." languageMod="" tags="UI" ugcId="3844387255"/>
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="GMO 0.5.13
+- Verified compatibility with Door Kickers 2 v1.15.
+- Improved reliability of preset UI button detection.
+- Updated game version metadata to 1.15." languageMod="" tags="UI" ugcId="3844387255"/>

@@ -1,0 +1,69 @@
+<Equipment>
+    <!-- Rake5000 | Additional units can bind these names in their own XML. -->
+    <Bind eqp="EmptyCustom1">
+        <to name="Rangers"/>
+        <to name="CIA"/>
+        <to name="Nowheraki"/>
+    </Bind>
+    <Empty name="EmptyCustom1" inventoryBinding="Custom1" tooltip="@menu_cust_item_empty"/>
+    <Bind eqp="EmptyCustom2">
+        <to name="Rangers"/>
+        <to name="CIA"/>
+        <to name="Nowheraki"/>
+    </Bind>
+    <Empty name="EmptyCustom2" inventoryBinding="Custom2" tooltip="@menu_cust_item_empty"/>
+    <Bind eqp="EmptyCustom3">
+        <to name="Rangers"/>
+        <to name="CIA"/>
+        <to name="Nowheraki"/>
+    </Bind>
+    <Empty name="EmptyCustom3" inventoryBinding="Custom3" tooltip="@menu_cust_item_empty"/>
+    <Bind eqp="EmptyCustom4">
+        <to name="Rangers"/>
+        <to name="CIA"/>
+        <to name="Nowheraki"/>
+    </Bind>
+    <Empty name="EmptyCustom4" inventoryBinding="Custom4" tooltip="@menu_cust_item_empty"/>
+    <Bind eqp="EmptyCustom5">
+        <to name="Rangers"/>
+        <to name="CIA"/>
+        <to name="Nowheraki"/>
+    </Bind>
+    <Empty name="EmptyCustom5" inventoryBinding="Custom5" tooltip="@menu_cust_item_empty"/>
+    <Bind eqp="EmptyCustom6">
+        <to name="Rangers"/>
+        <to name="CIA"/>
+        <to name="Nowheraki"/>
+    </Bind>
+    <Empty name="EmptyCustom6" inventoryBinding="Custom6" tooltip="@menu_cust_item_empty"/>
+    <Bind eqp="EmptyCustom7">
+        <to name="Rangers"/>
+        <to name="CIA"/>
+        <to name="Nowheraki"/>
+    </Bind>
+    <Empty name="EmptyCustom7" inventoryBinding="Custom7" tooltip="@menu_cust_item_empty"/>
+    <Bind eqp="EmptyCustom8">
+        <to name="Rangers"/>
+        <to name="CIA"/>
+        <to name="Nowheraki"/>
+    </Bind>
+    <Empty name="EmptyCustom8" inventoryBinding="Custom8" tooltip="@menu_cust_item_empty"/>
+    <Bind eqp="EmptyCustom9">
+        <to name="Rangers"/>
+        <to name="CIA"/>
+        <to name="Nowheraki"/>
+    </Bind>
+    <Empty name="EmptyCustom9" inventoryBinding="Custom9" tooltip="@menu_cust_item_empty"/>
+    <Bind eqp="EmptySupportGear2">
+        <to name="Rangers"/>
+        <to name="CIA"/>
+        <to name="Nowheraki"/>
+    </Bind>
+    <Empty name="EmptySupportGear2" inventoryBinding="SupportGear2" tooltip="@menu_cust_item_empty"/>
+    <Bind eqp="EmptySupportGear3">
+        <to name="Rangers"/>
+        <to name="CIA"/>
+        <to name="Nowheraki"/>
+    </Bind>
+    <Empty name="EmptySupportGear3" inventoryBinding="SupportGear3" tooltip="@menu_cust_item_empty"/>
+</Equipment>
