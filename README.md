@@ -16,6 +16,10 @@ The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests re
 
 Uses the DK2 1.15 preset button binding and reduces routine logging. Requires Modloader 2.0.3.
 
+## GMO 0.5.17
+
+- Equipment slots with no usable choices are now hidden automatically.
+
 ## GMO 0.5.16
 
 - Choose Empty to clear any of the nine customization slots or three support gear slots, including in modded squads.

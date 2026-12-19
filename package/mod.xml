@@ -45,6 +45,4 @@ Huge thanks to:
 
 [i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
 
-Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="GMO 0.5.16
-- Choose Empty to clear any of the nine customization slots or three support gear slots, including in modded squads.
-- Every squad can now equip the standard crowbar in the third support gear slot, even after removing it." languageMod="" tags="UI" ugcId="3844387255"/>
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.17&#10;&#10;- Equipment slots with no usable choices are now hidden automatically." languageMod="" tags="UI" ugcId="3844387255"/>
