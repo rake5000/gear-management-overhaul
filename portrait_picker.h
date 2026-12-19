@@ -42,19 +42,28 @@ static void pg_render(void) {
     char label[100];snprintf(label,sizeof label,"Page %d / %d  |  %d available portraits",pg_page+1,pages,pg_count);
     loader->GuiSetText(loader->GuiFind(pg_panel,"#r5k_portrait_page"),label);
 }
-static bool pg_collect(void) {
-    if(!object_library || !*object_library)return false;
+static bool pg_catalogue(const unsigned char **data,int *count) {
+    if(!object_library || !*object_library || !pg_stride)return false;
     const unsigned char *list=(const unsigned char *)*object_library+pg_list_offset;
-    int count;memcpy(&count,list+pg_count_offset,sizeof count);memcpy(&pg_data,list+pg_data_offset,sizeof pg_data);
-    if(count<0 || count>500000 || (count && !pg_data))return false;
+    memcpy(count,list+pg_count_offset,sizeof *count);memcpy(data,list+pg_data_offset,sizeof *data);
+    return *count>=0 && *count<=500000 && (!*count || *data);
+}
+static const char *pg_eligible_texture(const unsigned char *portrait,uint32_t wanted_unit,uint32_t wanted_class) {
+    uint32_t unit,class_id;
+    memcpy(&unit,portrait+pg_unit_offset,sizeof unit);memcpy(&class_id,portrait+pg_class_offset,sizeof class_id);
+    const char *texture=(const char *)portrait+pg_tex_offset;
+    return pg_eligible(unit,class_id,wanted_unit,wanted_class) && memchr(texture,0,PM_PORTRAIT) && texture[0]?texture:NULL;
+}
+static bool pg_collect(void) {
+    int count;
+    if(!pg_catalogue(&pg_data,&count))return false;
     pg_count=0;pg_page=0;
     uint32_t wanted_unit=pm_hash(pm_context.unit),wanted_class=pm_hash(pm_context.classes[pm_context.selected]);
     const char *current=(const char *)pg_target+pg_id_offset+pg_id_tex;
     for(int i=0;i<count && pg_count<PG_LIMIT;++i) {
         const unsigned char *portrait=pg_data+(size_t)i*pg_stride;
-        uint32_t unit,class_id;memcpy(&unit,portrait+pg_unit_offset,sizeof unit);memcpy(&class_id,portrait+pg_class_offset,sizeof class_id);
-        const char *texture=(const char *)portrait+pg_tex_offset;
-        if(!pg_eligible(unit,class_id,wanted_unit,wanted_class) || !memchr(texture,0,128) || !texture[0])continue;
+        const char *texture=pg_eligible_texture(portrait,wanted_unit,wanted_class);
+        if(!texture)continue;
         bool duplicate=false;
         for(int n=0;n<pg_count;++n)if(!strcmp(texture,(const char *)pg_data+(size_t)pg_choices[n]*pg_stride+pg_tex_offset)) {duplicate=true;break;}
         if(duplicate)continue;
@@ -72,28 +81,50 @@ static void pg_open_picker(void *item,float x,float y,void *user) {
     if(!pg_collect()) {loader->Log("Portrait click received, but the portrait catalogue is unavailable.");pg_target=NULL;return;}
     pg_render();loader->GuiShow(pg_panel,1);pg_active=true;
 }
-static void pg_choose(void *item,float x,float y,void *user) {
-    (void)item;(void)x;(void)y;
-    if(!pg_active || !pm_get_context() || pm_live_selected!=pg_target) {pg_close();return;}
-    const unsigned char *portrait=pg_choice((int)(intptr_t)user);
-    if(!portrait)return;
-    const char *texture=(const char *)portrait+pg_tex_offset;
-    unsigned char *identity=(unsigned char *)pg_target+pg_id_offset;
-    memset(identity+pg_id_tex,0,128);strcpy((char *)identity+pg_id_tex,texture);
+static void pg_capture_path(const void *trooper,char *path) {
+    if(!pg_stride || !pm_read_static(trooper,pg_id_offset+pg_id_tex,path,PM_PORTRAIT) ||
+       !pm_text_valid(path,PM_PORTRAIT,true))path[0]=0;
+}
+static void pg_write_identity(void *trooper,const unsigned char *portrait,const char *texture) {
+    unsigned char *identity=(unsigned char *)trooper+pg_id_offset;
+    memset(identity+pg_id_tex,0,PM_PORTRAIT);strcpy((char *)identity+pg_id_tex,texture);
     uint32_t hash=pm_hash(texture);memcpy(identity+pg_id_hash,&hash,sizeof hash);
     int gender;memcpy(&gender,portrait+pg_gender_offset,sizeof gender);memcpy(identity+pg_id_gender,&gender,sizeof gender);
-    pm_roster_save();
-    void *screen=pm_pointer(*pm_game_gui,pm_gui_screen);
-    pg_update_portrait(pg_target,loader->GuiFind(screen,"#player_profile_panel"));
+}
+static bool pg_apply_path(void *trooper,const char *path,uint32_t unit,uint32_t class_id) {
+    const unsigned char *data;
+    int count;
+    if(!pg_catalogue(&data,&count))return false;
+    for(int i=0;i<count;++i) {
+        const unsigned char *portrait=data+(size_t)i*pg_stride;
+        const char *texture=pg_eligible_texture(portrait,unit,class_id);
+        if(texture && !strcmp(path,texture)) {pg_write_identity(trooper,portrait,texture);return true;}
+    }
+    return false;
+}
+static void pg_refresh(void *trooper) {
+    if(trooper==pm_live_selected) {
+        void *screen=pm_pointer(*pm_game_gui,pm_gui_screen);
+        pg_update_portrait(trooper,loader->GuiFind(screen,"#player_profile_panel"));
+    }
     // Match the native portrait-arrow refresh: temporarily identify the changed
     // roster member to Deploy_Update, then preserve the prior deploy selection.
     if(pg_deploy_update) {
         unsigned char *selection=(unsigned char *)*pm_game_gui+pg_selection_offset+pg_selection_roster;
         void *previous;memcpy(&previous,selection,sizeof previous);
-        memcpy(selection,&pg_target,sizeof pg_target);
+        memcpy(selection,&trooper,sizeof trooper);
         pg_deploy_update(*pm_game_gui);
         memcpy(selection,&previous,sizeof previous);
     }
+}
+static void pg_choose(void *item,float x,float y,void *user) {
+    (void)item;(void)x;(void)y;
+    if(!pg_active || !pm_get_context() || pm_live_selected!=pg_target) {pg_close();return;}
+    const unsigned char *portrait=pg_choice((int)(intptr_t)user);
+    if(!portrait)return;
+    pg_write_identity(pg_target,portrait,(const char *)portrait+pg_tex_offset);
+    pm_roster_save();
+    pg_refresh(pg_target);
     pg_close();
 }
 static void pg_turn_page(void *item,float x,float y,void *user) {
@@ -149,7 +180,7 @@ static bool init_portraits(void) {
     if(!pg_deploy_update || pg_selection_offset<0 || pg_selection_roster<0 || !pg_texture_manager || !pg_load_texture || !pg_set_texture || !pg_update_portrait || pg_list_offset<0 || pg_data_offset<0 ||
        pg_count_offset<0 || pg_tex_offset<0 || pg_unit_offset<0 || pg_class_offset<0 || pg_gender_offset<0 || pg_id_offset<0 ||
        pg_id_tex<0 || pg_id_hash<0 || pg_id_gender<0 || pg_render_offset<0 || !pg_stride ||
-       (unsigned)pg_tex_offset+128>pg_stride || (unsigned)pg_id_offset+pg_id_gender+sizeof(int)>trooper_size)return false;
+       (unsigned)pg_tex_offset+PM_PORTRAIT>pg_stride || (unsigned)pg_id_offset+pg_id_gender+sizeof(int)>trooper_size)return false;
     return loader->Subscribe(DK2ML_EVENT_FRAME,pg_frame,NULL)==DK2ML_OK;
 }
 #endif

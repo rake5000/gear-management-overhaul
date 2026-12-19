@@ -8,7 +8,7 @@ static PM_Preset pm_work;
 static PM_Context pm_context;
 static PM_Plan pm_mapping;
 static int pm_library_count,pm_selected=-1,pm_kind=PM_TROOPER,pm_scope;
-static bool pm_open,pm_captured;
+static bool pm_open,pm_captured,pm_include_portraits;
 static bool pm_library_loaded,pm_reload_pending;
 static unsigned pm_reload_wait;
 static char pm_name[PM_NAME],pm_status[256];
@@ -25,6 +25,10 @@ static void (*pm_update_stats)(void *,const void *,bool,void *);
 static bool (*pm_begin)(const char *,bool *,int);
 static void (*pm_end)(void),(*pm_text)(const char *,...),(*pm_same_line)(float,float),(*pm_end_child)(void);
 static bool (*pm_button_fn)(const char *,const PM_Vec2 *);
+static bool (*pm_checkbox)(const char *,bool *);
+static void pg_capture_path(const void *trooper,char *path);
+static bool pg_apply_path(void *trooper,const char *path,uint32_t unit,uint32_t class_id);
+static void pg_refresh(void *trooper);
 static bool (*pm_input)(const char *,const char *,char *,int,const PM_Vec2 *,int,void *,void *);
 static bool (*pm_selectable)(const char *,bool,int,const PM_Vec2 *);
 static bool (*pm_begin_child)(const char *,unsigned,const PM_Vec2 *,bool,int);
@@ -135,6 +139,7 @@ static bool pm_capture(PM_Preset *p) {
             const void *trooper=pm_live_roster+(size_t)index*trooper_size;
             PM_Member *member=&p->members[p->member_count++];strcpy(member->class_id,pm_context.classes[index]);
             for(int g=0;g<PM_EQUIPMENT;++g)if(!pm_read_static(slot_at(trooper,pm_inventory_slots[g]),string_offset,member->gear[g],PM_TEXT))return false;
+            if(pm_include_portraits)pg_capture_path(trooper,member->portrait);
         }
     }
     return pm_valid(p);
@@ -184,9 +189,11 @@ static void pm_apply(void) {
         strcpy(pm_status,"This preset no longer matches the selected trooper or unit.");return;
     }
     const PM_Preset *p=&pm_library[pm_selected].preset;
-    unsigned missing=0;
+    unsigned missing=0,missing_portraits=0;
+    bool portrait_applied[PM_MEMBERS]={0};
+    const uint32_t portrait_unit=pm_hash(pm_context.unit);
     // Unit/class filtering has already passed. As requested, leave gear restrictions
-    // to the game: restore all known item IDs directly, preserving every other field.
+    // to the game: restore all known item IDs directly, changing portraits only if saved and eligible.
     for(int i=0;i<pm_mapping.count;++i) {
         unsigned char *target=pm_live_roster+(size_t)pm_mapping.target[i]*trooper_size;
         const PM_Member *member=&p->members[pm_mapping.source[i]];
@@ -197,13 +204,23 @@ static void pm_apply(void) {
             memset(destination,0,string_size);strcpy((char *)destination+string_offset,item);
             uint32_t hash=pm_hash(item);memcpy(destination+hash_offset,&hash,sizeof hash);
         }
+        if(member->portrait[0]) {
+            portrait_applied[i]=pg_apply_path(target,member->portrait,portrait_unit,pm_hash(pm_context.classes[pm_mapping.target[i]]));
+            if(!portrait_applied[i])++missing_portraits;
+        }
     }
     pm_roster_save();
     void *screen=pm_pointer(*pm_game_gui,pm_gui_screen);
     void *inventory=loader->GuiFind(screen,"#inventory_panel");
     pm_update_inventory(pm_live_selected,inventory);
     pm_update_stats(pm_live_selected,pm_live_squad,false,screen);
+    for(int i=0;i<pm_mapping.count;++i)if(portrait_applied[i])
+        pg_refresh(pm_live_roster+(size_t)pm_mapping.target[i]*trooper_size);
     snprintf(pm_status,sizeof pm_status,"Applied to %d trooper%s. %u missing item%s kept unchanged.",pm_mapping.count,pm_mapping.count==1?"":"s",missing,missing==1?"":"s");
+    if(missing_portraits) {
+        size_t used=strlen(pm_status);
+        snprintf(pm_status+used,sizeof pm_status-used," %u unavailable portrait%s kept unchanged.",missing_portraits,missing_portraits==1?"":"s");
+    }
     loader->Log("Preset '%s' applied to %d troopers; %u missing items retained.",p->name,pm_mapping.count,missing);
 }
 static void pm_capture_input(bool active) {
@@ -258,6 +275,8 @@ static void pm_frame(const DK2ML_Event *event,void *user) {
         }
         pm_end_child();
         const PM_Vec2 field_size={680,0};pm_input("Name","Give this loadout a name",pm_name,sizeof pm_name,&field_size,0,NULL,NULL);
+        if(pm_checkbox)pm_checkbox("Include portraits",&pm_include_portraits);
+        else if(pm_button(pm_include_portraits?"Include portraits: On":"Include portraits: Off"))pm_include_portraits=!pm_include_portraits;
         if(pm_button(pm_kind==1?"Save current trooper":pm_kind==2?"Save current section":"Save current unit"))pm_save_current();
         if(pm_selected>=0) {
             pm_same_line(0,-1);
@@ -313,6 +332,7 @@ static bool init_presets(void) {
     pm_text=(void (*)(const char *,...))gmo_require_symbol("ImGui::Text");
     pm_same_line=(void (*)(float,float))gmo_require_symbol("ImGui::SameLine");
     bool button_available=pm_bind_button();
+    pm_checkbox=(bool (*)(const char *,bool *))loader->ResolveSymbol("ImGui::Checkbox");
     pm_input=(bool (*)(const char *,const char *,char *,int,const PM_Vec2 *,int,void *,void *))gmo_require_symbol("ImGui::InputTextEx");
     pm_selectable=(bool (*)(const char *,bool,int,const PM_Vec2 *))gmo_require_symbol("ImGui::Selectable");
     pm_begin_child=(bool (*)(const char *,unsigned,const PM_Vec2 *,bool,int))gmo_require_symbol("ImGui::BeginChildEx");

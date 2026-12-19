@@ -37,6 +37,9 @@ static bool pm_read_preset(const wchar_t *file,PM_Preset *p) {
     for(int m=0;m<p->member_count;++m) {
         wchar_t section[32]; swprintf(section,32,L"member%d",m);
         if(!pm_read_text(file,section,L"class",p->members[m].class_id,PM_TEXT,false)) return false;
+        // Missing or invalid optional portrait data must not prevent applying gear.
+        if(!pm_read_text(file,section,L"Portrait",p->members[m].portrait,PM_PORTRAIT,true))
+            p->members[m].portrait[0]=0;
         for(int g=0;g<PM_EQUIPMENT;++g) {
             wchar_t key[64]; if(!pm_wide(pm_slot_keys[g],key,64) ||
                 !pm_read_text(file,section,key,p->members[m].gear[g],PM_TEXT,true)) return false;
@@ -54,6 +57,8 @@ static bool pm_write_preset(const wchar_t *file,const PM_Preset *p) {
     for(int m=0;m<p->member_count;++m) {
         used+=(size_t)snprintf(text+used,capacity-used,"\r\n[member%d]\r\nclass=%s\r\n",m,p->members[m].class_id);
         for(int g=0;g<PM_EQUIPMENT;++g) used+=(size_t)snprintf(text+used,capacity-used,"%s=%s\r\n",pm_slot_keys[g],p->members[m].gear[g]);
+        if(p->members[m].portrait[0])
+            used+=(size_t)snprintf(text+used,capacity-used,"Portrait=%s\r\n",p->members[m].portrait);
     }
     bool ok=false;
     int count=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,text,-1,wide,(int)capacity);

@@ -201,6 +201,45 @@ int main(int argc,char **argv) {
     for(int i=1;i<32;++i)assert(!memcmp(&test_squad.roster[i],&before.roster[i],sizeof(TestTrooper)));
     pg_active=true;pg_target=&test_squad.roster[0];picker_shown=true;test_gui.selected=&test_squad.roster[8];
     pg_choose(NULL,0,0,0);assert(saves==1 && !pg_active);
+    // Section presets keep distinct portraits only when opted in.
+    test_gui.selected=&test_squad.roster[0];assert(pm_get_context());pm_kind=PM_SECTION;
+    strcpy(test_squad.roster[1].identity+pg_id_tex,portraits[33].tex); // class 1 only
+    strcpy(test_squad.roster[2].identity+pg_id_tex,portraits[4].tex);
+    strcpy(test_squad.roster[3].identity+pg_id_tex,portraits[5].tex);
+    assert(!pm_include_portraits && pm_capture(&pm_work));
+    assert(!pm_work.members[0].portrait[0]);
+    assert(pm_write_preset(file,&pm_work) && pm_read_preset(file,&loaded));
+    assert(!loaded.members[0].portrait[0]); // Old format-1 file with no portrait key.
+    pm_include_portraits=true;
+    assert(pm_capture(&pm_work) && pm_work.member_count==8);
+    assert(!strcmp(pm_work.members[0].portrait,portraits[3].tex));
+    assert(!strcmp(pm_work.members[1].portrait,portraits[33].tex));
+    assert(!strcmp(pm_work.members[3].portrait,portraits[5].tex));
+    assert(!pm_work.members[4].portrait[0]);
+    assert(pm_write_preset(file,&pm_work) && pm_read_preset(file,&loaded));
+    assert(!strcmp(loaded.members[0].portrait,portraits[3].tex));
+    assert(!strcmp(loaded.members[3].portrait,portraits[5].tex));
+    assert(!loaded.members[4].portrait[0] && DeleteFileW(file));
+    strcpy(loaded.members[2].portrait,"data/textures/portraits/uninstalled.dds");
+    pm_include_portraits=false; // Saving opt-in is independent of applying a saved preset.
+    pm_library[0].preset=loaded;pm_selected=0;pm_scope=0;
+    test_gui.selected=&test_squad.roster[8];saves=portrait_refresh=0;
+    for(int i=8;i<16;++i)strcpy(test_squad.roster[i].identity+pg_id_tex,portraits[31].tex);
+    before=test_squad;pm_apply();
+    assert(saves==1 && portrait_refresh==1);
+    assert(!strcmp(test_squad.roster[8].identity+pg_id_tex,portraits[3].tex));
+    assert(!strcmp(test_squad.roster[11].identity+pg_id_tex,portraits[5].tex));
+    memcpy(&portrait_hash,test_squad.roster[11].identity+pg_id_hash,sizeof portrait_hash);
+    memcpy(&gender,test_squad.roster[11].identity+pg_id_gender,sizeof gender);
+    assert(portrait_hash==pm_hash(portraits[5].tex) && gender==portraits[5].gender);
+    for(int i=8;i<16;++i) {
+        assert(!memcmp(test_squad.roster[i].identity,before.roster[i].identity,pg_id_tex));
+        if(i!=8 && i!=11)assert(!memcmp(test_squad.roster[i].identity,before.roster[i].identity,sizeof before.roster[i].identity));
+        assert(!strcmp(test_squad.roster[i].equipment[14].text,loaded.members[i-8].gear[14]));
+    }
+    assert(strstr(pm_status,"2 unavailable portraits"));
+    assert(!memcmp(&test_squad.roster[0],&before.roster[0],sizeof(TestTrooper)));
+
     puts("Portrait checks passed: unit/class filtering, duplicates, invalid paths, paging, texture binding, one-click selection, gender/hash updates, save/refresh, unchanged name and equipment, and stale-selection protection.");
     puts("Preset tests passed: CHALK transfers, strict role/unit/size filtering, all three scopes, distinct member mapping, all 25 slots and empty values, missing gear, cached hashes, unchanged identities/stats, save/refresh, Unicode file round trips, rename/delete, and corrupt-file rejection.");
     return 0;

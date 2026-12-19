@@ -7,6 +7,7 @@
 #define PM_EQUIPMENT 25
 #define PM_TEXT 48
 #define PM_NAME 128
+#define PM_PORTRAIT 128
 #define PM_LIBRARY 128
 enum { PM_TROOPER=1, PM_SECTION=2, PM_UNIT=3 };
 static const char *pm_slot_keys[PM_EQUIPMENT] = {
@@ -20,7 +21,7 @@ static const char *pm_slot_enums[PM_EQUIPMENT] = {
     "HELMET", "HELMET_NVG", "ARMOR", "UTILITY_POUCH1", "UTILITY_POUCH2", "SUPPORT_GEAR1", "SUPPORT_GEAR2", "SUPPORT_GEAR3",
     "CUSTOM1", "CUSTOM2", "CUSTOM3", "CUSTOM4", "CUSTOM5", "CUSTOM6", "CUSTOM7", "CUSTOM8", "CUSTOM9"};
 typedef struct { char class_id[PM_TEXT]; int count; } PM_Section;
-typedef struct { char class_id[PM_TEXT]; char gear[PM_EQUIPMENT][PM_TEXT]; } PM_Member;
+typedef struct { char class_id[PM_TEXT]; char gear[PM_EQUIPMENT][PM_TEXT]; char portrait[PM_PORTRAIT]; } PM_Member;
 typedef struct {
     int kind, section_count, member_count;
     char name[PM_NAME], unit[PM_TEXT];
@@ -79,6 +80,7 @@ static bool pm_valid(const PM_Preset *p) {
         for(int i=0;i<section->count;++i,++index) {
             if(!pm_text_valid(p->members[index].class_id,PM_TEXT,false) || strcmp(section->class_id,p->members[index].class_id)) return false;
             for(int g=0;g<PM_EQUIPMENT;++g) if(!pm_text_valid(p->members[index].gear[g],PM_TEXT,true)) return false;
+            if(!pm_text_valid(p->members[index].portrait,PM_PORTRAIT,true)) return false;
         }
     }
     return index==p->member_count;
