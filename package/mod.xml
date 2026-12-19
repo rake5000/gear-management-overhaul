@@ -45,4 +45,4 @@ Huge thanks to:
 
 [i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
 
-Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.17&#10;&#10;- Equipment slots with no usable choices are now hidden automatically." languageMod="" tags="UI" ugcId="3844387255"/>
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.18&#10;&#10;- Updated preset button compatibility for Door Kickers 2 v1.15.&#10;- Requires DK2 Modloader 2.0.3." languageMod="" tags="UI" ugcId="3844387255"/>
