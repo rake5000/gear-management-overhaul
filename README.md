@@ -12,6 +12,10 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 
 The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. With the game closed, update the DLL in the `native` folder of an existing GMO package and copy the contents of `build/package` into the package root, including the Empty item definitions in `equipment`. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
 
+## GMO 0.5.20-dev
+
+- Add the base-game crowbar to the Ranger Support Gear 3 picker so it can be selected again after removal.
+
 ## GMO 0.5.19-dev
 
 - Turn on **Include portraits** when saving a trooper, section, or unit preset to restore compatible portraits with the gear. Older presets leave portraits alone.
