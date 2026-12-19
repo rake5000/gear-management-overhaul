@@ -71,7 +71,6 @@ static void pg_open_picker(void *item,float x,float y,void *user) {
     pm_open=false;pm_capture_input(false);pg_target=pm_live_selected;
     if(!pg_collect()) {loader->Log("Portrait click received, but the portrait catalogue is unavailable.");pg_target=NULL;return;}
     pg_render();loader->GuiShow(pg_panel,1);pg_active=true;
-    loader->Log("Portrait picker opened: %d matching portraits for unit %s.",pg_count,pm_context.unit);
 }
 static void pg_choose(void *item,float x,float y,void *user) {
     (void)item;(void)x;(void)y;
@@ -95,7 +94,7 @@ static void pg_choose(void *item,float x,float y,void *user) {
         pg_deploy_update(*pm_game_gui);
         memcpy(selection,&previous,sizeof previous);
     }
-    loader->Log("Portrait picker selected %s.",texture);pg_close();
+    pg_close();
 }
 static void pg_turn_page(void *item,float x,float y,void *user) {
     (void)item;(void)x;(void)y;
@@ -122,7 +121,6 @@ static void pg_layout_loaded(void) {
     }
     if(loader->GuiSetCallback(loader->GuiFind(pg_panel,"#r5k_portrait_prev"),pm_click_event,pg_turn_page,(void *)(intptr_t)-1)!=DK2ML_OK ||
        loader->GuiSetCallback(loader->GuiFind(pg_panel,"#r5k_portrait_next"),pm_click_event,pg_turn_page,(void *)(intptr_t)1)!=DK2ML_OK)goto missing;
-    loader->Log("Portrait picker button and all 24 thumbnail controls bound.");
     return;
 missing:
     pg_panel=NULL;loader->Log("Portrait picker controls were not available; original portrait arrows remain usable.");

@@ -12,6 +12,10 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 
 The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. With the game closed, update the DLL in the `native` folder of an existing GMO package and copy the contents of `build/package` into the package root, including the Empty item definitions in `equipment`. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
 
+## GMO 0.5.18-dev
+
+Uses the DK2 1.15 preset button binding and reduces routine logging. Requires Modloader 2.0.3.
+
 ## GMO 0.5.16
 
 - Choose Empty to clear any of the nine customization slots or three support gear slots, including in modded squads.
@@ -21,7 +25,7 @@ The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests re
 
 Static review of the 1.15 EXE/PDB (Steam build 27417332) against 1.14-B and source commit `d446c390` found no need for a version-specific native layout or address profile. See [pinned migration research](https://github.com/rake5000/dk2-symbol-checks/blob/78a6a0254010dd4c62761f8251c925eb8b65a8c9/handover/115/README.md#5-gear-management-overhaul).
 
-- All required symbol names used by extended paste, presets and portraits have matches; the optional legacy ImGui ButtonEx is absent. Prefer the verified Button(const char*, const ImVec2&) decorated signature, with existing plain-name and ButtonEx fallbacks.
+- All required symbol names used by extended paste, presets and portraits have matches; the optional legacy ImGui ButtonEx is absent. The current plugin resolves ImGui::Button with the verified reference ABI.
 - The 1.15 paste handler still calls CopyTrooperLoadoutTo before Roster::Save and the inventory/stat refresh. The string GetEquipment overload remains available.
 - Compared roster, inventory, equipment, portrait, GUI fields and required enum values agree with 1.14-B. Continue using dynamic PDB resolution and existing missing-symbol/field diagnostics and layout checks. The release keeps API 3 and declares game version 115 in both manifests.
 

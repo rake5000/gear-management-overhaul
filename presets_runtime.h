@@ -24,7 +24,6 @@ static void (*pm_update_inventory)(void *,void *);
 static void (*pm_update_stats)(void *,const void *,bool,void *);
 static bool (*pm_begin)(const char *,bool *,int);
 static void (*pm_end)(void),(*pm_text)(const char *,...),(*pm_same_line)(float,float),(*pm_end_child)(void);
-static bool (*pm_button_ex)(const char *,const PM_Vec2 *,int);
 static bool (*pm_button_fn)(const char *,const PM_Vec2 *);
 static bool (*pm_input)(const char *,const char *,char *,int,const PM_Vec2 *,int,void *,void *);
 static bool (*pm_selectable)(const char *,bool,int,const PM_Vec2 *);
@@ -32,25 +31,13 @@ static bool (*pm_begin_child)(const char *,unsigned,const PM_Vec2 *,bool,int);
 static unsigned char *pm_live_roster;
 static void *pm_live_selected;
 static const void *pm_live_squad;
-/* DK2 1.15 retains Button(label, const ImVec2&) but not ButtonEx.
- * Prefer its exact signature; retain the plain-name and legacy ButtonEx
- * fallbacks for older PDBs. ButtonEx is used only with default flags. */
 static bool pm_button(const char *label) {
     const PM_Vec2 size={0,0};
-    if(pm_button_fn)return pm_button_fn(label,&size);
-    return pm_button_ex?pm_button_ex(label,&size,0):false;
+    return pm_button_fn && pm_button_fn(label,&size);
 }
 static bool pm_bind_button(void) {
-    pm_button_fn=(bool (*)(const char *,const PM_Vec2 *))loader->ResolveSymbol("?Button@ImGui@@YA_NPEBDAEBUImVec2@@@Z");
-    if(!pm_button_fn)
-        pm_button_fn=(bool (*)(const char *,const PM_Vec2 *))loader->ResolveSymbol("ImGui::Button");
-    pm_button_ex=(bool (*)(const char *,const PM_Vec2 *,int))loader->ResolveSymbol("ImGui::ButtonEx");
-    if(!pm_button_fn&&!pm_button_ex) {
-        loader->Log("GMO compatibility: neither ImGui::Button nor ImGui::ButtonEx resolved");
-        return false;
-    }
-    loader->Log("GMO compatibility: using %s",pm_button_fn?"ImGui::Button":"ImGui::ButtonEx");
-    return true;
+    pm_button_fn=(bool (*)(const char *,const PM_Vec2 *))gmo_require_symbol("ImGui::Button");
+    return pm_button_fn!=NULL;
 }
 static void *pm_pointer(const void *p,int off) {void *v;memcpy(&v,(const unsigned char *)p+off,sizeof v);return v;}
 static bool pm_read_static(const void *p,int off,char *out,size_t capacity) {

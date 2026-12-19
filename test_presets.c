@@ -25,7 +25,7 @@ static bool ui_begin(const char *name,bool *open,int flags) {(void)name;(void)op
 static void ui_end(void) {}
 static void ui_same_line(float x,float y) {(void)x;(void)y;}
 static bool ui_child(const char *name,unsigned id,const PM_Vec2 *size,bool border,int flags) {(void)name;(void)id;(void)size;(void)border;(void)flags;return false;}
-static bool ui_button(const char *name,const PM_Vec2 *size,int flags) {(void)size;(void)flags;return pressed_button && !strcmp(name,pressed_button);}
+static bool ui_button(const char *name,const PM_Vec2 *size) {(void)size;return pressed_button && !strcmp(name,pressed_button);}
 static bool ui_input(const char *label,const char *hint,char *text,int count,const PM_Vec2 *size,int flags,void *cb,void *user) {
     (void)label;(void)hint;(void)text;(void)count;(void)size;(void)flags;(void)cb;(void)user;return false;
 }
@@ -162,7 +162,7 @@ int main(int argc,char **argv) {
     for(int scope=0;scope<3;++scope) {
         setup();pm_kind=PM_TROOPER;assert(pm_capture(&pm_work));pm_library[0].preset=pm_work;pm_library_count=1;pm_selected=0;
         pm_begin=ui_begin;pm_end=ui_end;pm_text=quiet;pm_same_line=ui_same_line;pm_begin_child=ui_child;pm_end_child=ui_end;
-        pm_input=ui_input;pm_button_ex=ui_button;pm_open=true;pm_captured=false;pressed_button=apply_buttons[scope];
+        pm_input=ui_input;pm_button_fn=ui_button;pm_open=true;pm_captured=false;pressed_button=apply_buttons[scope];
         for(int i=0;i<32;++i)strcpy(test_squad.roster[i].equipment[14].text,"Changed");
         pm_frame(NULL,NULL);assert(saves==1);
         int applied=0;for(int i=0;i<32;++i)if(!strcmp(test_squad.roster[i].equipment[14].text,pm_work.members[0].gear[14]))++applied;
