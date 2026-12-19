@@ -6,6 +6,8 @@ static int screen,panel,shown[PM_EQUIPMENT],empty=19,locked=8;
 static void *library=&panel;
 static char roster[2][PM_EQUIPMENT][PM_TEXT];
 static unsigned queries,changes;
+static int crowbar=23;
+static bool stock_crowbar_available;
 static void *find_slot(void *under,const char *name) {
     if (!under && !strcmp(name,"Customization_Screen")) return &screen;
     if (under==&screen && !strcmp(name,"#inventory_panel")) return &panel;
@@ -20,6 +22,7 @@ static const void *lookup_item(const void *lib,const char *name) {
     assert(lib==library);
     if (!strcmp(name,"EmptyUtility") || !strcmp(name,"ModPlaceholder")) return &empty;
     if (!strcmp(name,"RosterOnly")) return &locked;
+    if (stock_crowbar_available && !strcmp(name,"Crowbar")) return &crowbar;
     return NULL;
 }
 static void choices(const void *trooper,const char *key,GMO_Choices *out) {
@@ -63,6 +66,26 @@ int main(void) {
     roster[0][24][0]=0;
     refresh(roster[0],&panel);
     assert(!shown[24]);
-    puts("PASS: empty slots, placeholders, locked and equipped choices, panel scope, native children and trooper switching.");
+    // The slot and picker share one augmentation rule, with no unit check.
+    stock_crowbar_available=true;
+    gmo_crowbar_picker_ready=true;
+    assert(gmo_slot_visible(roster[0],15,empty));
+    const void *items[3]={&empty,NULL,NULL};
+    GMO_Choices list={3,items,1,false};
+    DK2ML_Regs picker={.rcx=(uintptr_t)roster[0],.rdx=(uintptr_t)"SupportGear2",.r8=(uintptr_t)&list};
+    assert(gmo_choices_pre(&picker,NULL)==DK2ML_CALL_ORIGINAL);gmo_choices_post(&picker,NULL);
+    assert(list.count==1 && !items[1]);
+    picker.rdx=(uintptr_t)"SupportGear3";
+    assert(gmo_choices_pre(&picker,NULL)==DK2ML_CALL_ORIGINAL);gmo_choices_post(&picker,NULL);
+    assert(list.count==2 && items[0]==&empty && items[1]==&crowbar && !items[2]);
+    gmo_choices_post(&picker,NULL);assert(list.count==2 && !items[2]);
+
+    // Full native output must not be reallocated or overwritten.
+    items[1]=&locked;list.capacity=2;
+    gmo_choices_post(&picker,NULL);assert(list.count==2 && items[1]==&locked && !items[2]);
+    list.capacity=3;layout_active=false;
+    assert(gmo_choices_pre(&picker,NULL)==DK2ML_CALL_ORIGINAL);gmo_choices_post(&picker,NULL);
+    assert(list.count==2 && !items[2]);
+    puts("PASS: empty slots, placeholders, locked and equipped choices, panel scope, native children, trooper switching, and stock crowbar picker.");
     return 0;
 }

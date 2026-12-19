@@ -1,10 +1,4 @@
 <Equipment>
-    <!-- Rake5000 | Add the stock crowbar to the Ranger equipment picker.
-         The runtime eligibility override alone does not supply a list entry. -->
-    <Bind eqp="Crowbar">
-        <to name="Rangers"/>
-    </Bind>
-
     <!-- Rake5000 | Additional units can bind these names in their own XML. -->
     <Bind eqp="EmptyCustom1">
         <to name="Rangers"/>
