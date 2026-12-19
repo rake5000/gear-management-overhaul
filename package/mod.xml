@@ -6,7 +6,7 @@ I made Gear Management Overhaul because I wanted to spend less time switching me
 [list]
 [*][b]One-page equipment screen.[/b] Choose glasses, gloves, patches, and both extra equipment slots for Vector One and other mods using them alongside your regular gear.
 [*][b]Expanded copy and paste.[/b] Both extra equipment slots and all nine cosmetic slots carry over, including patches.
-[*][b]Named loadout presets.[/b] Save, apply, rename, and delete presets for individual troopers, sections, and whole units. Section and unit presets keep each member&apos;s loadout separate. The preset list filters by unit type and compatible roles.
+[*][b]Named loadout presets.[/b] Save, apply, rename, and delete presets for individual troopers, sections, and whole units. Section and unit presets keep each member&apos;s loadout separate. You can also include portraits when saving a preset. The preset list filters by unit type and compatible roles.
 [*][b]Portrait picker.[/b] Click the large trooper portrait to browse a grid and pick one directly. The default arrows still work, but you no longer have to click them 69 times to get the portrait you want.
 [/list]
 
@@ -45,4 +45,4 @@ Huge thanks to:
 
 [i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
 
-Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.22-dev&#10;- The standard crowbar can be selected in the third support gear slot after removing it.&#10;- You can now include operator portraits when saving a loadout preset." languageMod="" tags="UI" ugcId="3844387255"/>
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.22&#10;- The standard crowbar can be re-equipped in the third support gear slot after removing it.&#10;- You can now include operator portraits when saving a loadout preset." languageMod="" tags="UI" ugcId="3844387255"/>
