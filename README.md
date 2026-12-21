@@ -12,7 +12,10 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 
 The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. With the game closed, update the DLL in the `native` folder of an existing GMO package and copy the contents of `build/package` into the package root, including the Empty item definitions in `equipment`. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
 
-## GMO 0.5.23-dev
+## GMO 0.5.24-dev
+
+- Use the larger selector and lower equipment stats only while the equipment list is open. The ordinary inventory layout is restored when it closes.
+- Reclaim the remaining vertical space and widen the picker frame without changing its column settings.
 
 - Extended the equipment selector vertically by moving the mobility and concealment stats down. Works with the stock list and preserves era's 2-, 3- and 4-column picker layouts.
 - Track the main customization layout in the repository and stage all tracked package assets.
