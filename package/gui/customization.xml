@@ -1230,6 +1230,11 @@
 				<StaticImage origin="159 0" name="#r5k_border_SupportGear3_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_SupportGear3" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_SupportGear3" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="SupportGear2" align="r" origin="-493 -435" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1270,6 +1275,11 @@
 				<StaticImage origin="76 0" name="#r5k_border_SupportGear2_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_SupportGear2" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_SupportGear2" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="Custom9" align="r" origin="-153 278" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1310,6 +1320,11 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom9_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_Custom9" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_Custom9" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="Custom8" align="r" origin="-373 -206" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1350,6 +1365,11 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom8_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_Custom8" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_Custom8" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="Custom7" align="r" origin="-373 528" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1390,6 +1410,11 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom7_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_Custom7" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_Custom7" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="Custom6" align="r" origin="-153 -206" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1430,6 +1455,11 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom6_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_Custom6" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_Custom6" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="Custom5" align="r" origin="-593 -206" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1470,6 +1500,11 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom5_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_Custom5" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_Custom5" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="Custom4" align="r" origin="-153 30" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1510,6 +1545,11 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom4_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_Custom4" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_Custom4" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="Custom3" align="r" origin="-593 30" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1550,6 +1590,11 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom3_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_Custom3" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_Custom3" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="Custom2" align="r" origin="-153 528" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1590,6 +1635,11 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom2_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_Custom2" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_Custom2" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="Custom1" align="r" origin="-373 30" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1630,6 +1680,11 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom1_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_Custom1" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_Custom1" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="PrimaryWeapon" align="r" origin="-1099 -435" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1790,6 +1845,11 @@
 				<StaticImage origin="159 0" name="#r5k_border_PrimaryWeapon_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_PrimaryWeapon" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_PrimaryWeapon" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="SecondaryWeapon" align="r" origin="-1099 -613" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1950,6 +2010,11 @@
 				<StaticImage origin="159 0" name="#r5k_border_SecondaryWeapon_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_SecondaryWeapon" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_SecondaryWeapon" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="Helmet" align="r" origin="-593 528" defaultState="UncheckedState">
 				<UncheckedState>
@@ -2015,6 +2080,11 @@
 					<StaticImage origin="44 0" name="#r5k_border_HelmetNVG_3">
 						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
 					</StaticImage>
+					<Button name="#r5k_slot_HelmetNVG" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+						<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+						<OnClick><Action type="Callback" target="#r5k_slot_HelmetNVG" /></OnClick>
+					</Button>
 				</Checkbox>
 				<StaticText name="#name" origin="0 -170" text="Helmet" wordWrap="true" font="paragraph_3" align="t" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="204" />
 				<StaticImage origin="0 80.5" name="#r5k_border_Helmet_0">
@@ -2029,6 +2099,11 @@
 				<StaticImage origin="76 0" name="#r5k_border_Helmet_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_Helmet" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_Helmet" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="Armor" align="r" origin="-373 278" defaultState="UncheckedState">
 				<UncheckedState>
@@ -2069,6 +2144,11 @@
 				<StaticImage origin="76 0" name="#r5k_border_Armor_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_Armor" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_Armor" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="UtilityPouch1" align="r" origin="-841 -435" defaultState="UncheckedState">
 				<UncheckedState>
@@ -2109,6 +2189,11 @@
 				<StaticImage origin="76 0" name="#r5k_border_UtilityPouch1_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_UtilityPouch1" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_UtilityPouch1" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="UtilityPouch2" align="r" origin="-667 -435" defaultState="UncheckedState">
 				<UncheckedState>
@@ -2149,6 +2234,11 @@
 				<StaticImage origin="76 0" name="#r5k_border_UtilityPouch2_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_UtilityPouch2" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_UtilityPouch2" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Checkbox name="SupportGear1" align="r" origin="-667 -613" defaultState="UncheckedState">
 				<UncheckedState>
@@ -2189,6 +2279,11 @@
 				<StaticImage origin="163 0" name="#r5k_border_SupportGear1_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
+				<Button name="#r5k_slot_SupportGear1" align="lt" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Slot actions">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="36" sizeY="26" color="211e1de8" />
+					<ButtonText text="..." align="c" font="paragraph_3" textColor="f97b03" />
+					<OnClick><Action type="Callback" target="#r5k_slot_SupportGear1" /></OnClick>
+				</Button>
 			</Checkbox>
 			<Button name="#copy" align="r" origin="-235 -635" tooltip="@menu_cust_copy">
 				<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" />

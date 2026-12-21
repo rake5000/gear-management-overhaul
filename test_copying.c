@@ -85,7 +85,36 @@ static void test_universal_bindings(void) {
         assert(universal_binding_pre(&r,NULL)==DK2ML_CALL_ORIGINAL && !r.rax);
     }
 }
+static void sc_mock_choices(const void *trooper,const char *slot,GMO_Choices *choices) {
+    assert(trooper!=target); // dependent weapon pickers read the staged copy
+    assert(!strcmp(slot,"PrimaryWeaponScope") || !strcmp(slot,"PrimaryWeaponAmmo") || !strcmp(slot,"PrimaryWeaponMuzzle"));
+    choices->items[choices->count++]=&free_item;
+}
+static void test_slot_bundle(void) {
+    setup();
+    trooper_size=sizeof target;sc_stars_offset=0;
+    for(int i=0;i<4;++i)pm_inventory_slots[i]=slots[i];
+    SC_Bundle b;
+    assert(sc_capture(source,0,&b) && sc_span(b.slot)==4);
+    assert(!sc_capture(source,1,&b));
+    unsigned char scratch[sizeof target],before[sizeof target];
+    memcpy(before,target,sizeof target);
+    gmo_choices=sc_mock_choices;
+    strcpy(b.names[3],"Missing");
+    assert(!sc_eligible(target,unlock_list,&b,scratch));
+    assert(!memcmp(before,target,sizeof target));
+    strcpy(b.names[3],"Allowed");
+    assert(sc_eligible(target,unlock_list,&b,scratch));
+    assert(!memcmp(before,target,sizeof target));
+    sc_write(target,&b);
+    assert(sc_matches(target,&b));
+    assert(!memcmp(before,target,inventory_offset));
+    assert(!memcmp(before+inventory_offset+4*string_size,target+inventory_offset+4*string_size,
+                   sizeof target-inventory_offset-4*string_size));
+    gmo_choices=NULL;
+}
 int main(void) {
+    test_slot_bundle();
     test_universal_bindings();
     setup();
     assert(supplement_loadout(unlock_list, source, target)==0);

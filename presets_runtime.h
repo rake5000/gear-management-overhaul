@@ -8,7 +8,8 @@ static PM_Preset pm_work;
 static PM_Context pm_context;
 static PM_Plan pm_mapping;
 static int pm_library_count,pm_selected=-1,pm_kind=PM_TROOPER,pm_scope;
-static bool pm_open,pm_captured,pm_include_portraits;
+static bool pm_open,pm_captured,pm_include_portraits,sc_open;
+static void sc_frame(void);
 static bool pm_library_loaded,pm_reload_pending;
 static unsigned pm_reload_wait;
 static char pm_name[PM_NAME],pm_status[256];
@@ -231,7 +232,7 @@ static void pm_capture_input(bool active) {
 }
 static int pm_gui_input_pre(DK2ML_Regs *regs,void *user) {
     (void)user;
-    if((pm_open||pm_captured) && layout_active && pm_gui_manager && *pm_gui_manager==(void *)(uintptr_t)DK2ML_Arg(regs,0)) {
+    if((pm_open||sc_open||pm_captured) && layout_active && pm_gui_manager && *pm_gui_manager==(void *)(uintptr_t)DK2ML_Arg(regs,0)) {
         // GUIManager::UpdateInput returns whether input was consumed. Protect text
         // entry (including spaces/Escape) and clicks from reaching the gear screen.
         regs->rax=1;return DK2ML_SKIP_ORIGINAL;
@@ -240,6 +241,7 @@ static int pm_gui_input_pre(DK2ML_Regs *regs,void *user) {
 }
 static void pm_frame(const DK2ML_Event *event,void *user) {
     (void)event;(void)user;
+    if(sc_open) {sc_frame();return;}
     if(!pm_open) {pm_capture_input(false);return;}
     if(!pm_get_context()) {loader->Log("Preset window closed: gear context is no longer available.");pm_open=false;pm_capture_input(false);return;}
     pm_capture_input(true);

@@ -1,7 +1,7 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include <stdbool.h>
 
-DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.28-dev", "Rake5000", "", 115);
+DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.29-dev", "Rake5000", "", 115);
 static const DK2ML_API *loader;
 #ifdef GMO_STANDALONE_PICKER
 int gmo_init_standalone_picker(const DK2ML_API *api);
@@ -148,11 +148,13 @@ static bool init_copying(void) {
 #include "portrait_picker.h"
 #include "universal_bindings.h"
 #include "slot_visibility.h"
+#include "slot_actions.h"
 
 static void check_layout(const DK2ML_Event *event, void *user) {
     (void)event;
     (void)user;
     layout_active = false;
+    sc_open=false;
     pm_layout_loaded();
     pg_layout_loaded();
     void *screen = loader->GuiFind(NULL, "Customization_Screen");
@@ -170,6 +172,7 @@ static void check_layout(const DK2ML_Event *event, void *user) {
         }
     }
     layout_active = true;
+    sc_bind(screen);
     pm_layout_loaded();
     pg_layout_loaded();
 }
@@ -196,10 +199,11 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api, const DK2ML_PluginInfo *
         return 4;
     }
     if (!init_slot_visibility()) api->Log("Automatic slot visibility unavailable. Keeping the original inventory layout.");
+    sc_init();
     if (api->Subscribe(DK2ML_EVENT_GUI_LOADED, check_layout, NULL) != DK2ML_OK) return 1;
 #ifdef GMO_STANDALONE_PICKER
     if (!gmo_init_standalone_picker(api)) api->Log("GMO standalone equipment grid initialization unavailable.");
 #endif
-    api->Log("Gear Management Overhaul v0.5.28-dev loaded.");
+    api->Log("Gear Management Overhaul v0.5.29-dev loaded.");
     return 0;
 }
