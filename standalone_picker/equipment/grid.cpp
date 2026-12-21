@@ -76,9 +76,11 @@ constexpr int kWheelRows = 1; // card rows per mouse wheel notch (headers don't 
 
 // A cell layout: its template, and one screen of cells cloned from it (once per GUI load, on first use).
 struct Layout {
+    explicit Layout(const char* name) : templateName(name) {}
+
     const char* templateName;
     void* tmpl = nullptr;
-    gui::TextFit fit;           // the name label's measured line heights (gui::SetTextFitted)
+    gui::TextFit fit{};           // the name label's measured line heights (gui::SetTextFitted)
     float iconMaxScale = 0;     // the template icon's XML scale: icons are never drawn larger than that
     std::vector<void*> cells;   // cols per cell-row slot, row by row
     std::vector<void*> pending; // clones made so far while cloning was failing (EnsureCells)
@@ -90,10 +92,10 @@ struct Layout {
 };
 
 Layout g_layouts[] = {
-    {kCellTemplate},  // [0] weapons, 2 per row (required)
-    {kTileTemplate},  // [1] everything else
-    {kCell3Template}, // [2] weapons, 3 per row
-    {kCell4Template}, // [3] weapons, 4 per row
+    Layout{kCellTemplate},  // [0] weapons, 2 per row (required)
+    Layout{kTileTemplate},  // [1] everything else
+    Layout{kCell3Template}, // [2] weapons, 3 per row
+    Layout{kCell4Template}, // [3] weapons, 4 per row
 };
 
 // The layout for a list: weapons by the "Weapons per row" setting, square tiles for the rest.
