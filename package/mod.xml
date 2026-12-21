@@ -12,15 +12,15 @@ I made Gear Management Overhaul because I wanted to spend less time switching me
 
 [h1]Requirements and compatibility[/h1]
 ✅ You can use the equipment screen without Modloader.
-⚠️ DK2 Modloader is required for expanded copy/paste, presets, and the portrait picker. Follow the [url=https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players]DK2 Modloader installation instructions[/url].
+⚠️ DK2 Modloader is required for expanded copy/paste, presets, the portrait picker and the equipment grid. Follow the [url=https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players]DK2 Modloader installation instructions[/url].
 After enabling GMO, quit the game fully and relaunch it through Steam so the Modloader can load it.
 
 [h2]Recommended companion mods[/h2]
 [list]
-[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850719310]era&apos;s UI Enhancements[/url][/b] adds tons of cool improvements to the game&apos;s UI, including a convenient grid-based equipment picker that works great with GMO. GMO includes a compatibility patch that adapts the equipment grid to its one-page layout.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850719310]era&apos;s UI Enhancements[/url][/b] adds tons of cool improvements to the game&apos;s UI, including a convenient grid-based equipment picker that works great with GMO. GMO includes a three-column equipment grid even without era&apos;s UI Enhancements, and adapts the companion mod&apos;s picker to its own layout when enabled.
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3286103408]In-Game Camouflage Selector[/url][/b] adds camouflage options to the equipment screen.
 [/list]
-Keep these mods enabled and load [b]GMO last[/b] to enjoy their additional features within GMO&apos;s one-page equipment layout.
+If you use these companion mods, load [b]GMO last[/b] to enjoy their additional features within GMO&apos;s one-page equipment layout.
 
 [h2]Trooper Toolbox[/h2]
 ⚠️ You should disable [b]Trooper Toolbox[/b] when using GMO, since both cover the same equipment screen. era&apos;s UI Enhancements supports TT. But if you want GMO and era&apos;s UI Enhancements, leave TT disabled.
@@ -45,4 +45,4 @@ Huge thanks to:
 
 [i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
 
-Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.25&#10;- Expanded the equipment selector vertically and horizontally to show more gear at once.&#10;- With era&apos;s UI Enhancements, the weapon grid now fits three named columns, or four or six icon-only columns." languageMod="" tags="UI" ugcId="3844387255"/>
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.26-dev&#10;- Added a three-column equipment grid when playing without era&apos;s UI Enhancements." languageMod="" tags="UI" ugcId="3844387255"/>
