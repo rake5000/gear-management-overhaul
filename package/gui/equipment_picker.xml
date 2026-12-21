@@ -18,10 +18,10 @@ template gives more columns (shrink the icon's scale with it).
 -->
 <GUIItems>
 	<!-- placed like the stock list (customization.xml: #equipment_list_parent align="l" origin="4 124", 548x944) -->
-	<Item name="#dk2ml_ep_root" align="l" origin="4 242" sizeX="548" sizeY="708" hidden="true">
+	<Item name="#dk2ml_ep_root" align="l" origin="4 124" sizeX="548" sizeY="944" hidden="true">
 
 		<!-- the visible rows; the mouse wheel over it (or over a cell or header) scrolls -->
-		<Item name="#dk2ml_ep_grid" sizeX="548" sizeY="708">
+		<Item name="#dk2ml_ep_grid" sizeX="548" sizeY="944">
 			<OnScrollDown>
 				<Action type="Callback" target="#dk2ml_ep_grid" />
 			</OnScrollDown>
@@ -418,7 +418,7 @@ template gives more columns (shrink the icon's scale with it).
 		<!-- scrollbar, left of the grid like the stock list's; the plugin moves the thumb and hides both when
 			 everything fits -->
 		<StaticImage name="#dk2ml_ep_track" align="l" origin="-24 0" hidden="true">
-			<RenderObject2D texture="data/textures/gui/square.tga" sizeX="16" sizeY="708" color="f97b0320" />
+			<RenderObject2D texture="data/textures/gui/square.tga" sizeX="16" sizeY="944" color="f97b0320" />
 			<OnScrollDown>
 				<Action type="Callback" target="#dk2ml_ep_grid" />
 			</OnScrollDown>

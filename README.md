@@ -1,6 +1,6 @@
 # Gear Management Overhaul
 
-Source for the Gear Management Overhaul native plugin for Door Kickers 2. The DLL implements extended equipment copy/paste, loadout presets, and portrait selection. The Workshop package supplies the game UI and artwork.
+Source for Gear Management Overhaul for Door Kickers 2. The DLL implements extended equipment copy/paste, loadout presets, and portrait selection. The `package/` directory holds the tracked Workshop assets; the existing Workshop package currently also supplies artwork not yet tracked here.
 
 ## Build and test on Windows
 
@@ -11,6 +11,11 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 ```
 
 The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. With the game closed, update the DLL in the `native` folder of an existing GMO package and copy the contents of `build/package` into the package root, including the Empty item definitions in `equipment`. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
+
+## GMO 0.5.23-dev
+
+- Extended the equipment selector vertically by moving the mobility and concealment stats down. Works with the stock list and preserves era's 2-, 3- and 4-column picker layouts.
+- Track the main customization layout in the repository and stage all tracked package assets.
 
 ## GMO 0.5.22
 
@@ -42,7 +47,7 @@ The installed 0.5.13-dev DLL matched the local build receipt for 30671f19d36a4e7
 
 ## Compatibility with era's UI Enhancements
 
-Keep [era's UI Enhancements](https://steamcommunity.com/sharedfiles/filedetails/?id=3850719310) enabled and load Gear Management Overhaul after it. The picker grid fits the GMO equipment panel and leaves the operator name and rename pencil visible. The Workshop subscription supplies the picker DLL.
+Keep [era's UI Enhancements](https://steamcommunity.com/sharedfiles/filedetails/?id=3850719310) enabled and load Gear Management Overhaul after it. The taller picker grid fits the GMO equipment panel and leaves the operator name and rename pencil visible. The Workshop subscription supplies the picker DLL.
 
 The bundled `package/gui/equipment_picker.xml` is adapted from era's XML and included with permission. The build stages the override and the Workshop manifest under `build/package` for the lean DK2 updater.
 

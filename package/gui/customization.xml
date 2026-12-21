@@ -1,0 +1,2971 @@
+<?xml version='1.0' encoding='utf-8'?>
+<GUIItems>
+	<EventActionBatch name="GUI_CUSTOMIZE_UNCHECK_ALL">
+		<Action type="Uncheck_WithoutActions" target="PrimaryWeapon" />
+		<Action type="Uncheck_WithoutActions" target="SecondaryWeapon" />
+		<Action type="Uncheck_WithoutActions" target="PrimaryWeaponMuzzle" />
+		<Action type="Uncheck_WithoutActions" target="PrimaryWeaponScope" />
+		<Action type="Uncheck_WithoutActions" target="PrimaryWeaponAmmo" />
+		<Action type="Uncheck_WithoutActions" target="SecondaryWeaponMuzzle" />
+		<Action type="Uncheck_WithoutActions" target="SecondaryWeaponScope" />
+		<Action type="Uncheck_WithoutActions" target="SecondaryWeaponAmmo" />
+		<Action type="Uncheck_WithoutActions" target="Helmet" />
+		<Action type="Uncheck_WithoutActions" target="HelmetNVG" />
+		<Action type="Uncheck_WithoutActions" target="Armor" />
+		<Action type="Uncheck_WithoutActions" target="UtilityPouch1" />
+		<Action type="Uncheck_WithoutActions" target="UtilityPouch2" />
+		<Action type="Uncheck_WithoutActions" target="SupportGear1" />
+		<Action type="Uncheck_WithoutActions" target="Custom1" />
+		<Action type="Uncheck_WithoutActions" target="Custom2" />
+		<Action type="Uncheck_WithoutActions" target="Custom3" />
+		<Action type="Uncheck_WithoutActions" target="Custom4" />
+		<Action type="Uncheck_WithoutActions" target="Custom5" />
+		<Action type="Uncheck_WithoutActions" target="Custom6" />
+		<Action type="Uncheck_WithoutActions" target="Custom7" />
+		<Action type="Uncheck_WithoutActions" target="Custom8" />
+		<Action type="Uncheck_WithoutActions" target="Custom9" />
+		<Action type="Uncheck_WithoutActions" target="SupportGear2" />
+		<Action type="Uncheck_WithoutActions" target="SupportGear3" />
+	</EventActionBatch>
+	<EventActionBatch name="GUI_CUSTOMIZE_SHOW_DEFAULT">
+		<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+		<Action type="Hide" target="#equipment_list_panel" />
+		<Action type="Hide" target="#equipment_details_panel" />
+		<Action type="Show" target="SupportGear3" />
+		<Action type="Show" target="SupportGear2" />
+		<Action type="Show" target="Custom9" />
+		<Action type="Show" target="Custom8" />
+		<Action type="Show" target="Custom7" />
+		<Action type="Show" target="Custom6" />
+		<Action type="Show" target="Custom5" />
+		<Action type="Show" target="Custom4" />
+		<Action type="Show" target="Custom3" />
+		<Action type="Show" target="Custom2" />
+		<Action type="Show" target="Custom1" />
+		<Action type="Show" target="PrimaryWeapon" />
+		<Action type="Show" target="SecondaryWeapon" />
+		<Action type="Show" target="Helmet" />
+		<Action type="Show" target="Armor" />
+		<Action type="Show" target="UtilityPouch1" />
+		<Action type="Show" target="UtilityPouch2" />
+		<Action type="Show" target="SupportGear1" />
+		<Action type="Show" target="#r5k_gmo_operator_outline" />
+	</EventActionBatch>
+	<Item name="Customization_Screen" sizeX="1451" sizeY="1340" hidden="true">
+		<OnOpen>
+			<Action type="PlaySound" target="gui_customize_equip" />
+			<Action type="AddChild" target="Deploy_Screen" />
+			<Action type="TriggerEvent" target="GUI_CAPTURE_INPUT" />
+			<Action type="TriggerEvent" target="GUI_CUSTOMIZE_SHOW_DEFAULT" />
+			<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_OPENED" />
+			<Action type="AddChild" target="Menu_Main_Blurred_Background" />
+			<Action type="MoveToBackground" target="Menu_Main_Blurred_Background" />
+		</OnOpen>
+		<OnClose>
+			<Action type="TriggerEvent" target="GUI_RELEASE_INPUT" />
+			<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_CLOSED" />
+			<Action type="RemoveChild" target="Deploy_Screen" />
+		</OnClose>
+		<OnKeyDown key0="27" key1="32">
+			<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_BACK" />
+		</OnKeyDown>
+		<Item origin="0 0" sizeX="9999" sizeY="9999" blurBackground="true" blurColor="a0a0a0">
+	</Item>
+		<Item origin="0 0" sizeX="9999" sizeY="9999">
+			<OnCursorDown>
+				<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_BACK" />
+			</OnCursorDown>
+			<OnRClickDown>
+				<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_BACK" />
+			</OnRClickDown>
+		</Item>
+		<StaticImage stealFocus="true">
+			<RenderObject2D texture="data/textures/gui/square.tga" sizeX="1400" sizeY="1400" color="000000a0" />
+		</StaticImage>
+		<StaticImage name="#r5k_gmo_operator_outline" acceptInput="false" ignoreFocus="true">
+			<RenderObject2D texture="data/textures/gui/rake5000_gmo_operator_outline.tga" color="ffffffd9" blendMode="normal" sizeX="1400" sizeY="1400" />
+		</StaticImage>
+		<Editbox name="#trooper_name" origin="114 24" align="lt" acceptNumbers="true" acceptLetters="true" forceUppercase="false" maxCharacters="16" focusedTextColor="ffffffff">
+			<TextFormat origin="10 0" align="l" text="THIS IS YOUR NAME" font="header_3" textColor="f97b03" />
+			<OnHoverEnd>
+				<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_TRPRNAME_MODIFIED" />
+			</OnHoverEnd>
+			<OnHover>
+				<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" color="000000e6" sizeX="442" sizeY="50" />
+			</OnHover>
+			<OnClick>
+				<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" color="000000e6" sizeX="442" sizeY="50" />
+			</OnClick>
+			<Cursor>
+				<RenderObject2D texture="data/textures/gui/editbox_cursor.tga" scaleY="2" />
+			</Cursor>
+		</Editbox>
+		<StaticImage name="edit_icon" origin="505 24" align="lt">
+			<RenderObject2D texture="data/textures/gui/customization/edit_name.dds" scaleX=".85" scaleY=".85" />
+		</StaticImage>
+		<StaticImage name="#trooper_rank" origin="45 29" align="lt">
+			<RenderObject2D texture="data/textures/gui/customization/trooper_rank_01.dds" />
+		</StaticImage>
+		<StaticImage origin="110 30" align="rt">
+			<RenderObject2D texture="data/textures/gui/customization/customization_stars.dds" scaleX=".8" scaleY=".8" />
+			<StaticText align="t" name="#total_stars" origin="0 -110" text="32" font="header_4" textColor="f97b03" />
+		</StaticImage>
+		<StaticImage origin="110 -140" align="rt" tooltip="@customization_battlehonors_ttip">
+			<RenderObject2D texture="data/textures/gui/customization/customization_bh.dds" scaleX=".8" scaleY=".8" />
+			<StaticText align="t" name="#total_battlehonors" origin="0 -160" text="32" font="header_4" textColor="f97b03" />
+		</StaticImage>
+		<Item name="#player_profile_panel" align="l">
+			<StaticImage align="l" name="#portrait" origin="42 411">
+				<RenderObject2D texture="data/textures/portraits/ranger1_large.dds" blendMode="none" scaleX=".97" scaleY=".97" />
+				<Button name="#r5k_portrait_open" tooltip="Choose portrait" acceptInput="true">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="520" sizeY="450" color="00000000" blendMode="normal" />
+					<OnClick>
+						<Action type="Callback" target="#r5k_portrait_open" />
+					</OnClick>
+				</Button>
+				<Button origin="15 -15" align="lt">
+					<RenderObject2D texture="data/textures/gui/customization/info_normal.tga" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/customization/info_hover.tga" />
+						<Action type="Show" target="#player_profile_info" />
+					</OnHover>
+					<OnHoverEnd>
+						<Action type="Hide" target="#player_profile_info" />
+					</OnHoverEnd>
+				</Button>
+				<Button origin="5 0" align="l">
+					<RenderObject2D texture="data/textures/gui/menu_arrowright_normal.tga" flipX="true" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/menu_arrowright_hover.tga" flipX="true" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/menu_arrowright_normal.tga" flipX="true" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_PORTRAIT_PREV" />
+					</OnClick>
+				</Button>
+				<Button origin="-5 0" align="r">
+					<RenderObject2D texture="data/textures/gui/menu_arrowright_normal.tga" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/menu_arrowright_hover.tga" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/menu_arrowright_normal.tga" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_PORTRAIT_NEXT" />
+					</OnClick>
+				</Button>
+				<StaticImage name="#ClassIcon" origin="-15 -15" align="rt">
+					<RenderObject2D texture="data/textures/gui/deploy/class_icon_assaulter.dds" sizeX="48" sizeY="48" />
+				</StaticImage>
+				<StaticImage name="#player_profile_info" align="lt" origin="-530 0" hidden="true">
+					<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="500" sizeY="329" color="ffffffc8" />
+					<StaticText align="lt" origin="8 0" text="@menu_cust_stats_title" font="header_4" textColor="f97b03" />
+					<StaticImage origin="0 -39" align="t">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="484" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage align="lt" origin="0 -4">
+						<StaticImage origin="0 -44" align="lt">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="500" sizeY="29" color="00000050" />
+							<StaticText align="l" origin="5 0" text="@menu_cust_stats_campaigns" font="paragraph_2" textColor="f0e3cc" />
+							<StaticText name="totalCampaignsPlayed" align="r" origin="-5 0" text="45" font="paragraph_2" textColor="f0e3cc" />
+						</StaticImage>
+						<StaticImage origin="0 -74" align="lt">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="500" sizeY="29" color="ffffff00" />
+							<StaticText align="l" origin="5 0" text="@menu_cust_stats_missions" font="paragraph_2" textColor="f0e3cc" />
+							<StaticText name="totalMissionsWon" align="r" origin="-5 0" text="45" font="paragraph_2" textColor="f0e3cc" />
+						</StaticImage>
+						<StaticImage origin="0 -104" align="lt">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="500" sizeY="29" color="00000050" />
+							<StaticText align="l" origin="5 0" text="@menu_m_stats_kills" font="paragraph_2" textColor="f0e3cc" />
+							<StaticText name="kills" align="r" origin="-5 0" text="45" font="paragraph_2" textColor="f0e3cc" />
+						</StaticImage>
+						<StaticImage origin="0 -134" align="lt">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="500" sizeY="29" color="ffffff00" />
+							<StaticText align="l" origin="5 0" text="@menu_cust_stats_shots" font="paragraph_2" textColor="f0e3cc" />
+							<StaticText name="bulletsFired" align="r" origin="-5 0" text="45" font="paragraph_2" textColor="f0e3cc" />
+						</StaticImage>
+						<StaticImage origin="0 -164" align="lt">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="500" sizeY="29" color="00000050" />
+							<StaticText align="l" origin="5 0" text="@menu_cust_stats_doorskicked" font="paragraph_2" textColor="f0e3cc" />
+							<StaticText name="doorsKicked" align="r" origin="-5 0" text="45" font="paragraph_2" textColor="f0e3cc" />
+						</StaticImage>
+						<StaticImage origin="0 -194" align="lt">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="500" sizeY="29" color="ffffff00" />
+							<StaticText align="l" origin="5 0" text="@menu_cust_stats_doorsblown" font="paragraph_2" textColor="f0e3cc" />
+							<StaticText name="doorsBlownUp" align="r" origin="-5 0" text="45" font="paragraph_2" textColor="f0e3cc" />
+						</StaticImage>
+						<StaticImage origin="0 -224" align="lt">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="500" sizeY="29" color="00000050" />
+							<StaticText align="l" origin="5 0" text="@menu_cust_stats_wallsbreached" font="paragraph_2" textColor="f0e3cc" />
+							<StaticText name="wallsBreached" align="r" origin="-5 0" text="45" font="paragraph_2" textColor="f0e3cc" />
+						</StaticImage>
+						<StaticImage origin="0 -254" align="lt">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="500" sizeY="29" color="ffffff00" />
+							<StaticText align="l" origin="5 0" text="@menu_cust_stats_walked" font="paragraph_2" textColor="f0e3cc" />
+							<StaticText name="distanceWalkedMeters" align="r" origin="-5 0" text="45" font="paragraph_2" textColor="f0e3cc" />
+						</StaticImage>
+						<StaticImage origin="0 -284" align="lt">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="500" sizeY="29" color="00000050" />
+							<StaticText align="l" origin="5 0" text="@menu_cust_stats_injuries" font="paragraph_2" textColor="f0e3cc" />
+							<StaticText name="hitsTaken" align="r" origin="-5 0" text="45" font="paragraph_2" textColor="f0e3cc" />
+						</StaticImage>
+					</StaticImage>
+				</StaticImage>
+				<Item align="b">
+					<StaticImage origin="0 50" tooltip="@menu_cust_trooper_rank_ttip" stealFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="528" sizeY="92" color="211e1dc8" />
+					</StaticImage>
+					<StaticImage origin="16 40" name="#xp_bar">
+						<RenderObject2D texture="data/textures/gui/customization/xp_base.tga" />
+						<StaticImage origin="0 0" name="#bar_element">
+							<RenderObject2D texture="data/textures/gui/customization/xp_fill.tga" />
+						</StaticImage>
+						<StaticText align="l" origin="20 36" name="#rank_name" text="ROOKIE" font="header_4" textColor="f0e3cc" />
+						<StaticText align="r" origin="0 36" name="#xp_count" text="999/999" font="header_4" textColor="f0e3cc" />
+					</StaticImage>
+					<StaticImage origin="-228 40">
+						<RenderObject2D texture="data/textures/gui/customization/xp_level.tga" />
+						<StaticText origin="0 0" text="99" name="#rank_level" font="header_4" textColor="211e1d" />
+					</StaticImage>
+				</Item>
+			</StaticImage>
+			<Item align="l" origin="30 220">
+				<StaticImage name="#abilities_debuff" origin="585 -20" align="rt" tooltip="@menu_cust_abilities_debuff_ttip">
+					<RenderObject2D texture="data/textures/gui_ingame/lofblock_warning.dds" color="7f0000" scaleX="0.7" scaleY="0.7" />
+				</StaticImage>
+				<StaticImage align="lt" origin="0 -45" tooltip="@menu_cust_ability_marksmanship_ttip">
+					<StaticImage origin="0 8" align="rt">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="536" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="540" sizeY="64" color="ffffffc8" />
+					<StaticText align="lt" origin="10 0" text="@menu_cust_ability_marksmanship" font="paragraph_2" textColor="f0e3cc" />
+					<StaticImage name="Marksmanship" align="lt" origin="8 -36">
+						<RenderObject2D texture="data/textures/gui/customization/stat_base.tga" />
+						<StaticImage name="#bar_element" origin="-234 0" hidden="true">
+							<RenderObject2D texture="data/textures/gui/customization/stat_single_fill.tga" />
+						</StaticImage>
+						<StaticImage name="#bar_more" hidden="true">
+							<RenderObject2D texture="data/textures/gui/customization/stat_single_increase.tga" />
+						</StaticImage>
+						<StaticImage name="#bar_less" hidden="true">
+							<RenderObject2D texture="data/textures/gui/customization/stat_single_fatigue.tga" />
+						</StaticImage>
+					</StaticImage>
+				</StaticImage>
+				<StaticImage align="lt" origin="0 -112" tooltip="@menu_cust_ability_assault_ttip" stealFocus="true">
+					<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="540" sizeY="64" color="ffffffc8" />
+					<StaticText align="lt" origin="10 0" text="@menu_cust_ability_assault" font="paragraph_2" textColor="f0e3cc" />
+					<StaticImage name="AssaultShooting" align="lt" origin="8 -36">
+						<RenderObject2D texture="data/textures/gui/customization/stat_base.tga" />
+						<StaticImage name="#bar_element" origin="-234 0" hidden="true">
+							<RenderObject2D texture="data/textures/gui/customization/stat_single_fill.tga" />
+						</StaticImage>
+						<StaticImage name="#bar_more" hidden="true">
+							<RenderObject2D texture="data/textures/gui/customization/stat_single_increase.tga" />
+						</StaticImage>
+						<StaticImage name="#bar_less" hidden="true">
+							<RenderObject2D texture="data/textures/gui/customization/stat_single_fatigue.tga" />
+						</StaticImage>
+					</StaticImage>
+				</StaticImage>
+				<StaticImage align="lt" origin="0 -180" tooltip="@menu_cust_ability_field_ttip" stealFocus="true">
+					<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="540" sizeY="64" color="ffffffc8" />
+					<StaticText align="lt" origin="10 0" text="@menu_cust_ability_field" font="paragraph_2" textColor="f0e3cc" />
+					<StaticImage name="FieldSkills" align="lt" origin="8 -36">
+						<RenderObject2D texture="data/textures/gui/customization/stat_base.tga" />
+						<StaticImage name="#bar_element" origin="-234 0" hidden="true">
+							<RenderObject2D texture="data/textures/gui/customization/stat_single_fill.tga" />
+						</StaticImage>
+						<StaticImage name="#bar_more" hidden="true">
+							<RenderObject2D texture="data/textures/gui/customization/stat_single_increase.tga" />
+						</StaticImage>
+						<StaticImage name="#bar_less" hidden="true">
+							<RenderObject2D texture="data/textures/gui/customization/stat_single_fatigue.tga" />
+						</StaticImage>
+					</StaticImage>
+				</StaticImage>
+				<Item name="#bh_upgrade_default" origin="270 -290" align="c">
+					<StaticImage origin="0 0" tooltip="@customization_battlehonors_upgrade_ttip">
+						<RenderObject2D texture="data/textures/gui/customization/bh_upgrade_default.dds" scaleX=".75" scaleY=".75" color="ffffffe6" />
+					</StaticImage>
+				</Item>
+				<Item name="#bh1_upgrade" origin="270 -290" align="c" hidden="true">
+					<StaticImage origin="0 0">
+						<RenderObject2D texture="data/textures/gui/customization/bh_upgrade_defense.dds" scaleX=".75" scaleY=".75" />
+					</StaticImage>
+				</Item>
+				<Item name="#bh3_upgrade" origin="270 -290" align="c" hidden="true">
+					<StaticImage origin="0 0">
+						<RenderObject2D texture="data/textures/gui/customization/bh_upgrade_defense.dds" flipX="True" scaleX=".75" scaleY=".75" />
+					</StaticImage>
+				</Item>
+				<Item name="#bh2_upgrade" origin="270 -290" align="c" hidden="true">
+					<StaticImage origin="0 0">
+						<RenderObject2D texture="data/textures/gui/customization/bh_upgrade_offense.dds" scaleX=".75" scaleY=".75" />
+					</StaticImage>
+				</Item>
+				<Item name="#bh4_upgrade" origin="270 -290" align="c" hidden="true">
+					<StaticImage origin="0 0">
+						<RenderObject2D texture="data/textures/gui/customization/bh_upgrade_offense.dds" flipX="True" scaleX=".75" scaleY=".75" />
+					</StaticImage>
+				</Item>
+				<Checkbox align="lt" name="#bh_upgrade_1" origin="0 -255" defaultState="UncheckedState">
+					<Item name="#bh1_unchecked" origin="0 0" align="c">
+						<StaticImage origin="0 -16" align="t">
+							<RenderObject2D texture="data/textures/gui/customization/battlehonor_point.dds" scaleX="0.6" scaleY="0.6" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_defense_unchecked.dds" flipX="true" blendMode="none" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh1_unchecked_hover" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 -12" align="t">
+							<RenderObject2D texture="data/textures/gui/customization/battlehonor_point.dds" scaleX="0.7" scaleY="0.7" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_defense_unchecked_hover.dds" flipX="true" blendMode="none" />
+						</StaticImage>
+						<StaticImage align="c" origin="0 -63">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="6" sizeY="24" color="f97b03" />
+						</StaticImage>
+						<StaticImage align="c" origin="0 -63">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="24" sizeY="6" color="f97b03" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh1_checked" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 -21" align="t">
+							<RenderObject2D texture="data/textures/gui/campaign/endscreen_battlehonor_full.dds" scaleX="0.53" scaleY="0.53" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_defense_checked.dds" flipX="true" blendMode="none" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh1_checked_hover" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 -12" align="t">
+							<RenderObject2D texture="data/textures/gui/campaign/endscreen_battlehonor_full.dds" scaleX="0.7" scaleY="0.7" />
+						</StaticImage>
+						<StaticImage origin="0 -12" align="t">
+							<RenderObject2D texture="data/textures/gui/campaign/endscreen_battlehonor_full.dds" scaleX="0.7" scaleY="0.7" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_defense_hover.dds" flipX="true" blendMode="none" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh1_lock" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="97" sizeY="57" color="423c37" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_defense_unchecked.dds" flipX="true" blendMode="none" color="928a7c" />
+						</StaticImage>
+					</Item>
+					<UncheckedState>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="97" sizeY="57" color="f0e3cc" />
+						<OnOpen>
+							<Action type="Hide" target="#bh1_checked" />
+							<Action type="Hide" target="#bh1_upgrade" />
+							<Action type="Show" target="#bh2_unchecked" />
+							<Action type="Hide" target="#bh2_lock" />
+							<Action type="EnableInput" target="#bh_upgrade_2" />
+						</OnOpen>
+						<OnHover>
+							<Action type="Show" target="#bh1_unchecked_hover" />
+							<Action type="Hide" target="#bh2_unchecked" />
+							<Action type="Show" target="#bh2_lock" />
+						</OnHover>
+						<OnHoverEnd>
+							<Action type="Hide" target="#bh1_unchecked_hover" />
+							<Action type="Show" target="#bh2_unchecked" />
+							<Action type="Hide" target="#bh2_lock" />
+						</OnHoverEnd>
+						<OnClick>
+							<Action type="PlaySound" target="gui_customize_equip" />
+							<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_UPGRADE1" />
+						</OnClick>
+					</UncheckedState>
+					<CheckedState>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="100" sizeY="60" color="211e1dcc" />
+						<OnOpen>
+							<Action type="Show" target="#bh1_checked" />
+							<Action type="Show" target="#bh1_upgrade" />
+							<Action type="Hide" target="#bh2_unchecked" />
+							<Action type="Show" target="#bh2_lock" />
+							<Action type="DisableInput" target="#bh_upgrade_2" />
+						</OnOpen>
+						<OnHover>
+							<Action type="Show" target="#bh1_checked_hover" />
+						</OnHover>
+						<OnHoverEnd>
+							<Action type="Hide" target="#bh1_checked_hover" />
+						</OnHoverEnd>
+						<OnClick>
+							<Action type="PlaySound" target="gui_customize_equip" />
+							<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_DOWNGRADE1" />
+						</OnClick>
+					</CheckedState>
+				</Checkbox>
+				<Checkbox align="lt" name="#bh_upgrade_2" origin="102 -255" defaultState="UncheckedState">
+					<Item name="#bh2_unchecked" origin="0 0" align="c">
+						<StaticImage origin="0 -16" align="t">
+							<RenderObject2D texture="data/textures/gui/customization/battlehonor_point.dds" scaleX="0.6" scaleY="0.6" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_offense_unchecked.dds" blendMode="none" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh2_unchecked_hover" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 -12" align="t">
+							<RenderObject2D texture="data/textures/gui/customization/battlehonor_point.dds" scaleX="0.7" scaleY="0.7" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_offense_unchecked_hover.dds" blendMode="none" />
+						</StaticImage>
+						<StaticImage align="c" origin="0 -63">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="6" sizeY="24" color="f97b03" />
+						</StaticImage>
+						<StaticImage align="c" origin="0 -63">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="24" sizeY="6" color="f97b03" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh2_checked" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 -21" align="t">
+							<RenderObject2D texture="data/textures/gui/campaign/endscreen_battlehonor_full.dds" scaleX="0.53" scaleY="0.53" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_offense_checked.dds" blendMode="none" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh2_checked_hover" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 -12" align="t">
+							<RenderObject2D texture="data/textures/gui/campaign/endscreen_battlehonor_full.dds" scaleX="0.7" scaleY="0.7" />
+						</StaticImage>
+						<StaticImage origin="0 -12" align="t">
+							<RenderObject2D texture="data/textures/gui/campaign/endscreen_battlehonor_full.dds" scaleX="0.7" scaleY="0.7" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_offense_hover.dds" blendMode="none" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh2_lock" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="97" sizeY="57" color="423c37" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_offense_unchecked.dds" blendMode="none" color="928a7c" />
+						</StaticImage>
+					</Item>
+					<UncheckedState>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="97" sizeY="57" color="f0e3cc" />
+						<OnOpen>
+							<Action type="Hide" target="#bh2_checked" />
+							<Action type="Hide" target="#bh2_upgrade" />
+							<Action type="Show" target="#bh1_unchecked" />
+							<Action type="Hide" target="#bh1_lock" />
+							<Action type="EnableInput" target="#bh_upgrade_1" />
+						</OnOpen>
+						<OnHover>
+							<Action type="Show" target="#bh2_unchecked_hover" />
+							<Action type="Hide" target="#bh1_unchecked" />
+							<Action type="Show" target="#bh1_lock" />
+						</OnHover>
+						<OnHoverEnd>
+							<Action type="Hide" target="#bh2_unchecked_hover" />
+							<Action type="Show" target="#bh1_unchecked" />
+							<Action type="Hide" target="#bh1_lock" />
+						</OnHoverEnd>
+						<OnClick>
+							<Action type="PlaySound" target="gui_customize_equip" />
+							<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_UPGRADE2" />
+						</OnClick>
+					</UncheckedState>
+					<CheckedState>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="100" sizeY="60" color="211e1dcc" />
+						<OnOpen>
+							<Action type="Show" target="#bh2_checked" />
+							<Action type="Show" target="#bh2_upgrade" />
+							<Action type="Hide" target="#bh1_unchecked" />
+							<Action type="Show" target="#bh1_lock" />
+							<Action type="DisableInput" target="#bh_upgrade_1" />
+						</OnOpen>
+						<OnHover>
+							<Action type="Show" target="#bh2_checked_hover" />
+						</OnHover>
+						<OnHoverEnd>
+							<Action type="Hide" target="#bh2_checked_hover" />
+						</OnHoverEnd>
+						<OnClick>
+							<Action type="PlaySound" target="gui_customize_equip" />
+							<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_DOWNGRADE2" />
+						</OnClick>
+					</CheckedState>
+				</Checkbox>
+				<Checkbox align="lt" name="#bh_upgrade_3" origin="340 -255" defaultState="UncheckedState">
+					<Item name="#bh3_unchecked" origin="0 0" align="c">
+						<StaticImage origin="0 -16" align="t">
+							<RenderObject2D texture="data/textures/gui/customization/battlehonor_point.dds" scaleX="0.6" scaleY="0.6" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_defense_unchecked.dds" blendMode="none" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh3_unchecked_hover" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 -12" align="t">
+							<RenderObject2D texture="data/textures/gui/customization/battlehonor_point.dds" scaleX="0.7" scaleY="0.7" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_defense_unchecked_hover.dds" blendMode="none" />
+						</StaticImage>
+						<StaticImage align="c" origin="0 -63">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="6" sizeY="24" color="f97b03" />
+						</StaticImage>
+						<StaticImage align="c" origin="0 -63">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="24" sizeY="6" color="f97b03" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh3_checked" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 -21" align="t">
+							<RenderObject2D texture="data/textures/gui/campaign/endscreen_battlehonor_full.dds" scaleX="0.53" scaleY="0.53" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_defense_checked.dds" blendMode="none" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh3_checked_hover" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 -12" align="t">
+							<RenderObject2D texture="data/textures/gui/campaign/endscreen_battlehonor_full.dds" scaleX="0.7" scaleY="0.7" />
+						</StaticImage>
+						<StaticImage origin="0 -12" align="t">
+							<RenderObject2D texture="data/textures/gui/campaign/endscreen_battlehonor_full.dds" scaleX="0.7" scaleY="0.7" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_defense_hover.dds" blendMode="none" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh3_lock" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="97" sizeY="57" color="423c37" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_defense_unchecked.dds" blendMode="none" color="928a7c" />
+						</StaticImage>
+					</Item>
+					<UncheckedState>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="97" sizeY="57" color="f0e3cc" />
+						<OnOpen>
+							<Action type="Hide" target="#bh3_checked" />
+							<Action type="Hide" target="#bh3_upgrade" />
+							<Action type="Show" target="#bh4_unchecked" />
+							<Action type="Hide" target="#bh4_lock" />
+							<Action type="EnableInput" target="#bh_upgrade_4" />
+						</OnOpen>
+						<OnHover>
+							<Action type="Show" target="#bh3_unchecked_hover" />
+							<Action type="Hide" target="#bh4_unchecked" />
+							<Action type="Show" target="#bh4_lock" />
+						</OnHover>
+						<OnHoverEnd>
+							<Action type="Hide" target="#bh3_unchecked_hover" />
+							<Action type="Show" target="#bh4_unchecked" />
+							<Action type="Hide" target="#bh4_lock" />
+						</OnHoverEnd>
+						<OnClick>
+							<Action type="PlaySound" target="gui_customize_equip" />
+							<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_UPGRADE3" />
+						</OnClick>
+					</UncheckedState>
+					<CheckedState>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="100" sizeY="60" color="211e1dcc" />
+						<OnOpen>
+							<Action type="Show" target="#bh3_checked" />
+							<Action type="Show" target="#bh3_upgrade" />
+							<Action type="Hide" target="#bh4_unchecked" />
+							<Action type="Show" target="#bh4_lock" />
+							<Action type="DisableInput" target="#bh_upgrade_4" />
+						</OnOpen>
+						<OnHover>
+							<Action type="Show" target="#bh3_checked_hover" />
+						</OnHover>
+						<OnHoverEnd>
+							<Action type="Hide" target="#bh3_checked_hover" />
+						</OnHoverEnd>
+						<OnClick>
+							<Action type="PlaySound" target="gui_customize_equip" />
+							<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_DOWNGRADE3" />
+						</OnClick>
+					</CheckedState>
+				</Checkbox>
+				<Checkbox align="lt" name="#bh_upgrade_4" origin="442 -255" defaultState="UncheckedState">
+					<Item name="#bh4_unchecked" origin="0 0" align="c">
+						<StaticImage origin="0 -16" align="t">
+							<RenderObject2D texture="data/textures/gui/customization/battlehonor_point.dds" scaleX="0.6" scaleY="0.6" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_offense_unchecked.dds" flipX="true" blendMode="none" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh4_unchecked_hover" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 -12" align="t">
+							<RenderObject2D texture="data/textures/gui/customization/battlehonor_point.dds" scaleX="0.7" scaleY="0.7" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_offense_unchecked_hover.dds" flipX="true" blendMode="none" />
+						</StaticImage>
+						<StaticImage align="c" origin="0 -63">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="6" sizeY="24" color="f97b03" />
+						</StaticImage>
+						<StaticImage align="c" origin="0 -63">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="24" sizeY="6" color="f97b03" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh4_checked" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 -21" align="t">
+							<RenderObject2D texture="data/textures/gui/campaign/endscreen_battlehonor_full.dds" scaleX="0.53" scaleY="0.53" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_offense_checked.dds" flipX="true" blendMode="none" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh4_checked_hover" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 -12" align="t">
+							<RenderObject2D texture="data/textures/gui/campaign/endscreen_battlehonor_full.dds" scaleX="0.7" scaleY="0.7" />
+						</StaticImage>
+						<StaticImage origin="0 -12" align="t">
+							<RenderObject2D texture="data/textures/gui/campaign/endscreen_battlehonor_full.dds" scaleX="0.7" scaleY="0.7" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_offense_hover.dds" flipX="true" blendMode="none" />
+						</StaticImage>
+					</Item>
+					<Item name="#bh4_lock" origin="0 0" align="c" hidden="true">
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="97" sizeY="57" color="423c37" />
+						</StaticImage>
+						<StaticImage origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/bh_offense_unchecked.dds" blendMode="none" flipX="true" color="928a7c" />
+						</StaticImage>
+					</Item>
+					<UncheckedState>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="97" sizeY="57" color="f0e3cc" />
+						<OnOpen>
+							<Action type="Hide" target="#bh4_checked" />
+							<Action type="Hide" target="#bh4_upgrade" />
+							<Action type="Show" target="#bh3_unchecked" />
+							<Action type="Hide" target="#bh3_lock" />
+							<Action type="EnableInput" target="#bh_upgrade_3" />
+						</OnOpen>
+						<OnHover>
+							<Action type="Show" target="#bh4_unchecked_hover" />
+							<Action type="Hide" target="#bh3_unchecked" />
+							<Action type="Show" target="#bh3_lock" />
+						</OnHover>
+						<OnHoverEnd>
+							<Action type="Hide" target="#bh4_unchecked_hover" />
+							<Action type="Show" target="#bh3_unchecked" />
+							<Action type="Hide" target="#bh3_lock" />
+						</OnHoverEnd>
+						<OnClick>
+							<Action type="PlaySound" target="gui_customize_equip" />
+							<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_UPGRADE4" />
+						</OnClick>
+					</UncheckedState>
+					<CheckedState>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="100" sizeY="60" color="211e1dcc" />
+						<OnOpen>
+							<Action type="Show" target="#bh4_checked" />
+							<Action type="Show" target="#bh4_upgrade" />
+							<Action type="Hide" target="#bh3_unchecked" />
+							<Action type="Show" target="#bh3_lock" />
+							<Action type="DisableInput" target="#bh_upgrade_3" />
+						</OnOpen>
+						<OnHover>
+							<Action type="Show" target="#bh4_checked_hover" />
+						</OnHover>
+						<OnHoverEnd>
+							<Action type="Hide" target="#bh4_checked_hover" />
+						</OnHoverEnd>
+						<OnClick>
+							<Action type="PlaySound" target="gui_customize_equip" />
+							<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_DOWNGRADE4" />
+						</OnClick>
+					</CheckedState>
+				</Checkbox>
+			</Item>
+			<Button align="l" origin="-140 -635" name="#customize_back_profile">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="160" sizeY="80" color="f0e3cc" blendMode="none" />
+				<ButtonText text="@menu_generic_back" align="c" font="header_4" textColor="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="160" sizeY="80" color="40392b" blendMode="none" />
+					<ButtonText text="@menu_generic_back" align="c" font="header_4" textColor="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_BACK" />
+				</OnClick>
+			</Button>
+		</Item>
+		<Item name="#player_equipment_related_stats_parent" align="l" origin="30 -361">
+			<StaticText origin="0 -30" text="@menu_cust_equipment_stats_title" align="lt" font="header_4" textColor="f97b03" />
+			<StaticImage origin="0 -72" align="lt">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="536" sizeY="4" color="f97b03" />
+			</StaticImage>
+			<StaticImage name="#mobility_debuff" origin="585 -50" align="rt" tooltip="@menu_cust_mobility_debuff_ttip">
+				<RenderObject2D texture="data/textures/gui_ingame/lofblock_warning.dds" color="7f0000" scaleX="0.7" scaleY="0.7" />
+			</StaticImage>
+			<StaticImage align="lt" origin="0 -80" tooltip="@menu_cust_mobility_ttip" stealFocus="true">
+				<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="540" sizeY="64" color="ffffffc8" />
+				<StaticText align="lt" origin="10 0" text="@menu_cust_mobility" font="paragraph_2" textColor="f97b03" />
+				<StaticImage align="lt" origin="10 -36" name="#mobility_stats">
+					<RenderObject2D texture="data/textures/gui/customization/stat_base.tga" />
+					<StaticImage name="#bar_element" origin="-234 0" hidden="true">
+						<RenderObject2D texture="data/textures/gui/customization/stat_single_equip_fill.tga" />
+					</StaticImage>
+					<StaticImage name="#bar_less" hidden="true">
+						<RenderObject2D texture="data/textures/gui/customization/stat_single_reduction.tga" />
+					</StaticImage>
+					<StaticImage name="#bar_more" hidden="true">
+						<RenderObject2D texture="data/textures/gui/customization/stat_single_increase.tga" />
+					</StaticImage>
+				</StaticImage>
+			</StaticImage>
+			<StaticImage align="lt" origin="0 -150" tooltip="@menu_cust_concealment_ttip">
+				<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="540" sizeY="64" color="ffffffc8" />
+				<StaticText align="lt" origin="10 0" text="@menu_cust_concealment" font="paragraph_2" textColor="f97b03" />
+				<StaticText align="rt" origin="-14 -4" name="#concealment_overt" text="@menu_cust_conceal_overt" font="paragraph_3" tooltip="@menu_cust_conceal_overt_ttip" hidden="true" textColor="e62121" />
+				<StaticText align="rt" origin="-14 -4" name="#concealment_sus" text="@menu_cust_conceal_sus" font="paragraph_3" tooltip="@menu_cust_conceal_sus_ttip" hidden="true" textColor="ffc600" />
+				<StaticText align="rt" origin="-14 -4" name="#concealment_covert" text="@menu_cust_conceal_covert" font="paragraph_3" tooltip="@menu_cust_conceal_covert_ttip" hidden="true" textColor="9fd3ff" />
+				<StaticImage align="lt" origin="10 -36" name="#concealment_stats">
+					<RenderObject2D texture="data/textures/gui/customization/stat_base.tga" />
+					<StaticImage name="#bar_element" origin="-234 0" hidden="true">
+						<RenderObject2D texture="data/textures/gui/customization/stat_single_equip_fill.tga" />
+					</StaticImage>
+					<StaticImage name="#bar_less" hidden="true">
+						<RenderObject2D texture="data/textures/gui/customization/stat_single_reduction.tga" />
+					</StaticImage>
+					<StaticImage name="#bar_more" hidden="true">
+						<RenderObject2D texture="data/textures/gui/customization/stat_single_increase.tga" />
+					</StaticImage>
+				</StaticImage>
+				<StaticImage align="b" origin="-156 0">
+					<RenderObject2D texture="data/textures/gui/customization/stats_arrow.dds" color="ffc600" />
+				</StaticImage>
+				<StaticImage align="b" origin="104 0">
+					<RenderObject2D texture="data/textures/gui/customization/stats_arrow.dds" color="9fd3ff" />
+				</StaticImage>
+			</StaticImage>
+		</Item>
+		<Item name="#equipment_list_panel" align="l" hidden="true" origin="30 0">
+			<OnOpen>
+				<Action type="Hide" target="#player_profile_panel" />
+				<Action type="Hide" target="#r5k_gmo_operator_outline" />
+			</OnOpen>
+			<OnClose>
+				<Action type="Show" target="#player_profile_panel" />
+				<Action type="Hide" target="#equipment_details_panel" />
+				<Action type="Show" target="#r5k_gmo_operator_outline" />
+			</OnClose>
+			<StaticImage align="l" origin="0 122">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="548" sizeY="996" color="151c20e8" />
+				<StaticImage align="t">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="548" sizeY="4" color="f97b03" />
+				</StaticImage>
+				<StaticImage align="b">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="548" sizeY="4" color="f97b03" />
+				</StaticImage>
+				<StaticImage align="l">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="996" color="f97b03" />
+				</StaticImage>
+				<StaticImage align="r">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="996" color="f97b03" />
+				</StaticImage>
+			</StaticImage>
+			<Button name="#equipment_item_template" hidden="true" align="l" origin="0 0">
+				<RenderObject2D texture="data/textures/gui/customization/large_button_normal.tga" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/customization/large_button_hover.tga" />
+					<Action type="Show" target="#equipment_details_panel" />
+					<Action type="Show" target="#equipment_item_hover_but" />
+					<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_HOVER_LIST_ITEM" />
+				</OnHover>
+				<OnHoverEnd>
+					<Action type="Hide" target="#equipment_item_hover_but" />
+					<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_HOVER_LIST_ITEM_END" />
+				</OnHoverEnd>
+				<OnClick>
+					<RenderObject2D texture="data/textures/gui/customization/large_button_normal.tga" />
+					<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_ITEM_TRY_EQUIP" />
+					<Action type="PlaySound" target="gui_customize_equip" />
+				</OnClick>
+				<OnScrollDown>
+					<Action type="ScrollListForward" target="#equipment_list_parent" />
+				</OnScrollDown>
+				<OnScrollUp>
+					<Action type="ScrollListBackward" target="#equipment_list_parent" />
+				</OnScrollUp>
+				<StaticImage align="lt" origin="10 -10" name="#equipment_item_status">
+					<RenderObject2D texture="data/textures/gui/customization/icon_status_unequipped.tga" />
+					<StaticImage name="#equipment_item_hover_but" hidden="true">
+						<RenderObject2D texture="data/textures/gui/customization/icon_status_hover.tga" />
+					</StaticImage>
+					<StaticImage name="#equipment_item_equipped" hidden="true">
+						<RenderObject2D texture="data/textures/gui/customization/icon_status_equipped.tga" />
+					</StaticImage>
+				</StaticImage>
+				<StaticImage origin="0 16" name="#image">
+					<RenderObject2D texture="data/models/weapons/m4_ui.dds" />
+				</StaticImage>
+				<StaticText name="#id" font="paragraph_2" hidden="true" />
+				<StaticText name="#name" origin="10 4" text="M4 Carbine" font="paragraph_2" align="lb" textColor="f0e3cc" />
+				<StaticText name="#sortid" font="paragraph_3" origin="0 -5" align="ct" hidden="true" />
+				<Item name="#unlock" origin="-4 -12" align="rt" hidden="true" sizeX="100" sizeY="48">
+					<StaticImage name="#unlock_stars_bgnd" hidden="true">
+						<RenderObject2D texture="data/textures/gui/customization/stars_ribbon_normal.tga" />
+					</StaticImage>
+					<StaticImage name="#unlock_bh_bgnd" hidden="true">
+						<RenderObject2D texture="data/textures/gui/customization/bh_ribbon_normal.dds" />
+					</StaticImage>
+					<StaticText name="#unlock_stars" align="r" origin="-8 0" text="8" font="header_4" textColor="f97b03" />
+				</Item>
+				<StaticImage name="#muzzle_indicator" align="b" origin="215 50" hidden="true">
+					<RenderObject2D texture="data/models/weapons/attachments/basic_silencer_ui_small.dds" blendMode="add" color="7f7f7f7f" />
+				</StaticImage>
+			</Button>
+			<ItemList name="#equipment_list_parent" align="l" origin="4 124" direction="y" sizeX="548" sizeY="944" clipChildren="true">
+				<ButtonGraphics align="l" origin="-26 0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="20" sizeY="32" color="f97b0340" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="20" sizeY="32" color="f97b03ff" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="20" sizeY="32" color="f97b03ff" />
+					</OnClick>
+				</ButtonGraphics>
+			</ItemList>
+			<Button align="lt" origin="260 616" stealFocus="true">
+				<RenderObject2D texture="data/textures/gui/customization/scroll_arrow.dds" flipY="true" color="f97b03" scaleX="0.8" scaleY="0.8" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/customization/scroll_arrow.dds" flipY="true" color="f97b03" />
+				</OnHover>
+				<OnClick>
+					<RenderObject2D texture="data/textures/gui/customization/scroll_arrow.dds" flipY="true" color="f97b03" scaleX="0.8" scaleY="0.8" />
+					<Action type="ScrollListBackward" target="#equipment_list_parent" />
+				</OnClick>
+			</Button>
+			<Button align="lb" origin="260 -367" stealFocus="true">
+				<RenderObject2D texture="data/textures/gui/customization/scroll_arrow.dds" color="f97b03" scaleX="0.8" scaleY="0.8" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/customization/scroll_arrow.dds" color="f97b03" />
+				</OnHover>
+				<OnClick>
+					<RenderObject2D texture="data/textures/gui/customization/scroll_arrow.dds" color="f97b03" scaleX="0.8" scaleY="0.8" />
+					<Action type="ScrollListForward" target="#equipment_list_parent" />
+				</OnClick>
+			</Button>
+			<Button align="l" origin="-170 -635" name="#customize_back_eqplist">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="160" sizeY="80" color="f0e3cc" blendMode="none" />
+				<ButtonText text="@menu_generic_back" align="c" font="header_4" textColor="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="160" sizeY="80" color="40392b" blendMode="none" />
+					<ButtonText text="@menu_generic_back" align="c" font="header_4" textColor="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+					<Action type="Hide" target="#equipment_list_panel" />
+				</OnClick>
+			</Button>
+		</Item>
+		<Item name="#equipment_details_panel" align="r" hidden="true" sizeX="540" origin="-165 0">
+			<OnOpen>
+				<Action type="Hide" target="#inventory_panel" />
+			</OnOpen>
+			<OnClose>
+				<Action type="Show" target="#inventory_panel" />
+			</OnClose>
+			<Item origin="0 477" sizeX="555">
+				<StaticImage name="#image" origin="-2 16">
+					<RenderObject2D texture="data/models/weapons/m4_ui.dds" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 -130" text="M4 Carbine" font="header_3" wordWrap="true" align="lb" textColor="f97b03" />
+				<StaticImage origin="0 -128" align="lt">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="555" sizeY="4" color="f97b03" />
+				</StaticImage>
+				<Item align="lt" origin="0 -250" sizeX="555" sizeY="390">
+					<StaticText name="#description_firearm" align="lt" text="Semi-automatic 9mm pistol. Standard issue for Rangers." font="paragraph_2" fontAutoDownsize="true" wordWrap="true" textColor="f0e3cc">
+						<Movie name="#movie" origin="0 -400" align="lb" hidden="true" sizeX="555" sizeY="402" file="data/movies/breaching_charge.ogv" loop="true" />
+					</StaticText>
+				</Item>
+				<Item align="lt" origin="0 -150" sizeX="555" sizeY="0">
+					<StaticText name="#description_equipment" align="lt" text="Semi-automatic 9mm pistol. Standard issue for Rangers." font="paragraph_2" fontAutoDownsize="true" wordWrap="true" textColor="f0e3cc">
+						<Movie name="#movie" origin="0 -420" align="lb" hidden="true" sizeX="555" sizeY="402" file="data/movies/breaching_charge.ogv" loop="true">
+							<StaticImage origin="0 -8" align="lb">
+								<RenderObject2D texture="data/textures/gui/square.tga" sizeX="541" sizeY="4" color="f97b03" />
+							</StaticImage>
+						</Movie>
+					</StaticText>
+				</Item>
+				<Item align="lt" origin="0 -150" sizeX="555" sizeY="620">
+					<StaticText name="#description_armor" align="lt" font="paragraph_2" fontAutoDownsize="true" wordWrap="true" textColor="f0e3cc">
+						<Movie name="#movie" origin="0 -420" align="lb" hidden="true" sizeX="555" sizeY="402" file="data/movies/breaching_charge.ogv" loop="true">
+							<StaticImage origin="0 -8" align="lb">
+								<RenderObject2D texture="data/textures/gui/square.tga" sizeX="541" sizeY="4" color="f97b03" />
+							</StaticImage>
+						</Movie>
+					</StaticText>
+				</Item>
+			</Item>
+			<Item origin="0 0" sizeX="555" name="#details_firearm_stats">
+				<StaticImage name="#details_firearm_overview" origin="0 280">
+					<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="555" sizeY="96" color="ffffffc8" />
+					<StaticText align="lt" origin="6   0" text="@menu_cust_item_caliber" font="paragraph_2" textColor="f97b03" />
+					<StaticText align="lt" origin="6 -30" text="@menu_cust_item_operation" font="paragraph_2" textColor="f97b03" />
+					<StaticText align="lt" origin="6 -60" text="@menu_cust_item_magazine" font="paragraph_2" textColor="f97b03" />
+					<StaticText align="rt" origin="-6   0" name="#caliber" text=".45 ACP" font="paragraph_2" textColor="f0e3cc" />
+					<Item align="rt" sizeX="400" origin="-6 -30">
+						<StaticText align="rt" name="#operation" text="Semi-Automatic, 3rd Burst" font="paragraph_2" fontAutoDownsize="false" textColor="f0e3cc" />
+					</Item>
+					<StaticText align="rt" origin="-6 -60" name="#magazine" text="16+1" font="paragraph_2" textColor="f0e3cc" />
+				</StaticImage>
+				<Item origin="0 -153" sizeX="555">
+					<Item name="plot1_segments" origin="0 -9" align="lt">
+						<StaticImage name="1" align="lb" origin="111 -106">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="106" color="0c0b0bbf" />
+						</StaticImage>
+						<StaticImage name="1" align="lb" origin="222 -106">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="106" color="0c0b0bbf" />
+						</StaticImage>
+						<StaticImage name="1" align="lb" origin="333 -106">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="106" color="0c0b0bbf" />
+						</StaticImage>
+						<StaticImage name="1" align="lb" origin="444 -106">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="106" color="0c0b0bbf" />
+						</StaticImage>
+					</Item>
+					<Plot origin="2 -9" align="lt" name="#stats_plot1">
+						<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="551" sizeY="106" color="ffffffc8" />
+						<StaticText align="lt" origin="10 0" text="@menu_cust_item_aimspeed" font="paragraph_2" textColor="f0e3cc" />
+						<StaticImage align="lb" origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/graph_0m.dds" />
+						</StaticImage>
+						<StaticImage align="rb" origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/graph_50m.dds" />
+						</StaticImage>
+					</Plot>
+					<Item name="plot1_border" origin="0 -9" align="lt">
+						<StaticImage name="top_border" align="lt" origin="0 1">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="555" sizeY="2" color="40392b" />
+						</StaticImage>
+						<StaticImage name="bottom_border" align="lt" origin="0 -106">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="555" sizeY="2" color="40392b" />
+						</StaticImage>
+						<StaticImage name="left_border" align="lt" origin="0 1">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="2" sizeY="109" color="40392b" />
+						</StaticImage>
+						<StaticImage name="right_border" align="lt" origin="553 1">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="2" sizeY="109" color="40392b" />
+						</StaticImage>
+					</Item>
+					<Item name="plot2_segments" origin="0 -127" align="lt">
+						<StaticImage name="1" align="lb" origin="111 -106">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="106" color="0c0b0bbf" />
+						</StaticImage>
+						<StaticImage name="1" align="lb" origin="222 -106">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="106" color="0c0b0bbf" />
+						</StaticImage>
+						<StaticImage name="1" align="lb" origin="333 -106">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="106" color="0c0b0bbf" />
+						</StaticImage>
+						<StaticImage name="1" align="lb" origin="444 -106">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="106" color="0c0b0bbf" />
+						</StaticImage>
+					</Item>
+					<Plot origin="2 -127" align="lt" name="#stats_plot2">
+						<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="551" sizeY="106" color="ffffffc8" />
+						<StaticText align="lt" origin="10 0" text="@menu_cust_item_accuracy" font="paragraph_2" textColor="f0e3cc" />
+						<StaticImage align="lb" origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/graph_0m.dds" />
+						</StaticImage>
+						<StaticImage align="rb" origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/graph_50m.dds" />
+						</StaticImage>
+					</Plot>
+					<Item name="plot2_border" origin="0 -127" align="lt">
+						<StaticImage name="top_border" align="lt" origin="0 1">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="555" sizeY="2" color="40392b" />
+						</StaticImage>
+						<StaticImage name="bottom_border" align="lt" origin="0 -106">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="555" sizeY="2" color="40392b" />
+						</StaticImage>
+						<StaticImage name="left_border" align="lt" origin="0 1">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="2" sizeY="109" color="40392b" />
+						</StaticImage>
+						<StaticImage name="right_border" align="lt" origin="553 1">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="2" sizeY="109" color="40392b" />
+						</StaticImage>
+					</Item>
+					<Item name="plot3_segments" origin="0 -244" align="lt">
+						<StaticImage name="1" align="lb" origin="111 -106">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="106" color="0c0b0bbf" />
+						</StaticImage>
+						<StaticImage name="1" align="lb" origin="222 -106">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="106" color="0c0b0bbf" />
+						</StaticImage>
+						<StaticImage name="1" align="lb" origin="333 -106">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="106" color="0c0b0bbf" />
+						</StaticImage>
+						<StaticImage name="1" align="lb" origin="444 -106">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="106" color="0c0b0bbf" />
+						</StaticImage>
+					</Item>
+					<Plot origin="2 -244" align="lt" name="#stats_plot3">
+						<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="551" sizeY="106" color="ffffffc8" />
+						<StaticText align="lt" origin="10 0" text="@menu_cust_item_crit" font="paragraph_2" textColor="f0e3cc" />
+						<StaticImage align="lb" origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/graph_0m.dds" />
+						</StaticImage>
+						<StaticImage align="rb" origin="0 0">
+							<RenderObject2D texture="data/textures/gui/customization/graph_50m.dds" />
+						</StaticImage>
+					</Plot>
+					<Item name="plot3_border" origin="0 -244" align="lt">
+						<StaticImage name="top_border" align="lt" origin="0 1">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="555" sizeY="2" color="40392b" />
+						</StaticImage>
+						<StaticImage name="bottom_border" align="lt" origin="0 -106">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="555" sizeY="2" color="40392b" />
+						</StaticImage>
+						<StaticImage name="left_border" align="lt" origin="0 1">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="2" sizeY="109" color="40392b" />
+						</StaticImage>
+						<StaticImage name="right_border" align="lt" origin="553 1">
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="2" sizeY="109" color="40392b" />
+						</StaticImage>
+					</Item>
+					<StaticImage align="rt" origin="0 -360">
+						<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="266" sizeY="64" color="ffffffc8" />
+						<StaticText align="lt" origin="10 0" text="@menu_cust_item_reloadspeed" font="paragraph_2" fontAutoDownsize="false" textColor="f0e3cc" />
+						<StaticImage align="lt" origin="12 -36" name="#stats_bar_reloadspeed">
+							<RenderObject2D texture="data/textures/gui/customization/stat_base_small.tga" />
+							<StaticImage name="#bar_element" origin="-108 0" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_small_fill.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_less" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_small_reduction.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_more" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_small_increase.tga" />
+							</StaticImage>
+						</StaticImage>
+					</StaticImage>
+					<StaticImage align="lt" origin="0 -360">
+						<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="266" sizeY="64" color="ffffffc8" />
+						<StaticText align="lt" origin="10 0" text="@menu_cust_item_maneuverability" font="paragraph_2" fontAutoDownsize="false" textColor="f0e3cc" />
+						<StaticImage align="lt" origin="12 -36" name="#stats_bar_maneuvrability">
+							<RenderObject2D texture="data/textures/gui/customization/stat_base_small.tga" />
+							<StaticImage name="#bar_element" origin="-108 0" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_small_fill.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_less" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_small_reduction.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_more" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_small_increase.tga" />
+							</StaticImage>
+						</StaticImage>
+					</StaticImage>
+				</Item>
+			</Item>
+			<Item origin="0 0" name="#details_armor_stats">
+				<Item origin="0 -293" sizeX="555">
+					<StaticText align="lt" origin="0 0" text="@menu_cust_item_armorstats" font="header_3" textColor="f97b03" />
+					<StaticImage origin="0 -64" align="lt">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="536" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage align="lt" origin="0 -80">
+						<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="540" sizeY="64" color="ffffffc8" />
+						<StaticText align="lt" origin="10 0" text="@menu_cust_item_frontarmor" font="paragraph_2" textColor="f0e3cc" />
+						<StaticImage align="lt" origin="9 -36" name="#stats_bar_frontarmor">
+							<RenderObject2D texture="data/textures/gui/customization/stat_base.tga" />
+							<StaticImage name="#bar_element" origin="-234 0" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_fill.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_less" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_reduction.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_more" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_increase.tga" />
+							</StaticImage>
+						</StaticImage>
+					</StaticImage>
+					<StaticImage align="lt" origin="0 -150">
+						<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="540" sizeY="64" color="ffffffc8" />
+						<StaticText align="lt" origin="10 0" text="@menu_cust_item_sidearmor" font="paragraph_2" textColor="f0e3cc" />
+						<StaticImage align="lt" origin="8 -36" name="#stats_bar_sidearmor">
+							<RenderObject2D texture="data/textures/gui/customization/stat_base.tga" />
+							<StaticImage name="#bar_element" origin="-234 0" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_fill.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_less" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_reduction.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_more" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_increase.tga" />
+							</StaticImage>
+						</StaticImage>
+					</StaticImage>
+					<StaticImage align="lt" origin="0 -220">
+						<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="540" sizeY="64" color="ffffffc8" />
+						<StaticText align="lt" origin="10 0" text="@menu_cust_item_reararmor" font="paragraph_2" textColor="f0e3cc" />
+						<StaticImage align="lt" origin="8 -36" name="#stats_bar_reararmor">
+							<RenderObject2D texture="data/textures/gui/customization/stat_base.tga" />
+							<StaticImage name="#bar_element" origin="-234 0" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_fill.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_less" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_reduction.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_more" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_increase.tga" />
+							</StaticImage>
+						</StaticImage>
+					</StaticImage>
+				</Item>
+			</Item>
+			<Item origin="0 0" name="#details_shield_stats">
+				<Item origin="0 -363" sizeX="555">
+					<StaticText align="lt" origin="0 0" text="@menu_cust_item_armorstats" font="header_3" textColor="f97b03" />
+					<StaticImage origin="0 -64" align="lt">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="536" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage align="lt" origin="0 -80">
+						<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="540" sizeY="64" color="ffffffc8" />
+						<StaticText align="lt" origin="10 0" text="@menu_cust_item_frontarmor" font="paragraph_2" textColor="f0e3cc" />
+						<StaticImage align="lt" origin="9 -36" name="#stats_bar_frontarmor">
+							<RenderObject2D texture="data/textures/gui/customization/stat_base.tga" />
+							<StaticImage name="#bar_element" origin="-234 0" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_fill.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_less" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_reduction.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_more" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_increase.tga" />
+							</StaticImage>
+						</StaticImage>
+					</StaticImage>
+					<StaticImage align="lt" origin="0 -150">
+						<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="540" sizeY="64" color="ffffffc8" />
+						<StaticText align="lt" origin="10 0" text="@menu_cust_item_fov" font="paragraph_2" textColor="f0e3cc" />
+						<StaticImage align="lt" origin="8 -36" name="#stats_bar_fov">
+							<RenderObject2D texture="data/textures/gui/customization/stat_base.tga" />
+							<StaticImage name="#bar_element" origin="-234 0" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_fill.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_less" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_reduction.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_more" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_increase.tga" />
+							</StaticImage>
+						</StaticImage>
+					</StaticImage>
+				</Item>
+			</Item>
+			<Item origin="0 0" name="#details_helmet_stats">
+				<Item origin="0 -433" sizeX="540">
+					<StaticText align="lt" origin="0 0" text="@menu_cust_item_armorstats" font="header_3" textColor="f97b03" />
+					<StaticImage origin="0 -64" align="lt">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="536" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage align="lt" origin="0 -80">
+						<RenderObject2D texture="data/textures/gui/menu_darkbrown_background.tga" sizeX="540" sizeY="64" color="ffffffc8" />
+						<StaticText align="lt" origin="10 0" text="@menu_cust_item_helmetarmor" font="paragraph_2" textColor="f0e3cc" />
+						<StaticImage align="lt" origin="9 -36" name="#stats_bar_frontarmor">
+							<RenderObject2D texture="data/textures/gui/customization/stat_base.tga" />
+							<StaticImage name="#bar_element" origin="-234 0" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_fill.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_less" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_reduction.tga" />
+							</StaticImage>
+							<StaticImage name="#bar_more" hidden="true">
+								<RenderObject2D texture="data/textures/gui/customization/stat_single_increase.tga" />
+							</StaticImage>
+						</StaticImage>
+					</StaticImage>
+				</Item>
+			</Item>
+		</Item>
+		<Item name="#inventory_panel" align="r">
+			<Checkbox name="SupportGear3" align="r" origin="-153 -435" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 24" name="#image">
+					<RenderObject2D texture="data/models/equipment/frag_grenade_ui.dds" scaleX=".50" scaleY=".50" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 5" text="Extra equipment 2" wordWrap="true" font="paragraph_3" align="b" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="312" />
+				<StaticImage origin="0 80.5" name="#r5k_border_SupportGear3_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_SupportGear3_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-159 0" name="#r5k_border_SupportGear3_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="159 0" name="#r5k_border_SupportGear3_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="SupportGear2" align="r" origin="-493 -435" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 24" name="#image">
+					<RenderObject2D texture="data/models/equipment/frag_grenade_ui.dds" scaleX=".50" scaleY=".50" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 5" text="Extra equipment 1" wordWrap="true" font="paragraph_3" align="b" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="146" />
+				<StaticImage origin="0 80.5" name="#r5k_border_SupportGear2_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_SupportGear2_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-76 0" name="#r5k_border_SupportGear2_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="76 0" name="#r5k_border_SupportGear2_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="Custom9" align="r" origin="-153 278" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 0" name="#image">
+					<RenderObject2D texture="data/models/equipment/frag_grenade_ui.dds" scaleX=".56" scaleY=".56" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 -170" text="Patch" wordWrap="true" font="paragraph_3" align="t" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="204" />
+				<StaticImage origin="0 80.5" name="#r5k_border_Custom9_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_Custom9_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-76 0" name="#r5k_border_Custom9_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="76 0" name="#r5k_border_Custom9_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="Custom8" align="r" origin="-373 -206" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 0" name="#image">
+					<RenderObject2D texture="data/models/equipment/frag_grenade_ui.dds" scaleX=".56" scaleY=".56" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 -170" text="Gloves" wordWrap="true" font="paragraph_3" align="t" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="204" />
+				<StaticImage origin="0 80.5" name="#r5k_border_Custom8_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_Custom8_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-76 0" name="#r5k_border_Custom8_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="76 0" name="#r5k_border_Custom8_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="Custom7" align="r" origin="-373 528" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 0" name="#image">
+					<RenderObject2D texture="data/models/equipment/frag_grenade_ui.dds" scaleX=".56" scaleY=".56" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 -170" text="Eyewear" wordWrap="true" font="paragraph_3" align="t" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="204" />
+				<StaticImage origin="0 80.5" name="#r5k_border_Custom7_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_Custom7_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-76 0" name="#r5k_border_Custom7_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="76 0" name="#r5k_border_Custom7_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="Custom6" align="r" origin="-153 -206" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 0" name="#image">
+					<RenderObject2D texture="data/models/equipment/frag_grenade_ui.dds" scaleX=".56" scaleY=".56" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 -170" text="Belt" wordWrap="true" font="paragraph_3" align="t" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="204" />
+				<StaticImage origin="0 80.5" name="#r5k_border_Custom6_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_Custom6_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-76 0" name="#r5k_border_Custom6_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="76 0" name="#r5k_border_Custom6_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="Custom5" align="r" origin="-593 -206" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 0" name="#image">
+					<RenderObject2D texture="data/models/equipment/frag_grenade_ui.dds" scaleX=".56" scaleY=".56" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 -170" text="Footwear" wordWrap="true" font="paragraph_3" align="t" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="204" />
+				<StaticImage origin="0 80.5" name="#r5k_border_Custom5_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_Custom5_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-76 0" name="#r5k_border_Custom5_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="76 0" name="#r5k_border_Custom5_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="Custom4" align="r" origin="-153 30" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 0" name="#image">
+					<RenderObject2D texture="data/models/equipment/frag_grenade_ui.dds" scaleX=".56" scaleY=".56" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 -170" text="Carrier" wordWrap="true" font="paragraph_3" align="t" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="204" />
+				<StaticImage origin="0 80.5" name="#r5k_border_Custom4_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_Custom4_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-76 0" name="#r5k_border_Custom4_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="76 0" name="#r5k_border_Custom4_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="Custom3" align="r" origin="-593 30" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 0" name="#image">
+					<RenderObject2D texture="data/models/equipment/frag_grenade_ui.dds" scaleX=".56" scaleY=".56" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 -170" text="Pants" wordWrap="true" font="paragraph_3" align="t" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="204" />
+				<StaticImage origin="0 80.5" name="#r5k_border_Custom3_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_Custom3_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-76 0" name="#r5k_border_Custom3_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="76 0" name="#r5k_border_Custom3_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="Custom2" align="r" origin="-153 528" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 0" name="#image">
+					<RenderObject2D texture="data/models/equipment/frag_grenade_ui.dds" scaleX=".56" scaleY=".56" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 -170" text="Headgear detail" wordWrap="true" font="paragraph_3" align="t" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="204" />
+				<StaticImage origin="0 80.5" name="#r5k_border_Custom2_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_Custom2_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-76 0" name="#r5k_border_Custom2_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="76 0" name="#r5k_border_Custom2_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="Custom1" align="r" origin="-373 30" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 0" name="#image">
+					<RenderObject2D texture="data/models/equipment/frag_grenade_ui.dds" scaleX=".56" scaleY=".56" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 -170" text="Clothing" wordWrap="true" font="paragraph_3" align="t" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="204" />
+				<StaticImage origin="0 80.5" name="#r5k_border_Custom1_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_Custom1_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-76 0" name="#r5k_border_Custom1_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="76 0" name="#r5k_border_Custom1_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="PrimaryWeapon" align="r" origin="-1099 -435" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 24" name="#image">
+					<RenderObject2D texture="data/models/weapons/m4_ui.dds" scaleX=".50" scaleY=".50" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 5" text="M4 Carbine" font="paragraph_3" align="b" textColor="f0e3cc" fontAutoDownsize="false" wordWrap="true" acceptInput="false" sizeX="312" />
+				<Checkbox name="PrimaryWeaponMuzzle" align="b" origin="209.333 112" defaultState="UncheckedState">
+					<UncheckedState sizeY="58">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="211e1d80" blendMode="normal" />
+						<OnHover>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="40392ba0" blendMode="normal" />
+						</OnHover>
+						<OnClick>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="211e1d80" blendMode="normal" />
+							<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+							<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+							<Action type="Show" target="#equipment_list_panel" />
+						</OnClick>
+					</UncheckedState>
+					<CheckedState sizeY="58">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="40392ba0" blendMode="normal" />
+						<OnHover>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="40392ba0" blendMode="normal" />
+						</OnHover>
+						<OnClick>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="211e1d80" blendMode="normal" />
+							<Action type="Hide" target="#equipment_list_panel" />
+						</OnClick>
+					</CheckedState>
+					<StaticImage name="#image_attach">
+						<RenderObject2D texture="data/models/weapons/attachments/silencer_none.dds" blendMode="none" />
+					</StaticImage>
+					<StaticImage name="#image_empty" hidden="true">
+						<RenderObject2D texture="data/models/weapons/attachments/silencer_none.dds" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="0 22" name="#r5k_border_PrimaryWeaponMuzzle_0">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="4" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="0 -22" name="#r5k_border_PrimaryWeaponMuzzle_1">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="4" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="-44 0" name="#r5k_border_PrimaryWeaponMuzzle_2">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="44 0" name="#r5k_border_PrimaryWeaponMuzzle_3">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
+					</StaticImage>
+				</Checkbox>
+				<Checkbox name="PrimaryWeaponScope" align="b" origin="209.333 58.5" defaultState="UncheckedState">
+					<UncheckedState sizeX="110">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="211e1d80" blendMode="normal" />
+						<OnHover>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="40392ba0" blendMode="normal" />
+						</OnHover>
+						<OnClick>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="211e1d80" blendMode="normal" />
+							<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+							<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+							<Action type="Show" target="#equipment_list_panel" />
+						</OnClick>
+					</UncheckedState>
+					<CheckedState sizeX="110">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="40392ba0" blendMode="normal" />
+						<OnHover>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="40392ba0" blendMode="normal" />
+						</OnHover>
+						<OnClick>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="211e1d80" blendMode="normal" />
+							<Action type="Hide" target="#equipment_list_panel" />
+						</OnClick>
+					</CheckedState>
+					<StaticImage name="#image_attach">
+						<RenderObject2D texture="data/models/weapons/attachments/acog_4x_ui_small.dds" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="0 22" name="#r5k_border_PrimaryWeaponScope_0">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="4" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="0 -22" name="#r5k_border_PrimaryWeaponScope_1">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="4" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="-44 0" name="#r5k_border_PrimaryWeaponScope_2">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="44 0" name="#r5k_border_PrimaryWeaponScope_3">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
+					</StaticImage>
+				</Checkbox>
+				<Checkbox name="PrimaryWeaponAmmo" align="b" origin="187.333 0" defaultState="UncheckedState">
+					<UncheckedState sizeX="60">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="48" color="211e1d80" blendMode="normal" />
+						<OnHover>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="48" color="40392ba0" blendMode="normal" />
+						</OnHover>
+						<OnClick>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="48" color="211e1d80" blendMode="normal" />
+							<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+							<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+							<Action type="Show" target="#equipment_list_panel" />
+						</OnClick>
+					</UncheckedState>
+					<CheckedState sizeX="60">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="48" color="40392ba0" blendMode="normal" />
+						<OnHover>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="48" color="40392ba0" blendMode="normal" />
+						</OnHover>
+						<OnClick>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="48" color="211e1d80" blendMode="normal" />
+							<Action type="Hide" target="#equipment_list_panel" />
+						</OnClick>
+					</CheckedState>
+					<StaticImage name="#image_attach">
+						<RenderObject2D texture="data/models/weapons/attachments/40fmj_ammo_ui_small.dds" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="0 22" name="#r5k_border_PrimaryWeaponAmmo_0">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="4" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="0 -22" name="#r5k_border_PrimaryWeaponAmmo_1">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="4" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="-22 0" name="#r5k_border_PrimaryWeaponAmmo_2">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="22 0" name="#r5k_border_PrimaryWeaponAmmo_3">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
+					</StaticImage>
+				</Checkbox>
+				<StaticImage origin="0 80.5" name="#r5k_border_PrimaryWeapon_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_PrimaryWeapon_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-159 0" name="#r5k_border_PrimaryWeapon_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="159 0" name="#r5k_border_PrimaryWeapon_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="SecondaryWeapon" align="r" origin="-1099 -613" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 24" name="#image">
+					<RenderObject2D texture="data/models/weapons/m4_ui.dds" scaleX=".50" scaleY=".50" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 5" text="1911 Pistol" font="paragraph_3" align="b" textColor="f0e3cc" fontAutoDownsize="false" wordWrap="true" acceptInput="false" sizeX="312" />
+				<Checkbox name="SecondaryWeaponMuzzle" align="b" origin="209.333 112" defaultState="UncheckedState">
+					<UncheckedState sizeY="58">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="211e1d80" blendMode="normal" />
+						<OnHover>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="40392ba0" blendMode="normal" />
+						</OnHover>
+						<OnClick>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="211e1d80" blendMode="normal" />
+							<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+							<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+							<Action type="Show" target="#equipment_list_panel" />
+						</OnClick>
+					</UncheckedState>
+					<CheckedState sizeY="58">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="40392ba0" blendMode="normal" />
+						<OnHover>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="40392ba0" blendMode="normal" />
+						</OnHover>
+						<OnClick>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="211e1d80" blendMode="normal" />
+							<Action type="Hide" target="#equipment_list_panel" />
+						</OnClick>
+					</CheckedState>
+					<StaticImage name="#image_attach">
+						<RenderObject2D texture="data/models/weapons/attachments/silencer_none.dds" blendMode="none" />
+					</StaticImage>
+					<StaticImage name="#image_empty" hidden="true">
+						<RenderObject2D texture="data/models/weapons/attachments/silencer_none.dds" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="0 22" name="#r5k_border_SecondaryWeaponMuzzle_0">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="4" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="0 -22" name="#r5k_border_SecondaryWeaponMuzzle_1">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="4" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="-44 0" name="#r5k_border_SecondaryWeaponMuzzle_2">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="44 0" name="#r5k_border_SecondaryWeaponMuzzle_3">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
+					</StaticImage>
+				</Checkbox>
+				<Checkbox name="SecondaryWeaponScope" align="b" origin="209.333 58.5" defaultState="UncheckedState">
+					<UncheckedState sizeX="110">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="211e1d80" blendMode="normal" />
+						<OnHover>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="40392ba0" blendMode="normal" />
+						</OnHover>
+						<OnClick>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="211e1d80" blendMode="normal" />
+							<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+							<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+							<Action type="Show" target="#equipment_list_panel" />
+						</OnClick>
+					</UncheckedState>
+					<CheckedState sizeX="110">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="40392ba0" blendMode="normal" />
+						<OnHover>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="40392ba0" blendMode="normal" />
+						</OnHover>
+						<OnClick>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="211e1d80" blendMode="normal" />
+							<Action type="Hide" target="#equipment_list_panel" />
+						</OnClick>
+					</CheckedState>
+					<StaticImage name="#image_attach">
+						<RenderObject2D texture="data/models/weapons/attachments/acog_4x_ui_small.dds" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="0 22" name="#r5k_border_SecondaryWeaponScope_0">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="4" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="0 -22" name="#r5k_border_SecondaryWeaponScope_1">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="4" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="-44 0" name="#r5k_border_SecondaryWeaponScope_2">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="44 0" name="#r5k_border_SecondaryWeaponScope_3">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
+					</StaticImage>
+				</Checkbox>
+				<Checkbox name="SecondaryWeaponAmmo" align="b" origin="187.333 0" defaultState="UncheckedState">
+					<UncheckedState sizeX="60">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="48" color="211e1d80" blendMode="normal" />
+						<OnHover>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="48" color="40392ba0" blendMode="normal" />
+						</OnHover>
+						<OnClick>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="48" color="211e1d80" blendMode="normal" />
+							<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+							<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+							<Action type="Show" target="#equipment_list_panel" />
+						</OnClick>
+					</UncheckedState>
+					<CheckedState sizeX="60">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="48" color="40392ba0" blendMode="normal" />
+						<OnHover>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="48" color="40392ba0" blendMode="normal" />
+						</OnHover>
+						<OnClick>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="48" color="211e1d80" blendMode="normal" />
+							<Action type="Hide" target="#equipment_list_panel" />
+						</OnClick>
+					</CheckedState>
+					<StaticImage name="#image_attach">
+						<RenderObject2D texture="data/models/weapons/attachments/40fmj_ammo_ui_small.dds" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="0 22" name="#r5k_border_SecondaryWeaponAmmo_0">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="4" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="0 -22" name="#r5k_border_SecondaryWeaponAmmo_1">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="4" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="-22 0" name="#r5k_border_SecondaryWeaponAmmo_2">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="22 0" name="#r5k_border_SecondaryWeaponAmmo_3">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
+					</StaticImage>
+				</Checkbox>
+				<StaticImage origin="0 80.5" name="#r5k_border_SecondaryWeapon_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_SecondaryWeapon_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-159 0" name="#r5k_border_SecondaryWeapon_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="159 0" name="#r5k_border_SecondaryWeapon_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="Helmet" align="r" origin="-593 528" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 0" name="#image">
+					<RenderObject2D texture="data/models/equipment/breaching_charge_ui.dds" scaleX=".56" scaleY=".56" />
+				</StaticImage>
+				<Checkbox name="HelmetNVG" align="b" origin="-132 117" defaultState="UncheckedState">
+					<UncheckedState>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="211e1d80" blendMode="normal" />
+						<OnHover>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="40392ba0" blendMode="normal" />
+						</OnHover>
+						<OnClick>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="211e1d80" blendMode="normal" />
+							<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+							<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+							<Action type="Show" target="#equipment_list_panel" />
+						</OnClick>
+					</UncheckedState>
+					<CheckedState>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="40392ba0" blendMode="normal" />
+						<OnHover>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="40392ba0" blendMode="normal" />
+						</OnHover>
+						<OnClick>
+							<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="48" color="211e1d80" blendMode="normal" />
+							<Action type="Hide" target="#equipment_list_panel" />
+						</OnClick>
+					</CheckedState>
+					<StaticImage name="#image_attach">
+						<RenderObject2D texture="data/models/humans/attachments/nvg_01_ui_small.dds" blendMode="normal" />
+					</StaticImage>
+					<StaticImage origin="0 22" name="#r5k_border_HelmetNVG_0">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="4" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="0 -22" name="#r5k_border_HelmetNVG_1">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="92" sizeY="4" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="-44 0" name="#r5k_border_HelmetNVG_2">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
+					</StaticImage>
+					<StaticImage origin="44 0" name="#r5k_border_HelmetNVG_3">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
+					</StaticImage>
+				</Checkbox>
+				<StaticText name="#name" origin="0 -170" text="Helmet" wordWrap="true" font="paragraph_3" align="t" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="204" />
+				<StaticImage origin="0 80.5" name="#r5k_border_Helmet_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_Helmet_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-76 0" name="#r5k_border_Helmet_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="76 0" name="#r5k_border_Helmet_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="Armor" align="r" origin="-373 278" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 0" name="#image">
+					<RenderObject2D texture="data/models/weapons/m4_ui.dds" scaleX=".56" scaleY=".56" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 -170" text="Armor" wordWrap="true" font="paragraph_3" align="t" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="204" />
+				<StaticImage origin="0 80.5" name="#r5k_border_Armor_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_Armor_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-76 0" name="#r5k_border_Armor_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="76 0" name="#r5k_border_Armor_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="UtilityPouch1" align="r" origin="-841 -435" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 24" name="#image">
+					<RenderObject2D texture="data/models/equipment/frag_grenade_ui.dds" scaleX=".50" scaleY=".50" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 5" text="Flashbang" wordWrap="true" font="paragraph_3" align="b" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="146" />
+				<StaticImage origin="0 80.5" name="#r5k_border_UtilityPouch1_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_UtilityPouch1_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-76 0" name="#r5k_border_UtilityPouch1_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="76 0" name="#r5k_border_UtilityPouch1_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="UtilityPouch2" align="r" origin="-667 -435" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 24" name="#image">
+					<RenderObject2D texture="data/models/equipment/frag_grenade_ui.dds" scaleX=".50" scaleY=".50" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 5" text="Slap charge" wordWrap="true" font="paragraph_3" align="b" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="146" />
+				<StaticImage origin="0 80.5" name="#r5k_border_UtilityPouch2_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_UtilityPouch2_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="156" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-76 0" name="#r5k_border_UtilityPouch2_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="76 0" name="#r5k_border_UtilityPouch2_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Checkbox name="SupportGear1" align="r" origin="-667 -613" defaultState="UncheckedState">
+				<UncheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="330" sizeY="165" color="211e1d80" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="330" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="330" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_INVENTORY_SELECT" />
+						<Action type="TriggerEvent" target="GUI_CUSTOMIZE_UNCHECK_ALL" />
+						<Action type="Show" target="#equipment_list_panel" />
+					</OnClick>
+				</UncheckedState>
+				<CheckedState>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="330" sizeY="165" color="40392ba0" blendMode="normal" />
+					<OnHover>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="330" sizeY="165" color="40392ba0" blendMode="normal" />
+					</OnHover>
+					<OnClick>
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="330" sizeY="165" color="211e1d80" blendMode="normal" />
+						<Action type="Hide" target="#equipment_list_panel" />
+					</OnClick>
+				</CheckedState>
+				<StaticImage origin="0 24" name="#image">
+					<RenderObject2D texture="data/models/weapons/m4_ui.dds" scaleX=".50" scaleY=".50" />
+				</StaticImage>
+				<StaticText name="#name" origin="0 5" text="Breaching charges" font="paragraph_3" align="b" textColor="f0e3cc" fontAutoDownsize="false" wordWrap="true" acceptInput="false" sizeX="320" />
+				<StaticImage origin="0 80.5" name="#r5k_border_SupportGear1_0">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="330" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="0 -80.5" name="#r5k_border_SupportGear1_1">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="330" sizeY="4" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="-163 0" name="#r5k_border_SupportGear1_2">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+				<StaticImage origin="163 0" name="#r5k_border_SupportGear1_3">
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
+				</StaticImage>
+			</Checkbox>
+			<Button name="#copy" align="r" origin="-235 -635" tooltip="@menu_cust_copy">
+				<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_hover.tga" />
+				</OnHover>
+				<OnClick>
+					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" />
+					<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_COPY_LOADOUT" />
+				</OnClick>
+			</Button>
+			<Button name="#paste" align="r" origin="-140 -635" tooltip="@menu_cust_paste">
+				<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_hover.tga" />
+				</OnHover>
+				<OnClick>
+					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" />
+					<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_PASTE_LOADOUT" />
+				</OnClick>
+			</Button>
+			<Button name="#paste_to_all" align="r" origin="-45 -635" tooltip="@menu_cust_paste_to_all">
+				<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/customization/loadout_all_hover.tga" />
+				</OnHover>
+				<OnClick>
+					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" />
+					<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_PASTE_LOADOUT_TO_ALL_IN_CLASS" />
+				</OnClick>
+			</Button>
+			<Button name="#r5k_preset_button" align="r" origin="-345 -635">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="280" sizeY="70" color="f0e3cc" blendMode="none" />
+				<ButtonText text="PRESETS" font="header_4" textColor="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="280" sizeY="70" color="40392b" blendMode="none" />
+					<ButtonText text="PRESETS" font="header_4" textColor="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_preset_button" />
+				</OnClick>
+			</Button>
+		</Item>
+		<Item name="#r5k_gmo_v01_layout" hidden="true" />
+	</Item>
+	<Item name="Customization_UnlockItem" origin="0 0" hidden="true">
+		<OnOpen>
+			<Action type="TriggerEvent" target="GUI_CAPTURE_INPUT" />
+			<Action type="SetForeground" target="this" />
+		</OnOpen>
+		<OnClose>
+			<Action type="TriggerEvent" target="GUI_RELEASE_INPUT" />
+		</OnClose>
+		<OnKeyDown key0="27">
+			<Action type="Hide" target="this" />
+		</OnKeyDown>
+		<Item origin="0 0" sizeX="9999" sizeY="9999" blurBackground="true" blurColor="323232">
+	</Item>
+		<StaticImage origin="0 0">
+			<RenderObject2D texture="data/textures/gui/square.tga" color="0c0b0b80" sizeX="1016" sizeY="474" />
+		</StaticImage>
+		<Item origin="0 0" sizeX="1000" sizeY="456">
+			<StaticImage origin="0 0">
+				<RenderObject2D texture="data/textures/gui/square.tga" color="40392b" sizeX="1000" sizeY="456" />
+			</StaticImage>
+			<StaticImage align="t" origin="0 -88">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="1000" sizeY="268" color="0c0b0b80" />
+				<StaticImage name="#image" origin="0 -40">
+					<RenderObject2D texture="data/models/weapons/m4_ui.dds" />
+				</StaticImage>
+				<StaticText name="#name" align="lt" origin="18 0" text="Long Ass Rifle Name" font="header_3" textColor="f97b03" />
+				<StaticImage name="#unlock_stars_bgnd" align="rt" origin="-18 -12" hidden="true">
+					<RenderObject2D texture="data/textures/gui/customization/unlock_stars.dds" />
+				</StaticImage>
+				<StaticImage name="#unlock_bh_bgnd" align="rt" origin="-18 -12" hidden="false">
+					<RenderObject2D texture="data/textures/gui/customization/unlock_bh.dds" />
+				</StaticImage>
+				<StaticText name="#stars" align="rt" origin="-72 0" text="99" font="header_3" textColor="f97b03" />
+			</StaticImage>
+			<StaticImage origin="0 0" align="t">
+				<RenderObject2D texture="data/textures/gui/square.tga" align="t" sizeX="1000" sizeY="88" color="f97b03" />
+				<StaticText origin="15 0" text="@customization_unlock_title" font="header_2" textColor="211e1d" />
+			</StaticImage>
+			<Button origin="18 16" align="lb">
+				<ButtonText align="l" origin="20 0" text="@menu_generic_unlock" font="header_2" textColor="f0e3cc" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/button_hover_01.tga" color="f0e3cc" flipX="false" />
+					<ButtonText align="l" origin="20 0" text="@menu_generic_unlock" font="header_2" textColor="40392b" />
+				</OnHover>
+				<OnClick>
+					<RenderObject2D texture="data/textures/gui/button_hover_01.tga" color="0c0b0b80" flipX="false" />
+					<Action type="Hide" target="Customization_UnlockItem" />
+					<Action type="TriggerEvent" target="GUI_GAME_CUSTOMIZE_UNLOCKITEM_YES" />
+				</OnClick>
+			</Button>
+			<Button origin="-18 16" align="rb">
+				<ButtonText align="r" origin="-20 0" text="@menu_generic_cancel" font="header_2" textColor="f0e3cc" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/button_hover_01.tga" color="f0e3cc" flipX="true" />
+					<ButtonText align="r" origin="-20 0" text="@menu_generic_cancel" font="header_2" textColor="40392b" />
+				</OnHover>
+				<OnClick>
+					<RenderObject2D texture="data/textures/gui/button_hover_01.tga" color="0c0b0b80" flipX="true" />
+					<Action type="Hide" target="Customization_UnlockItem" />
+				</OnClick>
+			</Button>
+		</Item>
+	</Item>
+	<Item name="#r5k_portrait_picker" sizeX="1240" sizeY="1000" hidden="true">
+		<OnOpen>
+			<Action type="TriggerEvent" target="GUI_CAPTURE_INPUT" />
+			<Action type="SetForeground" target="this" />
+		</OnOpen>
+		<OnClose>
+			<Action type="TriggerEvent" target="GUI_RELEASE_INPUT" />
+		</OnClose>
+		<OnKeyDown key0="27">
+			<Action type="Hide" target="#r5k_portrait_picker" />
+		</OnKeyDown>
+		<Button stealFocus="true">
+			<RenderObject2D texture="data/textures/gui/square.tga" sizeX="9999" sizeY="9999" color="000000b0" />
+			<OnClick>
+				<Action type="Hide" target="#r5k_portrait_picker" />
+			</OnClick>
+		</Button>
+		<StaticImage sizeX="1240" sizeY="1000" acceptInput="true" stealFocus="false">
+			<RenderObject2D texture="data/textures/gui/square.tga" sizeX="1240" sizeY="1000" color="151c20ff" />
+			<StaticText text="SELECT PORTRAIT" origin="0 445" font="header_2" textColor="f97b03" acceptInput="false" ignoreFocus="true" />
+			<StaticText text="Click a portrait to select it" origin="0 395" font="paragraph_2" textColor="f0e3cc" acceptInput="false" ignoreFocus="true" />
+			<Button name="#r5k_portrait_cell_0" origin="-500 290" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_0" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_0" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_0" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_1" origin="-300 290" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_1" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_1" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_1" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_2" origin="-100 290" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_2" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_2" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_2" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_3" origin="100 290" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_3" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_3" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_3" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_4" origin="300 290" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_4" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_4" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_4" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_5" origin="500 290" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_5" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_5" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_5" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_6" origin="-500 90" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_6" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_6" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_6" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_7" origin="-300 90" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_7" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_7" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_7" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_8" origin="-100 90" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_8" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_8" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_8" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_9" origin="100 90" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_9" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_9" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_9" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_10" origin="300 90" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_10" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_10" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_10" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_11" origin="500 90" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_11" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_11" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_11" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_12" origin="-500 -110" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_12" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_12" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_12" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_13" origin="-300 -110" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_13" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_13" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_13" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_14" origin="-100 -110" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_14" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_14" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_14" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_15" origin="100 -110" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_15" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_15" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_15" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_16" origin="300 -110" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_16" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_16" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_16" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_17" origin="500 -110" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_17" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_17" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_17" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_18" origin="-500 -310" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_18" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_18" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_18" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_19" origin="-300 -310" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_19" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_19" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_19" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_20" origin="-100 -310" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_20" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_20" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_20" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_21" origin="100 -310" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_21" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_21" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_21" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_22" origin="300 -310" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_22" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_22" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_22" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<Button name="#r5k_portrait_cell_23" origin="500 -310" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="40392b" />
+				<OnHover>
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="166" sizeY="166" color="f0e3cc" />
+				</OnHover>
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_cell_23" />
+				</OnClick>
+				<StaticImage name="#r5k_portrait_image_23" acceptInput="false" ignoreFocus="true">
+					<RenderObject2D texture="data/textures/portraits/ranger1.dds" sizeX="144" sizeY="144" />
+				</StaticImage>
+				<Item name="#r5k_portrait_current_23" hidden="true" acceptInput="false" ignoreFocus="true">
+					<StaticImage origin="0 77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="0 -77" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="158" sizeY="4" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="-77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+					<StaticImage origin="77 0" acceptInput="false" ignoreFocus="true">
+						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="158" color="f97b03" />
+					</StaticImage>
+				</Item>
+			</Button>
+			<StaticText name="#r5k_portrait_page" origin="0 -418" text="Page 000000 / 000000 | 000000 available portraits                                        " font="paragraph_2" textColor="f0e3cc" acceptInput="false" ignoreFocus="true" />
+			<Button name="#r5k_portrait_prev" origin="-350 -465" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="190" sizeY="48" color="40392b" />
+				<ButtonText text="PREVIOUS" font="paragraph_2" textColor="f0e3cc" />
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_prev" />
+				</OnClick>
+			</Button>
+			<Button name="#r5k_portrait_next" origin="350 -465" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="190" sizeY="48" color="40392b" />
+				<ButtonText text="NEXT" font="paragraph_2" textColor="f0e3cc" />
+				<OnClick>
+					<Action type="Callback" target="#r5k_portrait_next" />
+				</OnClick>
+			</Button>
+			<Button name="#r5k_portrait_close" origin="480 445" acceptInput="true">
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="190" sizeY="48" color="40392b" />
+				<ButtonText text="CLOSE" font="paragraph_2" textColor="f0e3cc" />
+				<OnClick>
+					<Action type="Hide" target="#r5k_portrait_picker" />
+				</OnClick>
+			</Button>
+		</StaticImage>
+	</Item>
+</GUIItems>
