@@ -766,12 +766,12 @@
 				<Action type="Show" target="#r5k_gmo_operator_outline" />
 			</OnClose>
 			<StaticImage align="l" origin="0 74">
-				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="560" sizeY="1092" color="151c20e8" />
+				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="820" sizeY="1092" color="151c20e8" />
 				<StaticImage align="t">
-					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="560" sizeY="4" color="f97b03" />
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="820" sizeY="4" color="f97b03" />
 				</StaticImage>
 				<StaticImage align="b">
-					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="560" sizeY="4" color="f97b03" />
+					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="820" sizeY="4" color="f97b03" />
 				</StaticImage>
 				<StaticImage align="l">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="1092" color="f97b03" />
@@ -831,7 +831,7 @@
 					<RenderObject2D texture="data/models/weapons/attachments/basic_silencer_ui_small.dds" blendMode="add" color="7f7f7f7f" />
 				</StaticImage>
 			</Button>
-			<ItemList name="#equipment_list_parent" align="l" origin="4 76" direction="y" sizeX="548" sizeY="1040" clipChildren="true">
+			<ItemList name="#equipment_list_parent" align="l" origin="4 76" direction="y" sizeX="808" sizeY="1040" clipChildren="true">
 				<ButtonGraphics align="l" origin="-26 0">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="20" sizeY="32" color="f97b0340" />
 					<OnHover>
@@ -842,7 +842,7 @@
 					</OnClick>
 				</ButtonGraphics>
 			</ItemList>
-			<Button align="lt" origin="260 616" stealFocus="true">
+			<Button align="lt" origin="390 616" stealFocus="true">
 				<RenderObject2D texture="data/textures/gui/customization/scroll_arrow.dds" flipY="true" color="f97b03" scaleX="0.8" scaleY="0.8" />
 				<OnHover>
 					<RenderObject2D texture="data/textures/gui/customization/scroll_arrow.dds" flipY="true" color="f97b03" />
@@ -852,7 +852,7 @@
 					<Action type="ScrollListBackward" target="#equipment_list_parent" />
 				</OnClick>
 			</Button>
-			<Button align="lb" origin="260 -463" stealFocus="true">
+			<Button align="lb" origin="390 -463" stealFocus="true">
 				<RenderObject2D texture="data/textures/gui/customization/scroll_arrow.dds" color="f97b03" scaleX="0.8" scaleY="0.8" />
 				<OnHover>
 					<RenderObject2D texture="data/textures/gui/customization/scroll_arrow.dds" color="f97b03" />
@@ -875,7 +875,7 @@
 				</OnClick>
 			</Button>
 		</Item>
-		<Item name="#equipment_details_panel" align="r" hidden="true" sizeX="540" origin="-165 0">
+		<Item name="#equipment_details_panel" align="r" hidden="true" sizeX="540" origin="-45 0">
 			<Item origin="0 477" sizeX="555">
 				<StaticImage name="#image" origin="-2 16">
 					<RenderObject2D texture="data/models/weapons/m4_ui.dds" />
