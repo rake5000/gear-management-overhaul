@@ -65,8 +65,13 @@ static bool sc_in_picker(const void *trooper,int slot,const void *item) {
 }
 /* Evaluate dependent pickers with the proposed weapon on a disposable roster
  * snapshot. Do not touch the live trooper until the whole bundle qualifies. */
+static bool sc_reject(int slot,const char *name,const char *reason) {
+    if(loader)loader->Log("GMO slot check: %s '%s' rejected: %s",pm_slot_keys[slot],name,reason);
+    return false;
+}
 static bool sc_eligible(const void *target,const void *unlocks,const SC_Bundle *b,void *scratch) {
-    if(!object_library || !*object_library || !gmo_choices)return false;
+    if(!object_library || !*object_library || !gmo_choices)
+        return sc_reject(b->slot,b->names[0],"equipment lookup or picker unavailable");
     const int count=sc_span(b->slot);
     if(count==4) {
         memcpy(scratch,target,trooper_size);
@@ -77,13 +82,16 @@ static bool sc_eligible(const void *target,const void *unlocks,const SC_Bundle *
         const char *name=b->names[i];
         if(*name) {
             const void *item=get_equipment(*object_library,name);
-            if(!item || !sc_unlocked(item,unlocks,name))return false;
+            if(!item)return sc_reject(slot,name,"equipment definition not found");
+            if(!sc_unlocked(item,unlocks,name))return sc_reject(slot,name,"unlock check failed");
             // A suppressed variant can be stored in the main weapon slot
             // even though it is selected via the muzzle picker.
-            if(count==4 && !i) { if(!can_use(item,target))return false; }
-            else if(!sc_in_picker(count==4?scratch:target,slot,item))return false;
+            if(count==4 && !i) {
+                if(!can_use(item,target))return sc_reject(slot,name,"weapon rejected by compatibility check");
+            } else if(!sc_in_picker(count==4?scratch:target,slot,item))
+                return sc_reject(slot,name,"not offered by picker");
         } else if(!i && *((const char *)slot_at(target,pm_inventory_slots[slot])+string_offset) &&
-                  !sc_in_picker(target,slot,NULL))return false;
+                  !sc_in_picker(target,slot,NULL))return sc_reject(slot,"Empty","not offered by picker");
         if(count==4)sc_store_item(scratch,slot,name);
     }
     return true;
@@ -178,7 +186,12 @@ static void sc_frame(void) {
 static void sc_open_menu(void *item,float x,float y,void *user) {
     (void)item;(void)x;(void)y;
     const int slot=(int)(uintptr_t)user;
-    if(pm_open || !pm_get_context() || !sc_capture(pm_live_selected,slot,&sc_source))return;
+    if(!sc_menu_slot(slot))return;
+    if(loader)loader->Log("GMO slot menu: %s clicked",pm_slot_keys[slot]);
+    if(pm_open || !pm_get_context() || !sc_capture(pm_live_selected,slot,&sc_source)) {
+        sc_reject(slot,"","menu context or source unavailable");
+        return;
+    }
     sc_owner=pm_live_selected;sc_unit=pm_live_squad;
     sc_confirm=false;sc_status[0]=0;sc_open=true;pm_capture_input(true);
 }
