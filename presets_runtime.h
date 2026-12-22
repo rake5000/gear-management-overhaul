@@ -202,7 +202,7 @@ static void pm_apply(void) {
         strcpy(pm_status,"This preset no longer matches the selected trooper or unit.");return;
     }
     const PM_Preset *p=&pm_library[pm_selected].preset;
-    unsigned missing=0,missing_portraits=0, locked_slots=0;
+    unsigned missing=0,missing_portraits=0, locked_slots=0, blocked_nvg=0;
     char *lock_file = el_read_locks();
     bool portrait_applied[PM_MEMBERS]={0};
     const uint32_t portrait_unit=pm_hash(pm_context.unit);
@@ -219,11 +219,17 @@ static void pm_apply(void) {
                 if (strncmp(current, item, PM_TEXT)) ++locked_slots;
                 continue;
             }
+            if (nvg_ready && pm_inventory_slots[g] == nvg_slot && nvg_is_equipped(item) &&
+                !nvg_helmet_allows(target)) {
+                ++blocked_nvg;
+                continue;
+            }
             if(*item && (!*object_library || !get_equipment(*object_library,item))) {++missing;continue;}
             unsigned char *destination=target+inventory_offset+(size_t)pm_inventory_slots[g]*string_size;
             memset(destination,0,string_size);strcpy((char *)destination+string_offset,item);
             uint32_t hash=pm_hash(item);memcpy(destination+hash_offset,&hash,sizeof hash);
         }
+        nvg_clear_unsupported(target, locked);
         if(member->portrait[0]) {
             portrait_applied[i]=pg_apply_path(target,member->portrait,portrait_unit,pm_hash(pm_context.classes[pm_mapping.target[i]]));
             if(!portrait_applied[i])++missing_portraits;
@@ -242,6 +248,11 @@ static void pm_apply(void) {
         size_t used = strlen(pm_status);
         snprintf(pm_status + used, sizeof pm_status - used, " %u locked slot%s kept unchanged.",
                  locked_slots, locked_slots == 1 ? "" : "s");
+    }
+    if (blocked_nvg) {
+        size_t used = strlen(pm_status);
+        snprintf(pm_status + used, sizeof pm_status - used, " NVGs skipped for %u incompatible headgear slot%s.",
+                 blocked_nvg, blocked_nvg == 1 ? "" : "s");
     }
     if(missing_portraits) {
         size_t used=strlen(pm_status);

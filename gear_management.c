@@ -1,7 +1,7 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include <stdbool.h>
 
-DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.37-dev", "Rake5000", "", 116);
+DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.38-dev", "Rake5000", "", 116);
 static const DK2ML_API *loader;
 #ifdef GMO_STANDALONE_PICKER
 int gmo_init_standalone_picker(const DK2ML_API *api);
@@ -44,6 +44,58 @@ static const unsigned char *slot_at(const void *trooper, int slot) {
 }
 
 #include "era_slot_locks.h"
+
+static bool nvg_ready;
+static int nvg_helmet_slot, nvg_slot, nvg_type_offset, nvg_allow_offset;
+static int nvg_helmet_type, nvg_empty_type;
+
+static int nvg_equipment_type(const void *equipment) {
+    int type;
+    memcpy(&type, (const unsigned char *)equipment + nvg_type_offset, sizeof type);
+    return type;
+}
+
+static bool nvg_helmet_allows(const void *trooper) {
+    if (!nvg_ready) return true;
+    const char *name = (const char *)slot_at(trooper, nvg_helmet_slot) + string_offset;
+    const void *helmet = *name && object_library && *object_library
+        ? get_equipment(*object_library, name) : NULL;
+    return helmet && nvg_equipment_type(helmet) == nvg_helmet_type &&
+           *((const unsigned char *)helmet + nvg_allow_offset) != 0;
+}
+
+static bool nvg_is_equipped(const char *name) {
+    if (!*name) return false;
+    const void *item = object_library && *object_library ? get_equipment(*object_library, name) : NULL;
+    return !item || nvg_equipment_type(item) != nvg_empty_type;
+}
+
+static void nvg_clear_unsupported(void *trooper, uint64_t locked) {
+    if (!nvg_ready || el_is_locked(locked, nvg_slot)) return;
+    unsigned char *entry = (unsigned char *)trooper + inventory_offset + (size_t)nvg_slot * string_size;
+    if (nvg_is_equipped((const char *)entry + string_offset) && !nvg_helmet_allows(trooper))
+        memset(entry, 0, string_size);
+}
+
+static bool init_nvg_compatibility(int64_t inventory_count) {
+    int64_t helmet, nvg, helmet_type, empty_type;
+    nvg_type_offset = gmo_require_field("Equipment_Template", "type");
+    nvg_allow_offset = gmo_require_field("EqpArmor_Template", "allowNVG");
+    if (nvg_type_offset < 0 || nvg_allow_offset < 0 ||
+        (unsigned)nvg_type_offset + sizeof(int) > gmo_require_size("Equipment_Template") ||
+        (unsigned)nvg_allow_offset >= gmo_require_size("EqpArmor_Template") ||
+        gmo_require_enum("Inventory::eType", "HELMET", &helmet) != DK2ML_OK ||
+        gmo_require_enum("Inventory::eType", "HELMET_NVG", &nvg) != DK2ML_OK ||
+        gmo_require_enum("EquipmentType::eType", "HELMET", &helmet_type) != DK2ML_OK ||
+        gmo_require_enum("EquipmentType::eType", "EMPTY", &empty_type) != DK2ML_OK ||
+        helmet < 0 || helmet >= inventory_count || nvg < 0 || nvg >= inventory_count) return false;
+    nvg_helmet_slot = (int)helmet;
+    nvg_slot = (int)nvg;
+    nvg_helmet_type = (int)helmet_type;
+    nvg_empty_type = (int)empty_type;
+    nvg_ready = true;
+    return true;
+}
 
 static bool unlocked(const void *equipment, const void *unlocks, const unsigned char *item) {
     unsigned cost;
@@ -147,6 +199,7 @@ static void copy_post(DK2ML_Regs *regs, void *user) {
     }
     unsigned rejected = supplement_loadout((const void *)(uintptr_t)regs->scratch[0],
                                           (const void *)(uintptr_t)regs->scratch[1], target, locked);
+    nvg_clear_unsupported(target, locked);
     // Preserve an existing partial-failure result; let the game's normal warning run.
     if (rejected) regs->rax &= ~UINT64_C(0xff);
     loader->Log("Extended paste completed: both extra support slots and all nine cosmetics checked; %u additional rejected slot(s).", rejected);
@@ -172,6 +225,7 @@ static bool init_copying(void) {
         !string_size || !trooper_size || (unsigned)hash_offset + sizeof(uint32_t) > string_size ||
         gmo_require_enum("Inventory::eType", "NUM_VALUES", &count) != DK2ML_OK || count <= 0 ||
         (uint64_t)inventory_offset + (uint64_t)count * string_size > trooper_size) return false;
+    if (!init_nvg_compatibility(count)) return false;
     el_inventory_count = count <= 64 ? (unsigned)count : 0;
     for (unsigned i = 0; i < sizeof slots / sizeof slots[0]; ++i) {
         int64_t slot;
@@ -294,6 +348,6 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api, const DK2ML_PluginInfo *
 #ifdef GMO_STANDALONE_PICKER
     if (!gmo_init_standalone_picker(api)) api->Log("GMO standalone equipment grid initialization unavailable.");
 #endif
-    api->Log("Gear Management Overhaul v0.5.37-dev loaded.");
+    api->Log("Gear Management Overhaul v0.5.38-dev loaded.");
     return 0;
 }

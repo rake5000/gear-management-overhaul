@@ -98,6 +98,9 @@ static const char *sc_rejection(const void *target, const void *unlocks,
         if (*name) {
             const void *item = get_equipment(*object_library, name);
             if (!item) return "Gear definition is unavailable.";
+            if (nvg_ready && pm_inventory_slots[slot] == nvg_slot &&
+                nvg_equipment_type(item) != nvg_empty_type && !nvg_helmet_allows(target))
+                return "This trooper's headgear cannot take NVGs.";
             if (!sc_unlocked(item, unlocks, name)) return "Gear is locked for this unit.";
             // Suppressed variants can be stored in the weapon slot but offered by the muzzle picker.
             if (count == 4 && !i) {

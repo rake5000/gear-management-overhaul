@@ -165,6 +165,61 @@ static void test_locked_whole_paste(void) {
     el_inventory_count = 0;
 }
 
+typedef struct { int type; unsigned char allow; unsigned stars, honors; } TestHeadgear;
+static const TestHeadgear beret={17,0,0,0}, helmet={17,1,0,0}, goggles={18,0,0,0}, empty_nvg={19,0,0,0};
+
+static const void *lookup_headgear(const void *lib, const char *name) {
+    assert(lib == library);
+    if (!strcmp(name, "Beret")) return &beret;
+    if (!strcmp(name, "Helmet")) return &helmet;
+    if (!strcmp(name, "NVG")) return &goggles;
+    if (!strcmp(name, "EmptyNVG")) return &empty_nvg;
+    return NULL;
+}
+static void offer_nvg(const void *trooper, const char *key, GMO_Choices *choices) {
+    assert(trooper == target && !strcmp(key, "HelmetNVG"));
+    choices->items[choices->count++] = &goggles;
+}
+static void test_nvg_headgear(void) {
+    setup();
+    get_equipment = lookup_headgear;
+    nvg_ready = true;
+    nvg_helmet_slot = 8;
+    nvg_slot = 9;
+    nvg_type_offset = offsetof(TestHeadgear, type);
+    nvg_allow_offset = offsetof(TestHeadgear, allow);
+    nvg_helmet_type = 17;
+    nvg_empty_type = 19;
+    pm_inventory_slots[9] = nvg_slot;
+    sc_stars_offset = offsetof(TestHeadgear, stars);
+    unlock_cost_offset = offsetof(TestHeadgear, honors);
+    gmo_choices = offer_nvg;
+    const SC_Bundle bundle = {.slot = 9, .names = {"NVG"}};
+
+    put(target, nvg_helmet_slot, "Beret", 11);
+    const char *reason = sc_rejection(target, NULL, &bundle, NULL);
+    assert(reason && strstr(reason, "headgear cannot take NVGs"));
+    put(target, nvg_slot, "NVG", 22);
+    nvg_clear_unsupported(target, UINT64_C(1) << nvg_slot);
+    assert(!strcmp((const char *)slot_at(target, nvg_slot), "NVG"));
+    nvg_clear_unsupported(target, 0);
+    assert(!*(const char *)slot_at(target, nvg_slot));
+    uint32_t hash;
+    memcpy(&hash, slot_at(target, nvg_slot) + hash_offset, sizeof hash);
+    assert(hash == 0);
+
+    put(target, nvg_slot, "EmptyNVG", 33);
+    nvg_clear_unsupported(target, 0);
+    assert(!strcmp((const char *)slot_at(target, nvg_slot), "EmptyNVG"));
+    put(target, nvg_helmet_slot, "Helmet", 44);
+    assert(!sc_rejection(target, NULL, &bundle, NULL));
+    put(target, nvg_slot, "NVG", 22);
+    nvg_clear_unsupported(target, 0);
+    assert(!strcmp((const char *)slot_at(target, nvg_slot), "NVG"));
+    gmo_choices = NULL;
+    nvg_ready = false;
+}
+
 int main(void) {
     test_locked_whole_paste();
     test_slot_bundle();
@@ -216,6 +271,8 @@ int main(void) {
     assert(checks==0 && paste_depth==0);
     puts("Extended paste checks passed: full/empty extra slots, all cosmetics, hashes, compatibility, unlocks, hook scope, saved arguments, partial failures, and unchanged non-equipment memory.");
     test_slot_unlock_currencies();
+    test_nvg_headgear();
+    puts("NVG compatibility checks passed: berets, compatible helmets, empty slots, and era locks.");
     puts("Slot unlock checks passed: global stars, squad honors, free gear, and locked gear.");
     return 0;
 }
