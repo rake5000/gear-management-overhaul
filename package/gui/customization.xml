@@ -2210,19 +2210,19 @@
 					<StaticImage origin="44 0" name="#r5k_border_HelmetNVG_3">
 						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
 					</StaticImage>
-					<Button name="#r5k_slot_HelmetNVG_all" align="lb" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+					<Button name="#r5k_slot_HelmetNVG_all" align="lb" origin="4 -28" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 						<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 						<OnClick><Action type="Callback" target="#r5k_slot_HelmetNVG_all" /></OnClick>
 					</Button>
-					<Button name="#r5k_slot_HelmetNVG_copy" align="lb" origin="29 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+					<Button name="#r5k_slot_HelmetNVG_copy" align="lb" origin="29 -28" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 						<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 						<OnClick><Action type="Callback" target="#r5k_slot_HelmetNVG_copy" /></OnClick>
 					</Button>
-					<Button name="#r5k_slot_HelmetNVG_paste" align="lb" origin="54 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+					<Button name="#r5k_slot_HelmetNVG_paste" align="lb" origin="54 -28" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 						<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 						<OnClick><Action type="Callback" target="#r5k_slot_HelmetNVG_paste" /></OnClick>
 					</Button>
-					<StaticImage name="#r5k_slot_HelmetNVG_paste_disabled" align="lb" origin="54 -4" hidden="true" acceptInput="false">
+					<StaticImage name="#r5k_slot_HelmetNVG_paste_disabled" align="lb" origin="54 -28" hidden="true" acceptInput="false">
 						<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 					</StaticImage>
 				</Checkbox>
