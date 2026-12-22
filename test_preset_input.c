@@ -21,21 +21,51 @@ static void test_button_binding(void){
  assert(!pm_bind_button()&&!pm_button("Test")&&button_calls==1&&button_lookups==2);
  puts("PASS: DK2 1.15 preset button binding, reference ABI and missing-symbol rejection.");
 }
+static bool gear_visible;
+static int gear_shown(void *screen) { return screen != NULL && gear_visible; }
+static void test_notice_at_click(void) {
+ unsigned char context[0x4038]={0}, viewport[20]={0};
+ const NoticeVec origin={0,0}, size={1600,900}, cursor={1500,800};
+ const int32_t count=1;
+ void *view=viewport, **views=&view;
+ context[0x3db4]=1;
+ memcpy(context+0x4028,&count,sizeof count);
+ memcpy(context+0x4030,&views,sizeof views);
+ memcpy(viewport+4,&origin,sizeof origin);
+ memcpy(viewport+12,&size,sizeof size);
+ assert(notice_position_115(context,&cursor));
+ NoticeVec anchor,pivot;
+ memcpy(&anchor,context+0x3f30+16,sizeof anchor);
+ memcpy(&pivot,context+0x3f30+24,sizeof pivot);
+ assert(anchor.x==1488 && anchor.y==792 && pivot.x==1 && pivot.y==1);
+ assert(!notice_position_115(context,&cursor)); // Preserve another window's pending data.
+}
 int main(void){
  test_button_binding();
- DK2ML_API mock={0};mock.CaptureGameInput=capture_mock;loader=&mock;
+ test_notice_at_click();
+ DK2ML_API mock={0};mock.CaptureGameInput=capture_mock;mock.GuiIsShown=gear_shown;loader=&mock;
  int manager_object=0;void *manager=&manager_object;pm_gui_manager=&manager;
+ void *screen=&manager_object, *game_gui=&screen;
+ pm_game_gui=&game_gui;pm_gui_screen=0;gear_visible=true;
+ unsigned char io[2]={0};void *imgui=io;
+ pm_imgui_context=&imgui;pm_imgui_io=0;pm_imgui_mouse_capture=0;pm_imgui_keyboard_capture=1;
  DK2ML_Regs regs={0};regs.rcx=(uintptr_t)manager;layout_active=true;
- // Immediate protection on opening, without an ImGui hover/capture flag.
- pm_open=true;pm_capture_input(true);assert(pm_captured&&capture_calls==1&&capture_value==1);
- assert(pm_gui_input_pre(&regs,NULL)==DK2ML_SKIP_ORIGINAL&&regs.rax==1);
- pm_capture_input(true);assert(capture_calls==1);
- // Unrelated GUI manager calls are never swallowed.
- regs.rcx=0;assert(pm_gui_input_pre(&regs,NULL)==DK2ML_CALL_ORIGINAL);regs.rcx=(uintptr_t)manager;
- // A close click remains protected through that input update, then releases.
- pm_open=false;assert(pm_gui_input_pre(&regs,NULL)==DK2ML_SKIP_ORIGINAL);
- pm_frame(NULL,NULL);assert(!pm_captured&&capture_calls==2&&capture_value==0);
+
+ pm_open_window(NULL,0,0,NULL);
+ assert(pm_open && !pm_captured && capture_calls==0);
  assert(pm_gui_input_pre(&regs,NULL)==DK2ML_CALL_ORIGINAL);
+ io[0]=1;pm_capture_input(pm_wants_input());
+ assert(pm_captured && capture_calls==1 && capture_value==1);
+ assert(pm_gui_input_pre(&regs,NULL)==DK2ML_SKIP_ORIGINAL && regs.rax==1);
+ regs.rcx=0;assert(pm_gui_input_pre(&regs,NULL)==DK2ML_CALL_ORIGINAL);regs.rcx=(uintptr_t)manager;
+ io[0]=0;io[1]=1;pm_capture_input(pm_wants_input());assert(pm_captured && capture_calls==1);
+ io[1]=0;pm_capture_input(pm_wants_input());
+ assert(pm_open && !pm_captured && capture_calls==2 && capture_value==0);
+ assert(pm_gui_input_pre(&regs,NULL)==DK2ML_CALL_ORIGINAL);
+
+ pm_open_window(NULL,0,0,NULL);assert(!pm_open);
+ pm_open_window(NULL,0,0,NULL);assert(pm_open);
+ gear_visible=false;pm_frame(NULL,NULL);assert(!pm_open && !pm_captured);
  // Failed capture is retried; cached state must not claim it succeeded.
  capture_fail=true;pm_capture_input(true);assert(!pm_captured);
  capture_fail=false;pm_capture_input(true);assert(pm_captured);pm_capture_input(false);
@@ -44,6 +74,6 @@ int main(void){
  pm_library_loaded=false;pm_request_library();assert(pm_reload_pending&&pm_reload_wait==1);
  assert(!pm_load_due());assert(pm_load_due());assert(!pm_load_due());
  pm_library_loaded=true;pm_request_library();assert(!pm_reload_pending&&!pm_load_due());
- puts("PASS: modal input without hover flags, manager scoping, close-click drain, capture retry, deferred first load and cached reopen.");
+ puts("PASS: non-modal input, button toggle, gear close, capture retry, deferred loading, and click-positioned notice.");
  return 0;
 }

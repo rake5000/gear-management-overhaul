@@ -150,12 +150,6 @@ int main(int argc,char **argv) {
     pm_library_count=PM_LIBRARY;pm_save_current();assert(pm_library_count==3); // overwrite works at the library limit
     pm_delete_selected();assert(GetFileAttributesW(original)==INVALID_FILE_ATTRIBUTES && pm_library_count==2);
     assert(DeleteFileW(other_unit) && DeleteFileW(other_kind));pm_reload();assert(pm_library_count==0);
-    // The modal preset window blocks the underlying gear GUI immediately.
-    void *manager=(void *)6;pm_gui_manager=&manager;
-    pm_open=true;layout_active=true;DK2ML_Regs input={.rcx=(uintptr_t)manager};
-    assert(pm_gui_input_pre(&input,NULL)==DK2ML_SKIP_ORIGINAL && input.rax==1);
-    input.rcx=(uintptr_t)(void *)7;assert(pm_gui_input_pre(&input,NULL)==DK2ML_CALL_ORIGINAL);
-    input.rcx=(uintptr_t)manager;pm_open=false;assert(pm_gui_input_pre(&input,NULL)==DK2ML_CALL_ORIGINAL);
     // Each scope button applies in the same UI frame, with no second Apply action.
     const char *apply_buttons[]={"Apply to current trooper","Apply to current section","Apply to matching troopers in unit"};
     const int apply_counts[]={1,8,32};
@@ -164,7 +158,12 @@ int main(int argc,char **argv) {
         pm_begin=ui_begin;pm_end=ui_end;pm_text=quiet;pm_same_line=ui_same_line;pm_begin_child=ui_child;pm_end_child=ui_end;
         pm_input=ui_input;pm_button_fn=ui_button;pm_open=true;pm_captured=false;pressed_button=apply_buttons[scope];
         for(int i=0;i<32;++i)strcpy(test_squad.roster[i].equipment[14].text,"Changed");
+        if (scope==0) test_gui.selected=&test_squad.roster[1];
         pm_frame(NULL,NULL);assert(saves==1);
+        if (scope==0) {
+            assert(!strcmp(test_squad.roster[1].equipment[14].text,pm_work.members[0].gear[14]));
+            assert(!strcmp(test_squad.roster[0].equipment[14].text,"Changed"));
+        }
         int applied=0;for(int i=0;i<32;++i)if(!strcmp(test_squad.roster[i].equipment[14].text,pm_work.members[0].gear[14]))++applied;
         assert(applied==apply_counts[scope]);
     }

@@ -18,7 +18,8 @@ static const wchar_t *pm_folders[]={L"",L"trooper",L"section",L"unit"};
 static int pm_inventory_slots[PM_EQUIPMENT];
 static int pm_gui_selected,pm_gui_screen,pm_squad_roster,pm_squad_count,pm_squad_unit,pm_squad_name,pm_class_offset;
 static int pm_window_flags,pm_click_event;
-static void **pm_game_gui,**pm_gui_manager;
+static void **pm_game_gui,**pm_gui_manager,**pm_imgui_context;
+static int pm_imgui_io, pm_imgui_mouse_capture, pm_imgui_keyboard_capture;
 static const void *(*pm_get_squad)(const void *);
 static void (*pm_roster_save)(void);
 static void (*pm_update_inventory)(void *,void *);
@@ -51,11 +52,22 @@ static bool pm_read_static(const void *p,int off,char *out,size_t capacity) {
     if(!end)return false;
     memcpy(out,text,(size_t)(end-text)+1);return true;
 }
+static void *pm_gear_screen(void) {
+    if (!layout_active || !pm_game_gui || !*pm_game_gui) return NULL;
+    void *screen = pm_pointer(*pm_game_gui, pm_gui_screen);
+    return screen && loader->GuiIsShown(screen) ? screen : NULL;
+}
+static const unsigned char *pm_current_io(void) {
+    if (!pm_imgui_context || !*pm_imgui_context) return NULL;
+    return (const unsigned char *)*pm_imgui_context + pm_imgui_io;
+}
+static bool pm_wants_input(void) {
+    const unsigned char *io = pm_current_io();
+    return io && (io[pm_imgui_mouse_capture] || io[pm_imgui_keyboard_capture]);
+}
 static bool pm_get_context(void) {
-    if(!layout_active || !pm_game_gui || !*pm_game_gui) return false;
-    void *gui=*pm_game_gui;
-    void *screen=pm_pointer(gui,pm_gui_screen);
-    if(!screen || !loader->GuiIsShown(screen)) return false;
+    if (!pm_gear_screen()) return false;
+    void *gui = *pm_game_gui;
     pm_live_selected=pm_pointer(gui,pm_gui_selected);
     if(!pm_live_selected || !(pm_live_squad=pm_get_squad(pm_live_selected))) return false;
     int count;memcpy(&count,(const unsigned char *)pm_live_squad+pm_squad_count,sizeof count);
@@ -225,14 +237,12 @@ static void pm_apply(void) {
     loader->Log("Preset '%s' applied to %d troopers; %u missing items retained.",p->name,pm_mapping.count,missing);
 }
 static void pm_capture_input(bool active) {
-    // This window is modal over the gear screen. Global ImGui WantCapture flags
-    // describe the previous frame and are shared with other plugins' windows.
     bool capture=active;
     if(capture!=pm_captured && loader->CaptureGameInput(capture?1:0)==DK2ML_OK)pm_captured=capture;
 }
 static int pm_gui_input_pre(DK2ML_Regs *regs,void *user) {
     (void)user;
-    if((pm_open||pm_captured) && layout_active && pm_gui_manager && *pm_gui_manager==(void *)(uintptr_t)DK2ML_Arg(regs,0)) {
+    if(pm_captured && layout_active && pm_gui_manager && *pm_gui_manager==(void *)(uintptr_t)DK2ML_Arg(regs,0)) {
         // GUIManager::UpdateInput returns whether input was consumed. Protect text
         // entry (including spaces/Escape) and clicks from reaching the gear screen.
         regs->rax=1;return DK2ML_SKIP_ORIGINAL;
@@ -242,12 +252,18 @@ static int pm_gui_input_pre(DK2ML_Regs *regs,void *user) {
 static void pm_frame(const DK2ML_Event *event,void *user) {
     (void)event;(void)user;
     sc_frame();
-    if(!pm_open) {pm_capture_input(false);return;}
-    if(!pm_get_context()) {loader->Log("Preset window closed: gear context is no longer available.");pm_open=false;pm_capture_input(false);return;}
-    pm_capture_input(true);
+    if (!pm_open || !pm_gear_screen()) {
+        pm_open = false;
+        pm_capture_input(false);
+        return;
+    }
+    pm_capture_input(pm_wants_input());
+    const bool has_selection = pm_get_context();
     if(pm_load_due())pm_reload();
     if(pm_begin("Loadout presets##r5k_gmo",&pm_open,pm_window_flags)) {
-        if(pm_reload_pending){
+        if (!has_selection) {
+            pm_text("Select a trooper to use loadout presets.");
+        } else if(pm_reload_pending){
             pm_text("Loading preset library...");
             if(pm_button("Close"))pm_open=false;
         } else {
@@ -309,9 +325,12 @@ static void pm_frame(const DK2ML_Event *event,void *user) {
 }
 static void pm_open_window(void *item,float x,float y,void *user) {
     (void)item;(void)x;(void)y;(void)user;
-    if(!pm_get_context())return;
-    pm_open=!pm_open;
-    if(pm_open) {pm_status[0]=0;pm_capture_input(true);pm_request_library();}
+    if (!pm_gear_screen()) return;
+    pm_open = !pm_open;
+    if (pm_open) {
+        pm_status[0] = 0;
+        pm_request_library();
+    }
 }
 static void pm_layout_loaded(void) {
     pm_open=false;pm_reload_pending=false;pm_capture_input(false);
@@ -324,6 +343,10 @@ static void pm_layout_loaded(void) {
 static bool init_presets(void) {
     pm_game_gui=gmo_require_symbol("g_pGameGUI");
     pm_gui_manager=gmo_require_symbol("g_pGUIManager");
+    pm_imgui_context = gmo_require_symbol("GImGui");
+    pm_imgui_io = gmo_require_field("ImGuiContext", "IO");
+    pm_imgui_mouse_capture = gmo_require_field("ImGuiIO", "WantCaptureMouse");
+    pm_imgui_keyboard_capture = gmo_require_field("ImGuiIO", "WantCaptureKeyboard");
     void *input_update=gmo_require_symbol("GUIManager::UpdateInput");
     pm_get_squad=(const void *(*)(const void *))gmo_require_symbol("Roster::GetSquadForTrooper");
     pm_roster_save=(void (*)(void))gmo_require_symbol("Roster::Save");
@@ -349,7 +372,8 @@ static bool init_presets(void) {
     if(!pm_game_gui || !pm_gui_manager || !input_update || !pm_get_squad || !pm_roster_save || !pm_update_inventory || !pm_update_stats || !pm_begin || !pm_end ||
        !pm_text || !pm_same_line || !button_available || !pm_input || !pm_selectable || !pm_begin_child || !pm_end_child ||
        pm_gui_selected<0 || pm_gui_screen<0 || pm_squad_roster<0 || pm_squad_count<0 || pm_squad_unit<0 || pm_squad_name<0 ||
-       pm_class_offset<0 ||
+       pm_class_offset<0 || !pm_imgui_context || pm_imgui_io<0 ||
+       pm_imgui_mouse_capture<0 || pm_imgui_keyboard_capture<0 ||
        (unsigned)string_offset+PM_TEXT>(unsigned)hash_offset)return false;
     for(int g=0;g<PM_EQUIPMENT;++g) {
         int64_t value;
@@ -357,7 +381,7 @@ static bool init_presets(void) {
            (uint64_t)inventory_offset+((uint64_t)value+1)*string_size>trooper_size)return false;
         pm_inventory_slots[g]=(int)value;
     }
-    const char *flags[]={"ImGuiWindowFlags_AlwaysAutoResize","ImGuiWindowFlags_NoSavedSettings","ImGuiWindowFlags_NoCollapse"};
+    const char *flags[]={"ImGuiWindowFlags_AlwaysAutoResize","ImGuiWindowFlags_NoSavedSettings","ImGuiWindowFlags_NoCollapse","ImGuiWindowFlags_NoFocusOnAppearing"};
     for(unsigned i=0;i<sizeof flags/sizeof flags[0];++i) {
         int64_t value;if(gmo_require_enum("ImGuiWindowFlags_",flags[i],&value)!=DK2ML_OK)return false;
         pm_window_flags|=(int)value;

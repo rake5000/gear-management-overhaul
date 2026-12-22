@@ -77,7 +77,7 @@ static void pg_open_picker(void *item,float x,float y,void *user) {
     if(!pg_panel) {loader->Log("Portrait click received, but picker controls are not bound.");return;}
     if(!pm_get_context()) {loader->Log("Portrait click received, but no active customization trooper was found.");return;}
     if(!pg_texture_manager || !*pg_texture_manager) {loader->Log("Portrait click received, but the texture manager is unavailable.");return;}
-    pm_open=false;pm_capture_input(false);pg_target=pm_live_selected;
+    pg_target=pm_live_selected;
     if(!pg_collect()) {loader->Log("Portrait click received, but the portrait catalogue is unavailable.");pg_target=NULL;return;}
     pg_render();loader->GuiShow(pg_panel,1);pg_active=true;
 }

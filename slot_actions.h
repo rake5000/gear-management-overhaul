@@ -11,7 +11,8 @@ static SC_Bundle sc_clipboard = {.slot = -1};
 static bool sc_ready;
 static SC_Action sc_pending;
 static SC_Bundle sc_pending_bundle;
-static void **sc_imgui_context;
+static int sc_mouse_pos;
+static NoticeVec sc_notice_cursor;
 static int sc_notice_flags;
 static ULONGLONG sc_notice_until;
 static int sc_unlocks_offset,sc_stars_offset,sc_empty_type;
@@ -167,13 +168,11 @@ static void sc_frame(void) {
         }
     }
     if (!sc_notice_until) return;
-    void *screen = layout_active && pm_game_gui && *pm_game_gui
-        ? pm_pointer(*pm_game_gui, pm_gui_screen) : NULL;
-    if (GetTickCount64() >= sc_notice_until || !screen || !loader->GuiIsShown(screen)) {
+    if (GetTickCount64() >= sc_notice_until || !pm_gear_screen()) {
         sc_notice_until = 0;
         return;
     }
-    if (loader->IsGameFocused() && notice_position_115(*sc_imgui_context)) {
+    if (loader->IsGameFocused() && notice_position_115(*pm_imgui_context, &sc_notice_cursor)) {
         if (pm_begin("###r5k_gmo_slot_notice", NULL, sc_notice_flags)) pm_text("%s", sc_status);
         pm_end();
     }
@@ -201,7 +200,7 @@ static void sc_click(void *item, float x, float y, void *user) {
     const unsigned command = (unsigned)(uintptr_t)user;
     const int slot = (int)(command / SC_ACTIONS);
     const SC_Action action = command % SC_ACTIONS;
-    if (!sc_menu_slot(slot) || pm_open || sc_pending != SC_COPY || !pm_get_context()) return;
+    if (!sc_menu_slot(slot) || sc_pending != SC_COPY || !pm_get_context()) return;
     if (action == SC_COPY) {
         const int previous = sc_clipboard.slot;
         if (sc_capture(pm_live_selected, slot, &sc_clipboard)) {
@@ -212,6 +211,10 @@ static void sc_click(void *item, float x, float y, void *user) {
         }
         return;
     }
+    if (action == SC_PASTE && sc_clipboard.slot != slot) return;
+    const unsigned char *io = pm_current_io();
+    sc_notice_cursor = (NoticeVec){NAN, NAN};
+    if (io) memcpy(&sc_notice_cursor, io + sc_mouse_pos, sizeof sc_notice_cursor);
     if (action == SC_PASTE_ALL) {
         if (!sc_capture(pm_live_selected, slot, &sc_pending_bundle)) {
             strcpy(sc_status, "Could not read this equipment slot.");
@@ -219,7 +222,6 @@ static void sc_click(void *item, float x, float y, void *user) {
             return;
         }
     } else {
-        if (sc_clipboard.slot != slot) return;
         sc_pending_bundle = sc_clipboard;
     }
     sc_owner = pm_live_selected;
@@ -243,8 +245,8 @@ static void sc_bind(void *screen) {
     }
 }
 static bool sc_init_notice(void) {
-    sc_imgui_context = gmo_require_symbol("GImGui");
-    if (!sc_imgui_context) return false;
+    sc_mouse_pos = gmo_require_field("ImGuiIO", "MousePos");
+    if (sc_mouse_pos < 0 || gmo_require_size("ImVec2") != sizeof(NoticeVec)) return false;
     static const char *const flags[] = {
         "ImGuiWindowFlags_NoDecoration", "ImGuiWindowFlags_AlwaysAutoResize",
         "ImGuiWindowFlags_NoSavedSettings", "ImGuiWindowFlags_NoInputs",

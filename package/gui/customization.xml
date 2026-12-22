@@ -1230,19 +1230,19 @@
 				<StaticImage origin="159 0" name="#r5k_border_SupportGear3_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_SupportGear3_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_SupportGear3_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_SupportGear3_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_SupportGear3_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_SupportGear3_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_SupportGear3_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_SupportGear3_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_SupportGear3_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_SupportGear3_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_SupportGear3_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_SupportGear3_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -1285,19 +1285,19 @@
 				<StaticImage origin="76 0" name="#r5k_border_SupportGear2_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_SupportGear2_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_SupportGear2_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_SupportGear2_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_SupportGear2_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_SupportGear2_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_SupportGear2_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_SupportGear2_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_SupportGear2_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_SupportGear2_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_SupportGear2_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_SupportGear2_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -1340,19 +1340,19 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom9_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_Custom9_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_Custom9_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom9_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom9_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_Custom9_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom9_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom9_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_Custom9_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom9_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_Custom9_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_Custom9_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -1395,19 +1395,19 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom8_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_Custom8_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_Custom8_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom8_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom8_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_Custom8_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom8_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom8_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_Custom8_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom8_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_Custom8_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_Custom8_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -1450,19 +1450,19 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom7_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_Custom7_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_Custom7_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom7_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom7_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_Custom7_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom7_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom7_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_Custom7_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom7_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_Custom7_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_Custom7_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -1505,19 +1505,19 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom6_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_Custom6_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_Custom6_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom6_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom6_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_Custom6_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom6_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom6_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_Custom6_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom6_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_Custom6_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_Custom6_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -1560,19 +1560,19 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom5_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_Custom5_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_Custom5_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom5_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom5_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_Custom5_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom5_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom5_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_Custom5_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom5_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_Custom5_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_Custom5_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -1615,19 +1615,19 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom4_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_Custom4_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_Custom4_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom4_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom4_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_Custom4_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom4_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom4_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_Custom4_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom4_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_Custom4_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_Custom4_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -1670,19 +1670,19 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom3_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_Custom3_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_Custom3_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom3_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom3_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_Custom3_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom3_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom3_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_Custom3_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom3_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_Custom3_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_Custom3_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -1725,19 +1725,19 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom2_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_Custom2_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_Custom2_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom2_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom2_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_Custom2_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom2_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom2_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_Custom2_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom2_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_Custom2_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_Custom2_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -1780,19 +1780,19 @@
 				<StaticImage origin="76 0" name="#r5k_border_Custom1_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_Custom1_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_Custom1_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom1_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom1_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_Custom1_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom1_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Custom1_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_Custom1_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Custom1_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_Custom1_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_Custom1_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -1955,19 +1955,19 @@
 				<StaticImage origin="159 0" name="#r5k_border_PrimaryWeapon_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_PrimaryWeapon_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_PrimaryWeapon_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_PrimaryWeapon_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_PrimaryWeapon_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_PrimaryWeapon_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_PrimaryWeapon_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_PrimaryWeapon_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_PrimaryWeapon_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_PrimaryWeapon_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_PrimaryWeapon_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_PrimaryWeapon_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -2130,19 +2130,19 @@
 				<StaticImage origin="159 0" name="#r5k_border_SecondaryWeapon_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_SecondaryWeapon_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_SecondaryWeapon_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_SecondaryWeapon_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_SecondaryWeapon_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_SecondaryWeapon_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_SecondaryWeapon_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_SecondaryWeapon_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_SecondaryWeapon_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_SecondaryWeapon_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_SecondaryWeapon_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_SecondaryWeapon_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -2210,20 +2210,20 @@
 					<StaticImage origin="44 0" name="#r5k_border_HelmetNVG_3">
 						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
 					</StaticImage>
-					<Button name="#r5k_slot_HelmetNVG_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
-						<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="14" sizeY="14" />
+					<Button name="#r5k_slot_HelmetNVG_all" align="lb" origin="4 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+						<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 						<OnClick><Action type="Callback" target="#r5k_slot_HelmetNVG_all" /></OnClick>
 					</Button>
-					<Button name="#r5k_slot_HelmetNVG_copy" align="lt" origin="4 -17" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
-						<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="14" sizeY="14" />
+					<Button name="#r5k_slot_HelmetNVG_copy" align="lb" origin="29 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+						<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 						<OnClick><Action type="Callback" target="#r5k_slot_HelmetNVG_copy" /></OnClick>
 					</Button>
-					<Button name="#r5k_slot_HelmetNVG_paste" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
-						<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="14" sizeY="14" />
+					<Button name="#r5k_slot_HelmetNVG_paste" align="lb" origin="54 -4" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+						<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 						<OnClick><Action type="Callback" target="#r5k_slot_HelmetNVG_paste" /></OnClick>
 					</Button>
-					<StaticImage name="#r5k_slot_HelmetNVG_paste_disabled" align="lt" origin="4 -32" hidden="true" acceptInput="false">
-						<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="14" sizeY="14" color="777777ff" />
+					<StaticImage name="#r5k_slot_HelmetNVG_paste_disabled" align="lb" origin="54 -4" hidden="true" acceptInput="false">
+						<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 					</StaticImage>
 				</Checkbox>
 				<StaticText name="#name" origin="0 -170" text="Helmet" wordWrap="true" font="paragraph_3" align="t" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="204" />
@@ -2239,19 +2239,19 @@
 				<StaticImage origin="76 0" name="#r5k_border_Helmet_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_Helmet_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_Helmet_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Helmet_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Helmet_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_Helmet_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Helmet_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Helmet_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_Helmet_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Helmet_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_Helmet_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_Helmet_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -2294,19 +2294,19 @@
 				<StaticImage origin="76 0" name="#r5k_border_Armor_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_Armor_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_Armor_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Armor_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Armor_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_Armor_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Armor_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_Armor_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_Armor_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_Armor_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_Armor_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_Armor_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -2349,19 +2349,19 @@
 				<StaticImage origin="76 0" name="#r5k_border_UtilityPouch1_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_UtilityPouch1_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_UtilityPouch1_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_UtilityPouch1_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_UtilityPouch1_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_UtilityPouch1_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_UtilityPouch1_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_UtilityPouch1_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_UtilityPouch1_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_UtilityPouch1_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_UtilityPouch1_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_UtilityPouch1_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -2404,19 +2404,19 @@
 				<StaticImage origin="76 0" name="#r5k_border_UtilityPouch2_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_UtilityPouch2_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_UtilityPouch2_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_UtilityPouch2_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_UtilityPouch2_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_UtilityPouch2_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_UtilityPouch2_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_UtilityPouch2_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_UtilityPouch2_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_UtilityPouch2_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_UtilityPouch2_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_UtilityPouch2_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
@@ -2459,19 +2459,19 @@
 				<StaticImage origin="163 0" name="#r5k_border_SupportGear1_3">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="165" color="ffffffff" blendMode="none" />
 				</StaticImage>
-				<Button name="#r5k_slot_SupportGear1_all" align="lt" origin="4 -2" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
+				<Button name="#r5k_slot_SupportGear1_all" align="lt" origin="4 -7" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste this slot to eligible troopers in this unit">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_all_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_SupportGear1_all" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_SupportGear1_copy" align="lt" origin="4 -27" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
+				<Button name="#r5k_slot_SupportGear1_copy" align="lt" origin="4 -32" hidden="true" acceptInput="true" stealFocus="true" tooltip="Copy this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_SupportGear1_copy" /></OnClick>
 				</Button>
-				<Button name="#r5k_slot_SupportGear1_paste" align="lt" origin="4 -52" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
+				<Button name="#r5k_slot_SupportGear1_paste" align="lt" origin="4 -57" hidden="true" acceptInput="true" stealFocus="true" tooltip="Paste into this slot">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" />
 					<OnClick><Action type="Callback" target="#r5k_slot_SupportGear1_paste" /></OnClick>
 				</Button>
-				<StaticImage name="#r5k_slot_SupportGear1_paste_disabled" align="lt" origin="4 -52" hidden="true" acceptInput="false">
+				<StaticImage name="#r5k_slot_SupportGear1_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
 			</Checkbox>
