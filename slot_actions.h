@@ -9,6 +9,9 @@ static SC_Bundle sc_clipboard={.slot=-1},sc_source;
 static SC_Plan sc_preview;
 static bool sc_ready,sc_confirm;
 static int sc_unlocks_offset,sc_stars_offset,sc_empty_type;
+static const void *sc_global_unlocks;
+static int sc_global_data_offset, sc_global_count_offset, sc_global_name_offset;
+static unsigned sc_global_entry_size;
 static void *sc_owner;
 static const void *sc_unit;
 static char sc_status[128];
@@ -37,20 +40,28 @@ static void sc_store_item(void *trooper,int slot,const char *name) {
 static void sc_write(void *target,const SC_Bundle *b) {
     for(int i=0;i<sc_span(b->slot);++i)sc_store_item(target,b->slot+i,b->names[i]);
 }
-static bool sc_unlocked(const void *equipment,const void *unlocks,const char *name) {
-    unsigned stars,honors;
-    memcpy(&stars,(const unsigned char *)equipment+sc_stars_offset,sizeof stars);
-    memcpy(&honors,(const unsigned char *)equipment+unlock_cost_offset,sizeof honors);
-    if(!stars && !honors)return true;
-    if(!unlocks)return false;
-    int n;
-    memcpy(&n,(const unsigned char *)unlocks+list_count_offset,sizeof n);
-    const unsigned char *entries=pm_pointer(unlocks,list_data_offset);
-    if(!entries || n<1 || n>100000)return false;
-    const uint32_t hash=pm_hash(name);
-    for(int i=0;i<n;++i)
-        if(!memcmp(entries+(size_t)i*string_size+hash_offset,&hash,sizeof hash))return true;
+static bool sc_has_unlock(const void *list, int data_offset, int count_offset,
+                          unsigned stride, int name_offset, const char *name) {
+    if (!list) return false;
+    int count;
+    memcpy(&count, (const unsigned char *)list + count_offset, sizeof count);
+    const unsigned char *entries = pm_pointer(list, data_offset);
+    if (!entries || count < 1 || count > 100000) return false;
+    for (int i = 0; i < count; ++i) {
+        char entry_name[PM_TEXT];
+        if (pm_read_static(entries + (size_t)i * stride, name_offset, entry_name, sizeof entry_name)
+            && !strcmp(entry_name, name)) return true;
+    }
     return false;
+}
+static bool sc_unlocked(const void *equipment, const void *unlocks, const char *name) {
+    unsigned stars, honors;
+    memcpy(&stars, (const unsigned char *)equipment + sc_stars_offset, sizeof stars);
+    memcpy(&honors, (const unsigned char *)equipment + unlock_cost_offset, sizeof honors);
+    return (!stars || sc_has_unlock(sc_global_unlocks, sc_global_data_offset, sc_global_count_offset,
+                                    sc_global_entry_size, sc_global_name_offset, name))
+        && (!honors || sc_has_unlock(unlocks, list_data_offset, list_count_offset,
+                                     string_size, string_offset, name));
 }
 static bool sc_in_picker(const void *trooper,int slot,const void *item) {
     enum { CAPACITY=512 };
@@ -210,8 +221,16 @@ static void sc_bind(void *screen) {
 static void sc_init(void) {
     sc_unlocks_offset=gmo_require_field("Roster::Squad","unlockedEquipment");
     sc_stars_offset=gmo_require_field("Equipment_Template","unlockCost");
+    sc_global_unlocks = gmo_require_symbol("UnlockedSaves::g_unlockedItems");
+    sc_global_data_offset = gmo_require_field("List<UnlockedSaves::sItem>", "m_list");
+    sc_global_count_offset = gmo_require_field("List<UnlockedSaves::sItem>", "m_elements");
+    sc_global_name_offset = gmo_require_field("UnlockedSaves::sItem", "name");
+    sc_global_entry_size = gmo_require_size("UnlockedSaves::sItem");
+    if (sc_global_name_offset >= 0) sc_global_name_offset += string_offset;
     int64_t empty;
-    sc_ready=gmo_choices && sc_unlocks_offset>=0 && sc_stars_offset>=0 &&
+    sc_ready=sc_global_unlocks && sc_global_data_offset>=0 && sc_global_count_offset>=0 &&
+             sc_global_name_offset>=0 &&
+             (unsigned)sc_global_name_offset+PM_TEXT<=sc_global_entry_size && gmo_choices && sc_unlocks_offset>=0 && sc_stars_offset>=0 &&
              gmo_require_enum("EquipmentType::eType","EMPTY",&empty)==DK2ML_OK;
     if(sc_ready)sc_empty_type=(int)empty;
     if(!sc_ready)loader->Log("GMO slot actions unavailable.");

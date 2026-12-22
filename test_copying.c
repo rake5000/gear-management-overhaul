@@ -113,6 +113,32 @@ static void test_slot_bundle(void) {
                    sizeof target-inventory_offset-4*string_size));
     gmo_choices=NULL;
 }
+static void test_slot_unlock_currencies(void) {
+    typedef struct { char name[PM_TEXT]; uint32_t hash, stars; } GlobalEntry;
+    typedef struct { int capacity; const void *entries; int count; } UnlockList;
+    const GlobalEntry global_entries[] = {{"Other", 0, 1}, {"StarOptic", 0, 1}};
+    const char squad_entry[PM_TEXT] = "HonorOptic";
+    const UnlockList global = {2, global_entries, 2};
+    const UnlockList squad = {1, squad_entry, 1};
+    const unsigned free_cost[] = {0, 0}, star_cost[] = {1, 0}, honor_cost[] = {0, 1};
+
+    sc_global_unlocks = &global;
+    sc_global_data_offset = list_data_offset = offsetof(UnlockList, entries);
+    sc_global_count_offset = list_count_offset = offsetof(UnlockList, count);
+    sc_global_entry_size = sizeof(GlobalEntry);
+    sc_global_name_offset = string_offset = offsetof(GlobalEntry, name);
+    string_size = sizeof squad_entry;
+    sc_stars_offset = 0;
+    unlock_cost_offset = sizeof(unsigned);
+
+    assert(sc_unlocked(free_cost, NULL, "FreeOptic"));
+    assert(sc_unlocked(star_cost, NULL, "StarOptic"));
+    assert(!sc_unlocked(star_cost, &squad, "HonorOptic"));
+    assert(sc_unlocked(honor_cost, &squad, "HonorOptic"));
+    assert(!sc_unlocked(honor_cost, &squad, "StarOptic"));
+    sc_global_unlocks = NULL;
+}
+
 int main(void) {
     test_slot_bundle();
     test_universal_bindings();
@@ -162,5 +188,7 @@ int main(void) {
     paste_post(&regs,NULL);
     assert(checks==0 && paste_depth==0);
     puts("Extended paste checks passed: full/empty extra slots, all cosmetics, hashes, compatibility, unlocks, hook scope, saved arguments, partial failures, and unchanged non-equipment memory.");
+    test_slot_unlock_currencies();
+    puts("Slot unlock checks passed: global stars, squad honors, free gear, and locked gear.");
     return 0;
 }
