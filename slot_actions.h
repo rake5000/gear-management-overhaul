@@ -4,10 +4,11 @@
 #include <stdlib.h>
 
 typedef struct { int slot; char names[4][PM_TEXT]; } SC_Bundle;
-typedef struct { unsigned change, blocked, same; bool targets[PM_MEMBERS]; } SC_Plan;
-static SC_Bundle sc_clipboard={.slot=-1},sc_source;
-static SC_Plan sc_preview;
-static bool sc_ready,sc_confirm;
+typedef enum { SC_COPY, SC_PASTE, SC_PASTE_ALL, SC_ACTIONS } SC_Action;
+static const char *const sc_action_keys[SC_ACTIONS] = {"copy", "paste", "all"};
+static SC_Bundle sc_clipboard = {.slot = -1};
+static bool sc_ready;
+static SC_Action sc_pending;
 static int sc_unlocks_offset,sc_stars_offset,sc_empty_type;
 static const void *sc_global_unlocks;
 static int sc_global_data_offset, sc_global_count_offset, sc_global_name_offset;
@@ -76,52 +77,35 @@ static bool sc_in_picker(const void *trooper,int slot,const void *item) {
 }
 /* Evaluate dependent pickers with the proposed weapon on a disposable roster
  * snapshot. Do not touch the live trooper until the whole bundle qualifies. */
-static bool sc_reject(int slot,const char *name,const char *reason) {
-    if(loader)loader->Log("GMO slot check: %s '%s' rejected: %s",pm_slot_keys[slot],name,reason);
-    return false;
-}
-static bool sc_eligible(const void *target,const void *unlocks,const SC_Bundle *b,void *scratch) {
-    if(!object_library || !*object_library || !gmo_choices)
-        return sc_reject(b->slot,b->names[0],"equipment lookup or picker unavailable");
-    const int count=sc_span(b->slot);
-    if(count==4) {
-        memcpy(scratch,target,trooper_size);
-        for(int i=1;i<4;++i)sc_store_item(scratch,b->slot+i,"");
+static const char *sc_rejection(const void *target, const void *unlocks,
+                                const SC_Bundle *bundle, void *scratch) {
+    if (!object_library || !*object_library || !gmo_choices)
+        return "Equipment data is unavailable.";
+    const int count = sc_span(bundle->slot);
+    if (count == 4) {
+        memcpy(scratch, target, trooper_size);
+        for (int i = 1; i < count; ++i) sc_store_item(scratch, bundle->slot + i, "");
     }
-    for(int i=0;i<count;++i) {
-        const int slot=b->slot+i;
-        const char *name=b->names[i];
-        if(*name) {
-            const void *item=get_equipment(*object_library,name);
-            if(!item)return sc_reject(slot,name,"equipment definition not found");
-            if(!sc_unlocked(item,unlocks,name))return sc_reject(slot,name,"unlock check failed");
-            // A suppressed variant can be stored in the main weapon slot
-            // even though it is selected via the muzzle picker.
-            if(count==4 && !i) {
-                if(!can_use(item,target))return sc_reject(slot,name,"weapon rejected by compatibility check");
-            } else if(!sc_in_picker(count==4?scratch:target,slot,item))
-                return sc_reject(slot,name,"not offered by picker");
-        } else if(!i && *((const char *)slot_at(target,pm_inventory_slots[slot])+string_offset) &&
-                  !sc_in_picker(target,slot,NULL))return sc_reject(slot,"Empty","not offered by picker");
-        if(count==4)sc_store_item(scratch,slot,name);
+    for (int i = 0; i < count; ++i) {
+        const int slot = bundle->slot + i;
+        const char *name = bundle->names[i];
+        if (*name) {
+            const void *item = get_equipment(*object_library, name);
+            if (!item) return "Gear definition is unavailable.";
+            if (!sc_unlocked(item, unlocks, name)) return "Gear is locked for this unit.";
+            // Suppressed variants can be stored in the weapon slot but offered by the muzzle picker.
+            if (count == 4 && !i) {
+                if (!can_use(item, target)) return "Weapon is incompatible with this trooper.";
+            } else if (!sc_in_picker(count == 4 ? scratch : target, slot, item)) {
+                return "Gear is unavailable for this trooper.";
+            }
+        } else if (!i && *((const char *)slot_at(target, pm_inventory_slots[slot]) + string_offset) &&
+                   !sc_in_picker(target, slot, NULL)) {
+            return "This trooper cannot leave the slot empty.";
+        }
+        if (count == 4) sc_store_item(scratch, slot, name);
     }
-    return true;
-}
-static const void *sc_unit_unlocks(void) {
-    return (const unsigned char *)pm_live_squad+sc_unlocks_offset;
-}
-static bool sc_make_plan(SC_Plan *plan) {
-    memset(plan,0,sizeof *plan);
-    void *scratch=malloc(trooper_size);
-    if(!scratch)return false;
-    for(int i=0;i<pm_context.count;++i) {
-        const void *target=pm_live_roster+(size_t)i*trooper_size;
-        if(target==sc_owner)continue;
-        if(sc_matches(target,&sc_source))++plan->same;
-        else if(sc_eligible(target,sc_unit_unlocks(),&sc_source,scratch)) {plan->targets[i]=true;++plan->change;}
-        else ++plan->blocked;
-    }
-    free(scratch);return true;
+    return NULL;
 }
 static void sc_save_refresh(void) {
     pm_roster_save();
@@ -129,93 +113,122 @@ static void sc_save_refresh(void) {
     pm_update_inventory(pm_live_selected,loader->GuiFind(screen,"#inventory_panel"));
     pm_update_stats(pm_live_selected,pm_live_squad,false,screen);
 }
-static const char *sc_slot_label(int slot) {
-    static const char *const labels[PM_EQUIPMENT]={
-        "Primary weapon",NULL,NULL,NULL,"Secondary weapon",NULL,NULL,NULL,
-        "Helmet","Night vision","Armor","Utility pouch 1","Utility pouch 2",
-        "Support gear 1","Support gear 2","Support gear 3",
-        "Custom 1","Custom 2","Custom 3","Custom 4","Custom 5","Custom 6","Custom 7","Custom 8","Custom 9"
-    };
-    return labels[slot];
+static void sc_apply(bool all) {
+    void *scratch = malloc(trooper_size);
+    if (!scratch) {
+        strcpy(sc_status, "Could not check slot compatibility.");
+        return;
+    }
+    unsigned applied = 0, same = 0, blocked = 0;
+    const char *reason = NULL;
+    const void *unlocks = (const unsigned char *)pm_live_squad + sc_unlocks_offset;
+    const int count = all ? pm_context.count : 1;
+    for (int i = 0; i < count; ++i) {
+        void *target = all ? (void *)(pm_live_roster + (size_t)i * trooper_size) : sc_owner;
+        if (sc_matches(target, &sc_clipboard)) {
+            ++same;
+            continue;
+        }
+        const char *rejection = sc_rejection(target, unlocks, &sc_clipboard, scratch);
+        if (rejection) {
+            if (!reason) reason = rejection;
+            else if (strcmp(reason, rejection)) reason = "Gear is incompatible or unavailable for these troopers.";
+            ++blocked;
+            continue;
+        }
+        sc_write(target, &sc_clipboard);
+        ++applied;
+    }
+    free(scratch);
+    if (applied) {
+        sc_save_refresh();
+        snprintf(sc_status, sizeof sc_status, "Applied to %u %s.",
+                 applied, applied == 1 ? "trooper" : "troopers");
+    } else if (blocked) {
+        snprintf(sc_status, sizeof sc_status, "%s", reason);
+    } else if (same) {
+        strcpy(sc_status, all ? "All troopers already match." : "This slot already matches.");
+    } else {
+        strcpy(sc_status, "No troopers are available.");
+    }
 }
 static void sc_frame(void) {
-    if(!pm_get_context() || pm_live_selected!=sc_owner || pm_live_squad!=sc_unit) {sc_open=false;return;}
+    if (!pm_get_context() || pm_live_selected != sc_owner || pm_live_squad != sc_unit) {
+        sc_open = false;
+        sc_pending = SC_COPY;
+        return;
+    }
     pm_capture_input(true);
-    if(pm_begin("Equipment slot##r5k_gmo_slot",&sc_open,pm_window_flags)) {
-        const int slot=sc_source.slot;
-        pm_text("%s",sc_slot_label(slot));
-        pm_text("%s",*sc_source.names[0]?sc_source.names[0]:"Empty");
-        if(sc_span(slot)==4) {
-            static const char *const parts[]={"","Optic","Ammo","Muzzle"};
-            for(int i=1;i<4;++i)if(*sc_source.names[i])pm_text("%s: %s",parts[i],sc_source.names[i]);
-        }
-        if(sc_confirm) {
-            pm_text("Apply to %u troopers in this unit",sc_preview.change);
-            pm_text("%u incompatible or unavailable, %u already match",sc_preview.blocked,sc_preview.same);
-            if(sc_preview.change && pm_button("Confirm apply")) {
-                SC_Plan checked;
-                if(!sc_make_plan(&checked))strcpy(sc_status,"Could not verify the unit.");
-                else if(checked.change!=sc_preview.change || checked.blocked!=sc_preview.blocked ||
-                        checked.same!=sc_preview.same || memcmp(checked.targets,sc_preview.targets,sizeof checked.targets)) {
-                    sc_preview=checked;strcpy(sc_status,"Eligibility changed. Review the updated preview.");
-                } else {
-                    for(int i=0;i<pm_context.count;++i)
-                        if(checked.targets[i])sc_write(pm_live_roster+(size_t)i*trooper_size,&sc_source);
-                    if(checked.change)sc_save_refresh();
-                    snprintf(sc_status,sizeof sc_status,"Applied to %u troopers.",checked.change);
-                    sc_confirm=false;
-                }
-            }
-            if(pm_button("Cancel preview"))sc_confirm=false;
-        } else {
-            if(pm_button("Copy this slot")) {sc_clipboard=sc_source;strcpy(sc_status,"Slot copied.");}
-            if(sc_clipboard.slot==slot) {
-                pm_text("Clipboard: %s",*sc_clipboard.names[0]?sc_clipboard.names[0]:"Empty");
-                if(pm_button("Paste into this slot")) {
-                    if(sc_matches(sc_owner,&sc_clipboard))strcpy(sc_status,"This slot already matches.");
-                    else {
-                        void *scratch=malloc(trooper_size);
-                        if(scratch && sc_eligible(sc_owner,sc_unit_unlocks(),&sc_clipboard,scratch)) {
-                            sc_write(sc_owner,&sc_clipboard);sc_save_refresh();sc_source=sc_clipboard;
-                            strcpy(sc_status,"Slot pasted.");
-                        } else strcpy(sc_status,"Cannot equip the full slot. Nothing changed.");
-                        free(scratch);
-                    }
-                }
-            } else if(sc_clipboard.slot>=0)pm_text("Clipboard holds a different slot.");
-            if(pm_button("Apply to eligible troopers in this unit...")) {
-                sc_status[0]=0;
-                sc_confirm=sc_make_plan(&sc_preview);
-                if(!sc_confirm)strcpy(sc_status,"Could not verify the unit.");
-            }
-        }
-        if(sc_status[0])pm_text("%s",sc_status);
-        if(pm_button("Close"))sc_open=false;
+    if (sc_pending != SC_COPY) {
+        const bool all = sc_pending == SC_PASTE_ALL;
+        sc_pending = SC_COPY;
+        sc_apply(all);
+    }
+    if (pm_begin("Equipment slot##r5k_gmo_slot", &sc_open, pm_window_flags)) {
+        pm_text("%s", sc_status);
+        if (pm_button("OK")) sc_open = false;
     }
     pm_end();
 }
-static void sc_open_menu(void *item,float x,float y,void *user) {
-    (void)item;(void)x;(void)y;
-    const int slot=(int)(uintptr_t)user;
-    if(!sc_menu_slot(slot))return;
-    if(loader)loader->Log("GMO slot menu: %s clicked",pm_slot_keys[slot]);
-    if(pm_open || !pm_get_context() || !sc_capture(pm_live_selected,slot,&sc_source)) {
-        sc_reject(slot,"","menu context or source unavailable");
+static void *sc_inventory(void *screen) {
+    return loader->GuiFind(screen, "#inventory_panel");
+}
+static void *sc_button(void *inventory, int slot, SC_Action action, bool disabled) {
+    char name[64];
+    snprintf(name, sizeof name, "#r5k_slot_%s_%s%s", pm_slot_keys[slot],
+             sc_action_keys[action], disabled ? "_disabled" : "");
+    return loader->GuiFind(inventory, name);
+}
+static void sc_update_buttons(void *inventory, int slot) {
+    if (!inventory || !sc_menu_slot(slot)) return;
+    const bool ready = sc_clipboard.slot == slot;
+    for (SC_Action action = SC_PASTE; action < SC_ACTIONS; ++action) {
+        void *button = sc_button(inventory, slot, action, false);
+        void *disabled = sc_button(inventory, slot, action, true);
+        if (!button || !disabled) continue;
+        loader->GuiShow(button, ready);
+        loader->GuiShow(disabled, !ready);
+    }
+}
+static void sc_click(void *item, float x, float y, void *user) {
+    (void)item; (void)x; (void)y;
+    const unsigned command = (unsigned)(uintptr_t)user;
+    const int slot = (int)(command / SC_ACTIONS);
+    const SC_Action action = command % SC_ACTIONS;
+    if (!sc_menu_slot(slot) || pm_open || sc_open || !pm_get_context()) return;
+    if (action == SC_COPY) {
+        const int previous = sc_clipboard.slot;
+        if (sc_capture(pm_live_selected, slot, &sc_clipboard)) {
+            void *screen = pm_pointer(*pm_game_gui, pm_gui_screen);
+            void *inventory = sc_inventory(screen);
+            if (previous != slot) sc_update_buttons(inventory, previous);
+            sc_update_buttons(inventory, slot);
+        }
         return;
     }
-    sc_owner=pm_live_selected;sc_unit=pm_live_squad;
-    sc_confirm=false;sc_status[0]=0;sc_open=true;pm_capture_input(true);
+    if (sc_clipboard.slot != slot) return;
+    sc_owner = pm_live_selected;
+    sc_unit = pm_live_squad;
+    sc_pending = action;
+    sc_open = true;
+    pm_capture_input(true);
 }
 static void sc_bind(void *screen) {
-    sc_open=false;
-    if(!sc_ready)return;
-    void *inventory=loader->GuiFind(screen,"#inventory_panel");
-    if(!inventory)return;
-    for(int i=0;i<PM_EQUIPMENT;++i)if(sc_menu_slot(i)) {
-        char name[64];snprintf(name,sizeof name,"#r5k_slot_%s",pm_slot_keys[i]);
-        void *button=loader->GuiFind(inventory,name);
-        if(button && loader->GuiSetCallback(button,pm_click_event,sc_open_menu,(void *)(uintptr_t)i)==DK2ML_OK)
-            loader->GuiShow(button,1);
+    sc_open = false;
+    sc_pending = SC_COPY;
+    if (!sc_ready) return;
+    void *inventory = sc_inventory(screen);
+    if (!inventory) return;
+    for (int slot = 0; slot < PM_EQUIPMENT; ++slot) {
+        if (!sc_menu_slot(slot)) continue;
+        for (SC_Action action = SC_COPY; action < SC_ACTIONS; ++action) {
+            void *button = sc_button(inventory, slot, action, false);
+            const uintptr_t command = (uintptr_t)slot * SC_ACTIONS + action;
+            if (button && loader->GuiSetCallback(button, pm_click_event, sc_click,
+                                                  (void *)command) == DK2ML_OK && action == SC_COPY)
+                loader->GuiShow(button, 1);
+        }
+        sc_update_buttons(inventory, slot);
     }
 }
 static void sc_init(void) {

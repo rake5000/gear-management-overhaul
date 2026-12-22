@@ -12,9 +12,9 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 
 The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. With the game closed, update the DLL in the `native` folder of an existing GMO package and copy the contents of `build/package` into the package root, including the Empty item definitions in `equipment`. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
 
-## GMO 0.5.32-dev
+## GMO 0.5.33-dev
 
-- Slot menus copy or paste individual items, and preview applying the current slot to eligible troopers in the unit.
+- Stacked slot icons copy, paste, and paste to eligible troopers in the unit. Paste reports the result.
 - Primary and secondary weapon bundles include muzzle, optic and ammo. Incompatible bundles are skipped without changing any part of the slot.
 
 ## GMO 0.5.28

@@ -101,10 +101,11 @@ static void test_slot_bundle(void) {
     memcpy(before,target,sizeof target);
     gmo_choices=sc_mock_choices;
     strcpy(b.names[3],"Missing");
-    assert(!sc_eligible(target,unlock_list,&b,scratch));
+    const char *reason = sc_rejection(target, unlock_list, &b, scratch);
+    assert(reason && !strcmp(reason, "Gear definition is unavailable."));
     assert(!memcmp(before,target,sizeof target));
     strcpy(b.names[3],"Allowed");
-    assert(sc_eligible(target,unlock_list,&b,scratch));
+    assert(!sc_rejection(target, unlock_list, &b, scratch));
     assert(!memcmp(before,target,sizeof target));
     sc_write(target,&b);
     assert(sc_matches(target,&b));
