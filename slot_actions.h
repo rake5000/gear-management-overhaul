@@ -21,7 +21,7 @@ static int sc_global_data_offset, sc_global_count_offset, sc_global_name_offset;
 static unsigned sc_global_entry_size;
 static void *sc_owner;
 static const void *sc_unit;
-static char sc_status[128];
+static char sc_status[256];
 
 static int sc_span(int slot) { return slot==0 || slot==4 ? 4 : 1; }
 static bool sc_menu_slot(int slot) { return slot==0 || slot==4 || (slot>=8 && slot<PM_EQUIPMENT); }
@@ -122,14 +122,13 @@ static void sc_save_refresh(void) {
     pm_update_inventory(pm_live_selected,loader->GuiFind(screen,"#inventory_panel"));
     pm_update_stats(pm_live_selected,pm_live_squad,false,screen);
 }
-static void sc_apply(const SC_Bundle *bundle, bool all) {
+static void sc_apply(const SC_Bundle *bundle, bool all, const char *lock_file) {
     void *scratch = malloc(trooper_size);
     if (!scratch) {
         strcpy(sc_status, "Could not check slot compatibility.");
         return;
     }
     unsigned applied = 0, same = 0, blocked = 0, locked = 0;
-    char *lock_file = all ? el_read_locks() : NULL;
     const char *reason = NULL;
     const void *unlocks = (const unsigned char *)pm_live_squad + sc_unlocks_offset;
     const int count = all ? pm_context.count : 1;
@@ -153,20 +152,16 @@ static void sc_apply(const SC_Bundle *bundle, bool all) {
         sc_write(target, bundle);
         ++applied;
     }
-    free(lock_file);
     free(scratch);
-    if (applied) {
-        sc_save_refresh();
+    if (applied) sc_save_refresh();
+    if (locked || blocked) {
+        const char *detail = !applied && blocked ? reason : NULL;
+        snprintf(sc_status, sizeof sc_status, "Applied to %u %s. Skipped %u locked, %u unavailable.%s%s",
+                 applied, applied == 1 ? "trooper" : "troopers", locked, blocked,
+                 detail ? "\n" : "", detail ? detail : "");
+    } else if (applied) {
         snprintf(sc_status, sizeof sc_status, "Applied to %u %s.",
                  applied, applied == 1 ? "trooper" : "troopers");
-        if (locked) {
-            size_t used = strlen(sc_status);
-            snprintf(sc_status + used, sizeof sc_status - used, " %u locked.", locked);
-        }
-    } else if (blocked) {
-        snprintf(sc_status, sizeof sc_status, "%s", reason);
-    } else if (locked) {
-        strcpy(sc_status, "The slot is locked for the remaining troopers.");
     } else if (same) {
         strcpy(sc_status, all ? "All troopers already match." : "This slot already matches.");
     } else {
@@ -178,7 +173,9 @@ static void sc_frame(void) {
         const bool all = sc_pending == SC_PASTE_ALL;
         sc_pending = SC_COPY;
         if (pm_get_context() && pm_live_selected == sc_owner && pm_live_squad == sc_unit) {
-            sc_apply(&sc_pending_bundle, all);
+            char *lock_file = el_read_locks();
+            sc_apply(&sc_pending_bundle, all, lock_file);
+            free(lock_file);
             sc_notice_until = GetTickCount64() + 2000;
         }
     }

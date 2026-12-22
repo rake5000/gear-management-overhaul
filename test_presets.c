@@ -95,7 +95,50 @@ static void test_era_lock_keys(void) {
     el_inventory_count=0;
 }
 
+static const unsigned paste_armor_cost = 0;
+static const void *lookup_paste_armor(const void *lib, const char *name) {
+    assert(lib == library_pointer && !strcmp(name, "PasteArmor"));
+    return &paste_armor_cost;
+}
+static void offer_paste_armor(const void *trooper, const char *slot, GMO_Choices *choices) {
+    assert(!strcmp(slot, "Armor"));
+    if (trooper != &test_squad.roster[1]) choices->items[choices->count++] = &paste_armor_cost;
+}
+static void test_slot_paste_counts(void) {
+    setup();
+    test_squad.count = 4;
+    strcpy(test_squad.roster[0].identity, "Locked");
+    assert(pm_get_context());
+    el_trooper_name = offsetof(TestTrooper, identity);
+    el_squad_name = offsetof(TestSquad, name);
+    el_inventory_count = PM_EQUIPMENT;
+    el_group_names[10] = "Armor";
+    get_equipment = lookup_paste_armor;
+    gmo_choices = offer_paste_armor;
+    sc_stars_offset = unlock_cost_offset = 0;
+    sc_owner = &test_squad.roster[0];
+
+    const SC_Bundle armor = {.slot = 10, .names = {"PasteArmor"}};
+    const char *locks = "[VECTOR TEST|Locked]\nlocked=Armor\n";
+    sc_write(&test_squad.roster[3], &armor); // Already matches, so it is neither applied nor skipped.
+    sc_apply(&armor, false, locks);
+    assert(!sc_matches(sc_owner, &armor) && saves == 0);
+    assert(!strcmp(sc_status, "Applied to 0 troopers. Skipped 1 locked, 0 unavailable."));
+
+    sc_apply(&armor, true, locks);
+    assert(!sc_matches(&test_squad.roster[0], &armor));
+    assert(!sc_matches(&test_squad.roster[1], &armor));
+    assert(sc_matches(&test_squad.roster[2], &armor));
+    assert(sc_matches(&test_squad.roster[3], &armor));
+    assert(saves == 1);
+    assert(!strcmp(sc_status, "Applied to 1 trooper. Skipped 1 locked, 1 unavailable."));
+
+    gmo_choices = NULL;
+    el_inventory_count = 0;
+}
+
 int main(int argc,char **argv) {
+    test_slot_paste_counts();
     test_era_lock_keys();
     assert(argc==2);setup();
     pm_kind=PM_SECTION;assert(pm_capture(&pm_work));assert(pm_work.member_count==8 && pm_work.section_count==1);
