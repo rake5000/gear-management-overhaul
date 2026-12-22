@@ -1,7 +1,7 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include <stdbool.h>
 
-DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.33-dev", "Rake5000", "", 116);
+DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.34-dev", "Rake5000", "", 116);
 static const DK2ML_API *loader;
 #ifdef GMO_STANDALONE_PICKER
 int gmo_init_standalone_picker(const DK2ML_API *api);
@@ -154,7 +154,8 @@ static void check_layout(const DK2ML_Event *event, void *user) {
     (void)event;
     (void)user;
     layout_active = false;
-    sc_open=false;
+    sc_notice_until = 0;
+    sc_pending = SC_COPY;
     pm_layout_loaded();
     pg_layout_loaded();
     void *screen = loader->GuiFind(NULL, "Customization_Screen");
@@ -204,6 +205,6 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api, const DK2ML_PluginInfo *
 #ifdef GMO_STANDALONE_PICKER
     if (!gmo_init_standalone_picker(api)) api->Log("GMO standalone equipment grid initialization unavailable.");
 #endif
-    api->Log("Gear Management Overhaul v0.5.33-dev loaded.");
+    api->Log("Gear Management Overhaul v0.5.34-dev loaded.");
     return 0;
 }

@@ -45,4 +45,4 @@ Huge thanks to:
 
 [i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
 
-Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.33-dev&#10;- Replaced the slot menu with Copy, Paste and Paste to All icons and a paste result popup." languageMod="" tags="UI" ugcId="3844387255"/>
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.34-dev&#10;- Paste to All now applies the clicked slot directly. Paste results appear briefly without blocking input." languageMod="" tags="UI" ugcId="3844387255"/>

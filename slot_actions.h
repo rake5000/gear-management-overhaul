@@ -2,6 +2,7 @@
 #ifndef R5K_SLOT_ACTIONS_H
 #define R5K_SLOT_ACTIONS_H
 #include <stdlib.h>
+#include "notice_position_115.h"
 
 typedef struct { int slot; char names[4][PM_TEXT]; } SC_Bundle;
 typedef enum { SC_COPY, SC_PASTE, SC_PASTE_ALL, SC_ACTIONS } SC_Action;
@@ -9,6 +10,10 @@ static const char *const sc_action_keys[SC_ACTIONS] = {"copy", "paste", "all"};
 static SC_Bundle sc_clipboard = {.slot = -1};
 static bool sc_ready;
 static SC_Action sc_pending;
+static SC_Bundle sc_pending_bundle;
+static void **sc_imgui_context;
+static int sc_notice_flags;
+static ULONGLONG sc_notice_until;
 static int sc_unlocks_offset,sc_stars_offset,sc_empty_type;
 static const void *sc_global_unlocks;
 static int sc_global_data_offset, sc_global_count_offset, sc_global_name_offset;
@@ -113,7 +118,7 @@ static void sc_save_refresh(void) {
     pm_update_inventory(pm_live_selected,loader->GuiFind(screen,"#inventory_panel"));
     pm_update_stats(pm_live_selected,pm_live_squad,false,screen);
 }
-static void sc_apply(bool all) {
+static void sc_apply(const SC_Bundle *bundle, bool all) {
     void *scratch = malloc(trooper_size);
     if (!scratch) {
         strcpy(sc_status, "Could not check slot compatibility.");
@@ -125,18 +130,18 @@ static void sc_apply(bool all) {
     const int count = all ? pm_context.count : 1;
     for (int i = 0; i < count; ++i) {
         void *target = all ? (void *)(pm_live_roster + (size_t)i * trooper_size) : sc_owner;
-        if (sc_matches(target, &sc_clipboard)) {
+        if (sc_matches(target, bundle)) {
             ++same;
             continue;
         }
-        const char *rejection = sc_rejection(target, unlocks, &sc_clipboard, scratch);
+        const char *rejection = sc_rejection(target, unlocks, bundle, scratch);
         if (rejection) {
             if (!reason) reason = rejection;
             else if (strcmp(reason, rejection)) reason = "Gear is incompatible or unavailable for these troopers.";
             ++blocked;
             continue;
         }
-        sc_write(target, &sc_clipboard);
+        sc_write(target, bundle);
         ++applied;
     }
     free(scratch);
@@ -153,22 +158,25 @@ static void sc_apply(bool all) {
     }
 }
 static void sc_frame(void) {
-    if (!pm_get_context() || pm_live_selected != sc_owner || pm_live_squad != sc_unit) {
-        sc_open = false;
-        sc_pending = SC_COPY;
-        return;
-    }
-    pm_capture_input(true);
     if (sc_pending != SC_COPY) {
         const bool all = sc_pending == SC_PASTE_ALL;
         sc_pending = SC_COPY;
-        sc_apply(all);
+        if (pm_get_context() && pm_live_selected == sc_owner && pm_live_squad == sc_unit) {
+            sc_apply(&sc_pending_bundle, all);
+            sc_notice_until = GetTickCount64() + 2000;
+        }
     }
-    if (pm_begin("Equipment slot##r5k_gmo_slot", &sc_open, pm_window_flags)) {
-        pm_text("%s", sc_status);
-        if (pm_button("OK")) sc_open = false;
+    if (!sc_notice_until) return;
+    void *screen = layout_active && pm_game_gui && *pm_game_gui
+        ? pm_pointer(*pm_game_gui, pm_gui_screen) : NULL;
+    if (GetTickCount64() >= sc_notice_until || !screen || !loader->GuiIsShown(screen)) {
+        sc_notice_until = 0;
+        return;
     }
-    pm_end();
+    if (loader->IsGameFocused() && notice_position_115(*sc_imgui_context)) {
+        if (pm_begin("###r5k_gmo_slot_notice", NULL, sc_notice_flags)) pm_text("%s", sc_status);
+        pm_end();
+    }
 }
 static void *sc_inventory(void *screen) {
     return loader->GuiFind(screen, "#inventory_panel");
@@ -182,20 +190,18 @@ static void *sc_button(void *inventory, int slot, SC_Action action, bool disable
 static void sc_update_buttons(void *inventory, int slot) {
     if (!inventory || !sc_menu_slot(slot)) return;
     const bool ready = sc_clipboard.slot == slot;
-    for (SC_Action action = SC_PASTE; action < SC_ACTIONS; ++action) {
-        void *button = sc_button(inventory, slot, action, false);
-        void *disabled = sc_button(inventory, slot, action, true);
-        if (!button || !disabled) continue;
-        loader->GuiShow(button, ready);
-        loader->GuiShow(disabled, !ready);
-    }
+    void *button = sc_button(inventory, slot, SC_PASTE, false);
+    void *disabled = sc_button(inventory, slot, SC_PASTE, true);
+    if (!button || !disabled) return;
+    loader->GuiShow(button, ready);
+    loader->GuiShow(disabled, !ready);
 }
 static void sc_click(void *item, float x, float y, void *user) {
     (void)item; (void)x; (void)y;
     const unsigned command = (unsigned)(uintptr_t)user;
     const int slot = (int)(command / SC_ACTIONS);
     const SC_Action action = command % SC_ACTIONS;
-    if (!sc_menu_slot(slot) || pm_open || sc_open || !pm_get_context()) return;
+    if (!sc_menu_slot(slot) || pm_open || sc_pending != SC_COPY || !pm_get_context()) return;
     if (action == SC_COPY) {
         const int previous = sc_clipboard.slot;
         if (sc_capture(pm_live_selected, slot, &sc_clipboard)) {
@@ -206,16 +212,21 @@ static void sc_click(void *item, float x, float y, void *user) {
         }
         return;
     }
-    if (sc_clipboard.slot != slot) return;
+    if (action == SC_PASTE_ALL) {
+        if (!sc_capture(pm_live_selected, slot, &sc_pending_bundle)) {
+            strcpy(sc_status, "Could not read this equipment slot.");
+            sc_notice_until = GetTickCount64() + 2000;
+            return;
+        }
+    } else {
+        if (sc_clipboard.slot != slot) return;
+        sc_pending_bundle = sc_clipboard;
+    }
     sc_owner = pm_live_selected;
     sc_unit = pm_live_squad;
     sc_pending = action;
-    sc_open = true;
-    pm_capture_input(true);
 }
 static void sc_bind(void *screen) {
-    sc_open = false;
-    sc_pending = SC_COPY;
     if (!sc_ready) return;
     void *inventory = sc_inventory(screen);
     if (!inventory) return;
@@ -225,11 +236,26 @@ static void sc_bind(void *screen) {
             void *button = sc_button(inventory, slot, action, false);
             const uintptr_t command = (uintptr_t)slot * SC_ACTIONS + action;
             if (button && loader->GuiSetCallback(button, pm_click_event, sc_click,
-                                                  (void *)command) == DK2ML_OK && action == SC_COPY)
+                                                  (void *)command) == DK2ML_OK && action != SC_PASTE)
                 loader->GuiShow(button, 1);
         }
         sc_update_buttons(inventory, slot);
     }
+}
+static bool sc_init_notice(void) {
+    sc_imgui_context = gmo_require_symbol("GImGui");
+    if (!sc_imgui_context) return false;
+    static const char *const flags[] = {
+        "ImGuiWindowFlags_NoDecoration", "ImGuiWindowFlags_AlwaysAutoResize",
+        "ImGuiWindowFlags_NoSavedSettings", "ImGuiWindowFlags_NoInputs",
+        "ImGuiWindowFlags_NoFocusOnAppearing", "ImGuiWindowFlags_NoBringToFrontOnFocus"
+    };
+    for (unsigned i = 0; i < sizeof flags / sizeof flags[0]; ++i) {
+        int64_t flag;
+        if (gmo_require_enum("ImGuiWindowFlags_", flags[i], &flag) != DK2ML_OK) return false;
+        sc_notice_flags |= (int)flag;
+    }
+    return true;
 }
 static void sc_init(void) {
     sc_unlocks_offset=gmo_require_field("Roster::Squad","unlockedEquipment");
@@ -241,7 +267,7 @@ static void sc_init(void) {
     sc_global_entry_size = gmo_require_size("UnlockedSaves::sItem");
     if (sc_global_name_offset >= 0) sc_global_name_offset += string_offset;
     int64_t empty;
-    sc_ready=sc_global_unlocks && sc_global_data_offset>=0 && sc_global_count_offset>=0 &&
+    sc_ready=sc_init_notice() && sc_global_unlocks && sc_global_data_offset>=0 && sc_global_count_offset>=0 &&
              sc_global_name_offset>=0 &&
              (unsigned)sc_global_name_offset+PM_TEXT<=sc_global_entry_size && gmo_choices && sc_unlocks_offset>=0 && sc_stars_offset>=0 &&
              gmo_require_enum("EquipmentType::eType","EMPTY",&empty)==DK2ML_OK;
