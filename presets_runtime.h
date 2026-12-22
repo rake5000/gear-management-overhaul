@@ -202,7 +202,8 @@ static void pm_apply(void) {
         strcpy(pm_status,"This preset no longer matches the selected trooper or unit.");return;
     }
     const PM_Preset *p=&pm_library[pm_selected].preset;
-    unsigned missing=0,missing_portraits=0;
+    unsigned missing=0,missing_portraits=0, locked_slots=0;
+    char *lock_file = el_read_locks();
     bool portrait_applied[PM_MEMBERS]={0};
     const uint32_t portrait_unit=pm_hash(pm_context.unit);
     // Unit/class filtering has already passed. As requested, leave gear restrictions
@@ -210,8 +211,14 @@ static void pm_apply(void) {
     for(int i=0;i<pm_mapping.count;++i) {
         unsigned char *target=pm_live_roster+(size_t)pm_mapping.target[i]*trooper_size;
         const PM_Member *member=&p->members[pm_mapping.source[i]];
+        const uint64_t locked = el_trooper_locks(lock_file, target);
         for(int g=0;g<PM_EQUIPMENT;++g) {
             const char *item=member->gear[g];
+            if (el_is_locked(locked, pm_inventory_slots[g])) {
+                const char *current = (const char *)slot_at(target, pm_inventory_slots[g]) + string_offset;
+                if (strncmp(current, item, PM_TEXT)) ++locked_slots;
+                continue;
+            }
             if(*item && (!*object_library || !get_equipment(*object_library,item))) {++missing;continue;}
             unsigned char *destination=target+inventory_offset+(size_t)pm_inventory_slots[g]*string_size;
             memset(destination,0,string_size);strcpy((char *)destination+string_offset,item);
@@ -222,6 +229,7 @@ static void pm_apply(void) {
             if(!portrait_applied[i])++missing_portraits;
         }
     }
+    free(lock_file);
     pm_roster_save();
     void *screen=pm_pointer(*pm_game_gui,pm_gui_screen);
     void *inventory=loader->GuiFind(screen,"#inventory_panel");
@@ -230,6 +238,11 @@ static void pm_apply(void) {
     for(int i=0;i<pm_mapping.count;++i)if(portrait_applied[i])
         pg_refresh(pm_live_roster+(size_t)pm_mapping.target[i]*trooper_size);
     snprintf(pm_status,sizeof pm_status,"Applied to %d trooper%s. %u missing item%s kept unchanged.",pm_mapping.count,pm_mapping.count==1?"":"s",missing,missing==1?"":"s");
+    if (locked_slots) {
+        size_t used = strlen(pm_status);
+        snprintf(pm_status + used, sizeof pm_status - used, " %u locked slot%s kept unchanged.",
+                 locked_slots, locked_slots == 1 ? "" : "s");
+    }
     if(missing_portraits) {
         size_t used=strlen(pm_status);
         snprintf(pm_status+used,sizeof pm_status-used," %u unavailable portrait%s kept unchanged.",missing_portraits,missing_portraits==1?"":"s");

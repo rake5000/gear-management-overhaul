@@ -73,7 +73,30 @@ static void assert_other_fields_unchanged(void) {
         assert(!memcmp(test_squad.roster[i].stats,before.roster[i].stats,sizeof before.roster[i].stats));
     }
 }
+static void test_era_lock_keys(void) {
+    setup();
+    strcpy(test_squad.roster[0].identity,"Same name");
+    strcpy(test_squad.roster[1].identity,"Same name");
+    el_trooper_name=offsetof(TestTrooper,identity);
+    el_squad_name=offsetof(TestSquad,name);
+    el_inventory_count=PM_EQUIPMENT;
+    el_group_names[0]=el_group_names[1]="PrimaryWeapon";
+    el_group_names[8]=el_group_names[9]="Helmet";
+    el_group_names[10]="Armor";
+    const char *text="[VECTOR TEST|Same name#1]\r\nlocked=PrimaryWeapon Helmet\r\n"
+                     "[VECTOR TEST|Same name#2]\nlocked=Armor\n"
+                     "[team:VECTOR TEST]\nlocked=PrimaryWeapon";
+    uint64_t first=el_trooper_locks(text,&test_squad.roster[0]);
+    uint64_t second=el_trooper_locks(text,&test_squad.roster[1]);
+    assert(first==((UINT64_C(1)<<0)|(UINT64_C(1)<<1)|(UINT64_C(1)<<8)|(UINT64_C(1)<<9)));
+    assert(second==(UINT64_C(1)<<10));
+    assert(!el_trooper_locks(text,&test_squad.roster[2]));
+    assert(!el_trooper_locks(NULL,&test_squad.roster[0]));
+    el_inventory_count=0;
+}
+
 int main(int argc,char **argv) {
+    test_era_lock_keys();
     assert(argc==2);setup();
     pm_kind=PM_SECTION;assert(pm_capture(&pm_work));assert(pm_work.member_count==8 && pm_work.section_count==1);
     // CHALK 1 -> CHALK 2, preserving eight distinct loadouts.

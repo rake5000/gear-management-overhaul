@@ -125,7 +125,8 @@ static void sc_apply(const SC_Bundle *bundle, bool all) {
         strcpy(sc_status, "Could not check slot compatibility.");
         return;
     }
-    unsigned applied = 0, same = 0, blocked = 0;
+    unsigned applied = 0, same = 0, blocked = 0, locked = 0;
+    char *lock_file = all ? el_read_locks() : NULL;
     const char *reason = NULL;
     const void *unlocks = (const unsigned char *)pm_live_squad + sc_unlocks_offset;
     const int count = all ? pm_context.count : 1;
@@ -133,6 +134,10 @@ static void sc_apply(const SC_Bundle *bundle, bool all) {
         void *target = all ? (void *)(pm_live_roster + (size_t)i * trooper_size) : sc_owner;
         if (sc_matches(target, bundle)) {
             ++same;
+            continue;
+        }
+        if (el_is_locked(el_trooper_locks(lock_file, target), pm_inventory_slots[bundle->slot])) {
+            ++locked;
             continue;
         }
         const char *rejection = sc_rejection(target, unlocks, bundle, scratch);
@@ -145,13 +150,20 @@ static void sc_apply(const SC_Bundle *bundle, bool all) {
         sc_write(target, bundle);
         ++applied;
     }
+    free(lock_file);
     free(scratch);
     if (applied) {
         sc_save_refresh();
         snprintf(sc_status, sizeof sc_status, "Applied to %u %s.",
                  applied, applied == 1 ? "trooper" : "troopers");
+        if (locked) {
+            size_t used = strlen(sc_status);
+            snprintf(sc_status + used, sizeof sc_status - used, " %u locked.", locked);
+        }
     } else if (blocked) {
         snprintf(sc_status, sizeof sc_status, "%s", reason);
+    } else if (locked) {
+        strcpy(sc_status, "The slot is locked for the remaining troopers.");
     } else if (same) {
         strcpy(sc_status, all ? "All troopers already match." : "This slot already matches.");
     } else {

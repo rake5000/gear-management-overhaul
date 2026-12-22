@@ -140,34 +140,60 @@ static void test_slot_unlock_currencies(void) {
     sc_global_unlocks = NULL;
 }
 
+static void test_locked_whole_paste(void) {
+    setup();
+    const int locked_slot = slots[0];
+    const int stock_slot = slots[10] + 1;
+    put(target, stock_slot, "Stock old", 456);
+    el_inventory_count = (unsigned)stock_slot + 1;
+    const size_t bytes = el_inventory_count * string_size;
+    EL_PasteInventory *original = malloc(sizeof *original + bytes);
+    assert(original);
+    original->locked = (UINT64_C(1) << locked_slot) | (UINT64_C(1) << stock_slot);
+    memcpy(original->inventory, slot_at(target, 0), bytes);
+    put(target, stock_slot, "Overwrote", 123);
+    DK2ML_Regs regs = {.rax=1, .scratch={
+        (uintptr_t)unlock_list, (uintptr_t)source, (uintptr_t)target, (uintptr_t)original}};
+    copy_post(&regs, NULL);
+    assert(!strcmp((const char *)slot_at(target, locked_slot), "Old"));
+    assert(!strcmp((const char *)slot_at(target, stock_slot), "Stock old"));
+    uint32_t hash;
+    memcpy(&hash, slot_at(target, stock_slot) + hash_offset, sizeof hash);
+    assert(hash == 456);
+    assert(!memcmp(slot_at(target, slots[1]), slot_at(source, slots[1]), string_size));
+    assert(!regs.scratch[3] && regs.rax==1);
+    el_inventory_count = 0;
+}
+
 int main(void) {
+    test_locked_whole_paste();
     test_slot_bundle();
     test_universal_bindings();
     setup();
-    assert(supplement_loadout(unlock_list, source, target)==0);
+    assert(supplement_loadout(unlock_list, source, target, 0)==0);
     assert_inventory_matches(); // both extras, final cosmetic, hashes; identity/stats preserved
     assert(checks==11);
-    assert(supplement_loadout(unlock_list, source, target)==0 && checks==11);
+    assert(supplement_loadout(unlock_list, source, target, 0)==0 && checks==11);
     put(source, slots[0], "", 0); put(source, slots[1], "", 0);
-    assert(supplement_loadout(unlock_list, source, target)==0);
+    assert(supplement_loadout(unlock_list, source, target, 0)==0);
     assert_inventory_matches(); // explicitly empty slots clear previously equipped items
 
     setup(); put(source, slots[0], "WrongUnit", 101);
-    assert(supplement_loadout(unlock_list, source, target)==11);
+    assert(supplement_loadout(unlock_list, source, target, 0)==11);
     assert(!strcmp((const char *)slot_at(target, slots[0]), "Old"));
     setup(); put(source, slots[1], "Missing", 102);
-    assert(supplement_loadout(unlock_list, source, target)==1);
+    assert(supplement_loadout(unlock_list, source, target, 0)==1);
     assert(!strcmp((const char *)slot_at(target, slots[1]), "Old"));
 
     setup(); put(source, slots[1], "Locked", 12345);
-    assert(supplement_loadout(unlock_list, source, target)==1);
+    assert(supplement_loadout(unlock_list, source, target, 0)==1);
     assert(!strcmp((const char *)slot_at(target, slots[1]), "Old"));
     memset(unlock_entries, 0, sizeof unlock_entries);
     uint32_t hash=12345; memcpy(unlock_entries+hash_offset, &hash, sizeof hash);
     const void *entries=unlock_entries; int count=1;
     memcpy(unlock_list+list_data_offset, &entries, sizeof entries);
     memcpy(unlock_list+list_count_offset, &count, sizeof count);
-    assert(supplement_loadout(unlock_list, source, target)==0);
+    assert(supplement_loadout(unlock_list, source, target, 0)==0);
     assert_inventory_matches();
 
     setup();

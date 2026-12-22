@@ -1,7 +1,7 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include <stdbool.h>
 
-DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.36-dev", "Rake5000", "", 116);
+DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.37-dev", "Rake5000", "", 116);
 static const DK2ML_API *loader;
 #ifdef GMO_STANDALONE_PICKER
 int gmo_init_standalone_picker(const DK2ML_API *api);
@@ -43,6 +43,8 @@ static const unsigned char *slot_at(const void *trooper, int slot) {
     return (const unsigned char *)trooper + inventory_offset + (size_t)slot * string_size;
 }
 
+#include "era_slot_locks.h"
+
 static bool unlocked(const void *equipment, const void *unlocks, const unsigned char *item) {
     unsigned cost;
     memcpy(&cost, (const unsigned char *)equipment + unlock_cost_offset, sizeof cost);
@@ -61,10 +63,11 @@ static bool unlocked(const void *equipment, const void *unlocks, const unsigned 
 
 /* StaticString<48> owns no allocation: copy both the text and its cached hash.
  * Called inside the game's paste operation, before its Save and inventory refresh. */
-static unsigned supplement_loadout(const void *unlocks, const void *source, void *target) {
+static unsigned supplement_loadout(const void *unlocks, const void *source, void *target, uint64_t locked) {
     if (!source || !target || source == target) return 0;
     unsigned rejected = 0;
     for (unsigned i = 0; i < sizeof slots / sizeof slots[0]; ++i) {
+        if (el_is_locked(locked, slots[i])) continue;
         const unsigned char *from = slot_at(source, slots[i]);
         unsigned char *to = (unsigned char *)target + inventory_offset + (size_t)slots[i] * string_size;
         if (!memcmp(from, to, string_size)) continue;
@@ -94,20 +97,56 @@ static void paste_post(DK2ML_Regs *regs, void *user) {
     if (regs->scratch[0] && paste_depth) --paste_depth;
 }
 
+typedef struct {
+    uint64_t locked;
+    unsigned char inventory[];
+} EL_PasteInventory;
+
 static int copy_pre(DK2ML_Regs *regs, void *user) {
     (void)user;
     regs->scratch[0] = paste_depth ? DK2ML_Arg(regs, 0) : 0;
     regs->scratch[1] = paste_depth ? DK2ML_Arg(regs, 1) : 0;
     regs->scratch[2] = paste_depth ? DK2ML_Arg(regs, 2) : 0;
+    regs->scratch[3] = 0;
+    if (!regs->scratch[1] || !regs->scratch[2]) return DK2ML_CALL_ORIGINAL;
+
+    char *lock_file = el_read_locks();
+    const void *target = (const void *)(uintptr_t)regs->scratch[2];
+    const uint64_t locked = el_trooper_locks(lock_file, target);
+    free(lock_file);
+    if (!locked) return DK2ML_CALL_ORIGINAL;
+
+    const size_t bytes = (size_t)el_inventory_count * string_size;
+    EL_PasteInventory *original = malloc(sizeof *original + bytes);
+    if (!original) {
+        regs->scratch[1] = 0;
+        regs->rax = 0;
+        return DK2ML_SKIP_ORIGINAL;
+    }
+    original->locked = locked;
+    memcpy(original->inventory, slot_at(target, 0), bytes);
+    regs->scratch[3] = (uintptr_t)original;
     return DK2ML_CALL_ORIGINAL;
 }
 
 static void copy_post(DK2ML_Regs *regs, void *user) {
     (void)user;
     if (!regs->scratch[1] || !regs->scratch[2]) return;
+    void *target = (void *)(uintptr_t)regs->scratch[2];
+    EL_PasteInventory *original = (EL_PasteInventory *)(uintptr_t)regs->scratch[3];
+    const uint64_t locked = original ? original->locked : 0;
+    if (original) {
+        // This helper returns before the game saves or refreshes the pasted loadout.
+        for (unsigned slot = 0; slot < el_inventory_count; ++slot) {
+            if (el_is_locked(locked, (int)slot))
+                memcpy((unsigned char *)target + inventory_offset + (size_t)slot * string_size,
+                       original->inventory + (size_t)slot * string_size, string_size);
+        }
+        free(original);
+        regs->scratch[3] = 0;
+    }
     unsigned rejected = supplement_loadout((const void *)(uintptr_t)regs->scratch[0],
-                                          (const void *)(uintptr_t)regs->scratch[1],
-                                          (void *)(uintptr_t)regs->scratch[2]);
+                                          (const void *)(uintptr_t)regs->scratch[1], target, locked);
     // Preserve an existing partial-failure result; let the game's normal warning run.
     if (rejected) regs->rax &= ~UINT64_C(0xff);
     loader->Log("Extended paste completed: both extra support slots and all nine cosmetics checked; %u additional rejected slot(s).", rejected);
@@ -133,6 +172,7 @@ static bool init_copying(void) {
         !string_size || !trooper_size || (unsigned)hash_offset + sizeof(uint32_t) > string_size ||
         gmo_require_enum("Inventory::eType", "NUM_VALUES", &count) != DK2ML_OK || count <= 0 ||
         (uint64_t)inventory_offset + (uint64_t)count * string_size > trooper_size) return false;
+    el_inventory_count = count <= 64 ? (unsigned)count : 0;
     for (unsigned i = 0; i < sizeof slots / sizeof slots[0]; ++i) {
         int64_t slot;
         if (gmo_require_enum("Inventory::eType", slot_names[i], &slot) != DK2ML_OK || slot < 0 || slot >= count) return false;
@@ -149,6 +189,54 @@ static bool init_copying(void) {
 #include "universal_bindings.h"
 #include "slot_visibility.h"
 #include "slot_actions.h"
+
+static uint64_t el_trooper_locks(const char *text, const void *trooper) {
+    if (!text || !trooper) return 0;
+    const void *squad = pm_get_squad(trooper);
+    if (!squad) return 0;
+
+    char name[PM_TEXT], squad_name[32];
+    if (!pm_read_static(trooper, el_trooper_name, name, sizeof name) || !*name ||
+        !pm_read_static(squad, el_squad_name, squad_name, sizeof squad_name)) return 0;
+
+    char key[sizeof name + sizeof squad_name + 12];
+    int length = snprintf(key, sizeof key, "%s|%s", squad_name, name);
+    int count, index = -1;
+    bool namesake = false;
+    memcpy(&count, (const unsigned char *)squad + pm_squad_count, sizeof count);
+    if (count > 0 && count <= PM_MEMBERS) {
+        const unsigned char *roster = (const unsigned char *)squad + pm_squad_roster;
+        for (int i = 0; i < count; ++i) {
+            const void *other = roster + (size_t)i * trooper_size;
+            char other_name[PM_TEXT];
+            if (other == trooper) index = i;
+            else if (pm_read_static(other, el_trooper_name, other_name, sizeof other_name) &&
+                     !strcmp(name, other_name)) namesake = true;
+        }
+    }
+    if (namesake && index >= 0)
+        snprintf(key + length, sizeof key - (size_t)length, "#%d", index + 1);
+    return el_section_locks(text, key);
+}
+
+static void el_init(void) {
+    if (!el_inventory_count) return;
+    const char *(*slot_name)(int) = (const char *(*)(int))loader->ResolveSymbol("Inventory::GetNameForEnum");
+    const int name = loader->GetFieldOffset("sHumanId", "name");
+    const int squad_string = loader->GetFieldOffset("StaticString<32>", "m_szString");
+    if (!slot_name || name < 0 || squad_string < 0 ||
+        (uint64_t)pg_id_offset + name + string_offset + PM_TEXT > trooper_size) return;
+    el_trooper_name = pg_id_offset + name + string_offset;
+    el_squad_name = pm_squad_name + squad_string;
+    for (unsigned slot = 1; slot < el_inventory_count; ++slot)
+        el_group_names[slot] = slot_name((int)slot);
+    // era locks attachments with their main weapon, and NVGs with the helmet.
+    for (int group = 0; group <= 4; group += 4)
+        for (int attachment = 1; attachment <= 3; ++attachment)
+            el_group_names[pm_inventory_slots[group + attachment]] = el_group_names[pm_inventory_slots[group]];
+    el_group_names[pm_inventory_slots[9]] = el_group_names[pm_inventory_slots[8]];
+    el_ready = true;
+}
 
 static void check_layout(const DK2ML_Event *event, void *user) {
     (void)event;
@@ -200,11 +288,12 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api, const DK2ML_PluginInfo *
         return 4;
     }
     if (!init_slot_visibility()) api->Log("Automatic slot visibility unavailable. Keeping the original inventory layout.");
+    el_init();
     sc_init();
     if (api->Subscribe(DK2ML_EVENT_GUI_LOADED, check_layout, NULL) != DK2ML_OK) return 1;
 #ifdef GMO_STANDALONE_PICKER
     if (!gmo_init_standalone_picker(api)) api->Log("GMO standalone equipment grid initialization unavailable.");
 #endif
-    api->Log("Gear Management Overhaul v0.5.36-dev loaded.");
+    api->Log("Gear Management Overhaul v0.5.37-dev loaded.");
     return 0;
 }
