@@ -8,7 +8,8 @@ typedef struct { int slot; char names[4][PM_TEXT]; } SC_Bundle;
 typedef enum { SC_COPY, SC_PASTE, SC_PASTE_ALL, SC_ACTIONS } SC_Action;
 static const char *const sc_action_keys[SC_ACTIONS] = {"copy", "paste", "all"};
 static SC_Bundle sc_clipboard = {.slot = -1};
-static bool sc_ready;
+static bool sc_ready, sc_muzzle_swap_ready;
+static int sc_binding_offset, sc_swap_offset, sc_firearm_type;
 static SC_Action sc_pending;
 static SC_Bundle sc_pending_bundle;
 static int sc_mouse_pos;
@@ -81,6 +82,27 @@ static bool sc_in_picker(const void *trooper,int slot,const void *item) {
         if(buffer[i]==item || (!item && buffer[i] && gmo_item_type(buffer[i])==sc_empty_type))return true;
     return false;
 }
+static bool sc_weapon_allowed(const void *item, const void *target, const void *unlocks,
+                              void *scratch, int slot) {
+    if (!sc_muzzle_swap_ready || gmo_item_type(item) != sc_firearm_type)
+        return can_use(item, target);
+    const int muzzle = slot + 3;
+    const char *binding = pm_pointer(item, sc_binding_offset);
+    if (!binding || strcmp(binding, pm_slot_keys[muzzle]))
+        return can_use(item, target);
+
+    // A muzzle variant is offered from its paired base weapon, even if the
+    // variant itself fails the ordinary primary/secondary class check.
+    const char *base_name = pm_pointer(item, sc_swap_offset);
+    if (!base_name || !*base_name || strnlen(base_name, PM_TEXT) == PM_TEXT)
+        return can_use(item, target);
+    const void *base = get_equipment(*object_library, base_name);
+    if (!base || base == item || gmo_item_type(base) != sc_firearm_type)
+        return can_use(item, target);
+    if (!can_use(base, target) || !sc_unlocked(base, unlocks, base_name)) return false;
+    sc_store_item(scratch, slot, base_name);
+    return sc_in_picker(scratch, muzzle, item);
+}
 /* Evaluate dependent pickers with the proposed weapon on a disposable roster
  * snapshot. Do not touch the live trooper until the whole bundle qualifies. */
 static const char *sc_rejection(const void *target, const void *unlocks,
@@ -102,9 +124,9 @@ static const char *sc_rejection(const void *target, const void *unlocks,
                 nvg_equipment_type(item) != nvg_empty_type && !nvg_helmet_allows(target))
                 return "This trooper's headgear cannot take NVGs.";
             if (!sc_unlocked(item, unlocks, name)) return "Gear is locked for this unit.";
-            // Suppressed variants can be stored in the weapon slot but offered by the muzzle picker.
             if (count == 4 && !i) {
-                if (!can_use(item, target)) return "Weapon is incompatible with this trooper.";
+                if (!sc_weapon_allowed(item, target, unlocks, scratch, slot))
+                    return "Weapon is incompatible with this trooper.";
             } else if (!sc_in_picker(count == 4 ? scratch : target, slot, item)) {
                 return "Gear is unavailable for this trooper.";
             }
@@ -272,6 +294,17 @@ static bool sc_init_notice(void) {
     return true;
 }
 static void sc_init(void) {
+    sc_binding_offset = loader->GetFieldOffset("Equipment_Template", "inventoryBinding");
+    sc_swap_offset = loader->GetFieldOffset("EqpFirearm_Template", "suppressedSwitch");
+    const unsigned equipment_size = loader->GetTypeSize("Equipment_Template");
+    const unsigned firearm_size = loader->GetTypeSize("EqpFirearm_Template");
+    int64_t firearm_type;
+    sc_muzzle_swap_ready = sc_binding_offset >= 0 && sc_swap_offset >= 0 &&
+        (unsigned)sc_binding_offset + sizeof(const char *) <= equipment_size &&
+        (unsigned)sc_swap_offset >= equipment_size &&
+        (unsigned)sc_swap_offset + sizeof(const char *) <= firearm_size &&
+        loader->GetEnumValue("EquipmentType::eType", "FIREARM", &firearm_type) == DK2ML_OK;
+    if (sc_muzzle_swap_ready) sc_firearm_type = (int)firearm_type;
     sc_unlocks_offset=gmo_require_field("Roster::Squad","unlockedEquipment");
     sc_stars_offset=gmo_require_field("Equipment_Template","unlockCost");
     sc_global_unlocks = gmo_require_symbol("UnlockedSaves::g_unlockedItems");

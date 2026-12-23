@@ -220,6 +220,74 @@ static void test_nvg_headgear(void) {
     nvg_ready = false;
 }
 
+typedef struct {
+    int type;
+    unsigned stars, honors;
+    const char *binding, *swap;
+} SwapEquipment;
+
+static const SwapEquipment swap_base = {0, 0, 0, NULL, NULL};
+static const SwapEquipment swap_rifle = {0, 0, 0, "PrimaryWeaponMuzzle", "Base"};
+static const SwapEquipment swap_pistol = {0, 0, 0, "SecondaryWeaponMuzzle", "Base"};
+static const SwapEquipment swap_optic = {14, 0, 0, NULL, NULL};
+static int swap_slot;
+static bool offer_swap;
+
+static const void *lookup_swap(const void *lib, const char *name) {
+    assert(lib == library);
+    if (!strcmp(name, "Base")) return &swap_base;
+    if (!strcmp(name, "Suppressed")) return swap_slot ? &swap_pistol : &swap_rifle;
+    if (!strcmp(name, "Optic")) return &swap_optic;
+    return NULL;
+}
+static bool can_use_swap(const void *item, const void *trooper) {
+    assert(trooper == target);
+    return item == &swap_base;
+}
+static void swap_choices(const void *trooper, const char *slot, GMO_Choices *choices) {
+    assert(trooper != target);
+    const char *weapon = (const char *)slot_at(trooper, pm_inventory_slots[swap_slot]);
+    if (!strcmp(slot, pm_slot_keys[swap_slot + 3])) {
+        assert(!strcmp(weapon, "Base"));
+        if (offer_swap) choices->items[choices->count++] = swap_slot ? &swap_pistol : &swap_rifle;
+    } else {
+        assert(!strcmp(slot, pm_slot_keys[swap_slot + 1]));
+        assert(!strcmp(weapon, "Suppressed"));
+        choices->items[choices->count++] = &swap_optic;
+    }
+}
+static void test_suppressed_swaps(void) {
+    setup();
+    trooper_size = sizeof target;
+    get_equipment = lookup_swap;
+    can_use = can_use_swap;
+    gmo_choices = swap_choices;
+    gmo_type_offset = offsetof(SwapEquipment, type);
+    sc_stars_offset = offsetof(SwapEquipment, stars);
+    unlock_cost_offset = offsetof(SwapEquipment, honors);
+    sc_binding_offset = offsetof(SwapEquipment, binding);
+    sc_swap_offset = offsetof(SwapEquipment, swap);
+    sc_firearm_type = 0;
+    sc_muzzle_swap_ready = true;
+    for (int i = 0; i < 8; ++i) pm_inventory_slots[i] = i;
+
+    unsigned char scratch[sizeof target], before[sizeof target];
+    for (swap_slot = 0; swap_slot <= 4; swap_slot += 4) {
+        const SC_Bundle bundle = {.slot = swap_slot, .names = {"Suppressed", "Optic"}};
+        for (int equipped_base = 0; equipped_base < 2; ++equipped_base) {
+            put(target, swap_slot, equipped_base ? "Base" : "Other", 17);
+            memcpy(before, target, sizeof target);
+            offer_swap = true;
+            assert(!sc_rejection(target, NULL, &bundle, scratch));
+            offer_swap = false;
+            assert(sc_rejection(target, NULL, &bundle, scratch));
+            assert(!memcmp(before, target, sizeof target));
+        }
+    }
+    sc_muzzle_swap_ready = false;
+    gmo_choices = NULL;
+}
+
 int main(void) {
     test_locked_whole_paste();
     test_slot_bundle();
@@ -272,6 +340,8 @@ int main(void) {
     puts("Extended paste checks passed: full/empty extra slots, all cosmetics, hashes, compatibility, unlocks, hook scope, saved arguments, partial failures, and unchanged non-equipment memory.");
     test_slot_unlock_currencies();
     test_nvg_headgear();
+    test_suppressed_swaps();
+    puts("Suppressed variant checks passed: primary and secondary muzzle swaps, unavailable variants, and staged optics.");
     puts("NVG compatibility checks passed: berets, compatible helmets, empty slots, and era locks.");
     puts("Slot unlock checks passed: global stars, squad honors, free gear, and locked gear.");
     return 0;
