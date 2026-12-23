@@ -20,6 +20,8 @@ static int pm_gui_selected,pm_gui_screen,pm_squad_roster,pm_squad_count,pm_squad
 static int pm_window_flags,pm_click_event;
 static void **pm_game_gui,**pm_gui_manager,**pm_imgui_context;
 static int pm_imgui_io, pm_imgui_mouse_capture, pm_imgui_keyboard_capture;
+static int pm_imgui_text_input, pm_gui_focused_item;
+static bool pm_copy_down, pm_paste_down, pm_hotkeys_focused;
 static const void *(*pm_get_squad)(const void *);
 static void (*pm_roster_save)(void);
 static void (*pm_update_inventory)(void *,void *);
@@ -273,8 +275,51 @@ static int pm_gui_input_pre(DK2ML_Regs *regs,void *user) {
     }
     return DK2ML_CALL_ORIGINAL;
 }
+static bool pm_editing_text(void *screen) {
+    const unsigned char *io = pm_current_io();
+    if (io && io[pm_imgui_text_input]) return true;
+    if (!pm_gui_manager || !*pm_gui_manager) return false;
+    void *focused = pm_pointer(*pm_gui_manager, pm_gui_focused_item);
+    return focused && (focused == loader->GuiFind(screen, "#trooper_name") ||
+                       focused == loader->GuiFind(screen, "#dk2ml_lo_rename_box"));
+}
+
+static void pm_loadout_shortcuts(bool copy_down, bool paste_down, bool ctrl_only) {
+    const bool copy_pressed = copy_down && !pm_copy_down;
+    const bool paste_pressed = paste_down && !pm_paste_down;
+    pm_copy_down = copy_down;
+    pm_paste_down = paste_down;
+    if (!ctrl_only || (!copy_pressed && !paste_pressed)) return;
+    void *screen = pm_gear_screen();
+    if (!screen || pm_editing_text(screen) || !pm_get_context()) return;
+    void *inventory = loader->GuiFind(screen, "#inventory_panel");
+    if (!inventory) return;
+    const char *names[] = {"#copy", "#paste"};
+    const bool pressed[] = {copy_pressed, paste_pressed};
+    for (unsigned i = 0; i < sizeof pressed / sizeof pressed[0]; ++i) {
+        if (!pressed[i]) continue;
+        void *button = loader->GuiFind(inventory, names[i]);
+        if (button && loader->GuiIsShown(button)) loader->GuiClick(button);
+    }
+}
+
+static void pm_poll_loadout_shortcuts(void) {
+    if (!loader->IsGameFocused || !loader->IsGameFocused()) {
+        pm_hotkeys_focused = false;
+        return;
+    }
+    const bool ctrl_only = (GetAsyncKeyState(VK_CONTROL) & 0x8000) &&
+        !((GetAsyncKeyState(VK_SHIFT) | GetAsyncKeyState(VK_MENU) |
+           GetAsyncKeyState(VK_LWIN) | GetAsyncKeyState(VK_RWIN)) & 0x8000);
+    pm_loadout_shortcuts((GetAsyncKeyState('C') & 0x8000) != 0,
+                         (GetAsyncKeyState('V') & 0x8000) != 0,
+                         pm_hotkeys_focused && ctrl_only);
+    pm_hotkeys_focused = true;
+}
+
 static void pm_frame(const DK2ML_Event *event,void *user) {
     (void)event;(void)user;
+    pm_poll_loadout_shortcuts();
     sc_frame();
     if (!pm_open || !pm_gear_screen()) {
         pm_open = false;
@@ -371,6 +416,8 @@ static bool init_presets(void) {
     pm_imgui_io = gmo_require_field("ImGuiContext", "IO");
     pm_imgui_mouse_capture = gmo_require_field("ImGuiIO", "WantCaptureMouse");
     pm_imgui_keyboard_capture = gmo_require_field("ImGuiIO", "WantCaptureKeyboard");
+    pm_imgui_text_input = gmo_require_field("ImGuiIO", "WantTextInput");
+    pm_gui_focused_item = gmo_require_field("GUIManager", "m_pFocusedItem");
     void *input_update=gmo_require_symbol("GUIManager::UpdateInput");
     pm_get_squad=(const void *(*)(const void *))gmo_require_symbol("Roster::GetSquadForTrooper");
     pm_roster_save=(void (*)(void))gmo_require_symbol("Roster::Save");
@@ -397,7 +444,7 @@ static bool init_presets(void) {
        !pm_text || !pm_same_line || !button_available || !pm_input || !pm_selectable || !pm_begin_child || !pm_end_child ||
        pm_gui_selected<0 || pm_gui_screen<0 || pm_squad_roster<0 || pm_squad_count<0 || pm_squad_unit<0 || pm_squad_name<0 ||
        pm_class_offset<0 || !pm_imgui_context || pm_imgui_io<0 ||
-       pm_imgui_mouse_capture<0 || pm_imgui_keyboard_capture<0 ||
+       pm_imgui_mouse_capture<0 || pm_imgui_keyboard_capture<0 || pm_imgui_text_input<0 || pm_gui_focused_item<0 ||
        (unsigned)string_offset+PM_TEXT>(unsigned)hash_offset)return false;
     for(int g=0;g<PM_EQUIPMENT;++g) {
         int64_t value;

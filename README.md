@@ -12,9 +12,9 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 
 The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. With the game closed, update the DLL in the `native` folder of an existing GMO package and copy the contents of `build/package` into the package root, including the Empty item definitions in `equipment`. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
 
-## GMO 0.5.40-dev
+## GMO 0.5.41-dev
 
-- Slot paste accepts suppressed rifles and pistols when the receiving trooper can select the variant in the muzzle picker.
+- Ctrl+C and Ctrl+V use the whole-loadout Copy and Paste buttons on the gear screen.
 
 ## GMO 0.5.35-dev
 

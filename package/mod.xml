@@ -45,4 +45,4 @@ Huge thanks to:
 
 [i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
 
-Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.40-dev&#10;- Slot paste accepts suppressed rifles and pistols when the receiving trooper can select the variant in the muzzle picker." languageMod="" tags="UI" ugcId="3844387255"/>
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.41-dev&#10;- Ctrl+C and Ctrl+V use the whole-loadout Copy and Paste buttons on the gear screen." languageMod="" tags="UI" ugcId="3844387255"/>

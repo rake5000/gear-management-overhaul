@@ -137,7 +137,63 @@ static void test_slot_paste_counts(void) {
     el_inventory_count = 0;
 }
 
+static int shortcut_copy, shortcut_paste;
+static void *shortcut_find(void *item, const char *name) {
+    if (item==(void *)3 && !strcmp(name,"#copy")) return &shortcut_copy;
+    if (item==(void *)3 && !strcmp(name,"#paste")) return &shortcut_paste;
+    if (item==(void *)2 && !strcmp(name,"#trooper_name")) return (void *)11;
+    return find(item,name);
+}
+static int shortcut_shown(void *item) {
+    return item==&shortcut_copy || item==&shortcut_paste || shown(item);
+}
+static DK2ML_Status shortcut_click(void *item) {
+    assert(item==&shortcut_copy || item==&shortcut_paste);
+    ++*(int *)item;
+    return DK2ML_OK;
+}
+static void test_loadout_shortcuts(void) {
+    setup();
+    const DK2ML_API *original=loader;
+    DK2ML_API mock=*loader;
+    mock.GuiFind=shortcut_find;
+    mock.GuiIsShown=shortcut_shown;
+    mock.GuiClick=shortcut_click;
+    loader=&mock;
+    unsigned char text_input=0;
+    void *context=&text_input;
+    pm_imgui_context=&context;
+    pm_imgui_io=pm_imgui_text_input=0;
+    void *focused=NULL, *manager=&focused;
+    pm_gui_manager=&manager;
+    pm_gui_focused_item=0;
+
+    pm_loadout_shortcuts(true,false,true);
+    pm_loadout_shortcuts(true,false,true);
+    assert(shortcut_copy==1);
+    pm_loadout_shortcuts(false,true,true);
+    assert(shortcut_paste==1);
+    text_input=1;
+    pm_loadout_shortcuts(true,false,true);
+    assert(shortcut_copy==1);
+    text_input=0;
+    focused=(void *)11;
+    pm_loadout_shortcuts(false,true,true);
+    assert(shortcut_paste==1);
+    focused=NULL;
+    test_gui.screen=NULL;
+    pm_loadout_shortcuts(true,false,true);
+    assert(shortcut_copy==1);
+    test_gui.screen=(void *)2;
+    pm_loadout_shortcuts(false,true,false);
+    assert(shortcut_paste==1);
+    pm_loadout_shortcuts(false,false,false);
+    pm_imgui_context=pm_gui_manager=NULL;
+    loader=original;
+}
+
 int main(int argc,char **argv) {
+    test_loadout_shortcuts();
     test_slot_paste_counts();
     test_era_lock_keys();
     assert(argc==2);setup();
