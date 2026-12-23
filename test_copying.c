@@ -303,17 +303,20 @@ static void test_suppressed_swaps(void) {
     gmo_choices = NULL;
 }
 
-typedef struct { int type; unsigned cost; const char *name, *label; } NameGear;
-static const NameGear name_original = {1, 0, "Original", "Role armor"};
-static const NameGear name_match = {1, 0, "Match", "Role armor"};
-static const NameGear name_second = {1, 0, "Second", "Role armor"};
-static const NameGear name_green_source = {1, 0, "Original", "@armor_green"};
-static const NameGear name_green = {1, 0, "Match", "@armor_green"};
-static const NameGear name_multicam = {1, 0, "A_Multicam", "@armor_mc"};
-static bool name_offer_exact, name_offer_duplicate, name_use_colors;
+typedef struct { int type; unsigned cost; const char *name, *label, *description; } NameGear;
+static const NameGear name_original = {1, 0, "Original", "Role armor", "Original description"};
+static const NameGear name_match = {1, 0, "Match", "Role armor", "Different description"};
+static const NameGear name_second = {1, 0, "Second", "Role armor", NULL};
+static const NameGear name_green_source = {1, 0, "Original", "@armor_green", "@desc_green_source"};
+static const NameGear name_green = {1, 0, "Match", "@armor_green", "@desc_green_target"};
+static const NameGear name_multicam = {1, 0, "A_Multicam", "@armor_mc", "@desc_mc"};
+static const NameGear name_other_green = {1, 0, "OtherGreen", "@armor_mc", "@desc_green_target"};
+static bool name_offer_exact, name_offer_duplicate, name_use_colors, name_description_tie;
 static const char *localize_test_armor(const char *key, bool silent, bool use_default) {
     (void)silent;
     (void)use_default;
+    if (!strncmp(key, "@desc_green_", 12)) return "Color: Ranger Green.";
+    if (!strcmp(key, "@desc_mc")) return "Color: Multicam.";
     assert(!strcmp(key, "@armor_green") || !strcmp(key, "@armor_mc"));
     return "Role armor";
 }
@@ -325,9 +328,10 @@ static const void *lookup_name(const void *lib, const char *name) {
 }
 static void offer_names(const void *trooper, const char *slot, GMO_Choices *choices) {
     assert(trooper == target && !strcmp(slot, "Armor"));
+    if (name_description_tie) choices->items[choices->count++] = &name_other_green;
+    if (name_offer_duplicate) choices->items[choices->count++] = name_use_colors ? &name_multicam : &name_second;
     choices->items[choices->count++] = name_use_colors ? &name_green : &name_match;
     if (name_offer_exact) choices->items[choices->count++] = &name_original;
-    if (name_offer_duplicate) choices->items[choices->count++] = name_use_colors ? &name_multicam : &name_second;
 }
 static void test_same_name_fallback(void) {
     setup();
@@ -337,6 +341,7 @@ static void test_same_name_fallback(void) {
     sc_stars_offset = unlock_cost_offset = offsetof(NameGear, cost);
     sc_item_name = offsetof(NameGear, name);
     sc_item_tooltip = offsetof(NameGear, label);
+    sc_item_description = offsetof(NameGear, description);
     sc_empty_type = 19;
     pm_inventory_slots[10] = 10;
     sc_fallback_ready = true;
@@ -352,12 +357,17 @@ static void test_same_name_fallback(void) {
     name_offer_duplicate = true;
     resolved = wanted;
     assert(!sc_rejection(target, NULL, &resolved, NULL));
-    assert(!strcmp(resolved.names[0], "Match"));
+    assert(!strcmp(resolved.names[0], "Second"));
     resolved = wanted;
     name_use_colors = true;
     sc_localize = localize_test_armor;
     assert(!sc_rejection(target, NULL, &resolved, NULL));
     assert(!strcmp(resolved.names[0], "Match"));
+    resolved = wanted;
+    name_description_tie = true;
+    assert(!sc_rejection(target, NULL, &resolved, NULL));
+    assert(!strcmp(resolved.names[0], "OtherGreen"));
+    name_description_tie = false;
     name_use_colors = false;
     assert(!strcmp((const char *)slot_at(target, 10), "Old"));
 

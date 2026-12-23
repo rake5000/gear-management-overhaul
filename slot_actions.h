@@ -9,7 +9,7 @@ typedef enum { SC_COPY, SC_PASTE, SC_PASTE_ALL, SC_ACTIONS } SC_Action;
 static const char *const sc_action_keys[SC_ACTIONS] = {"copy", "paste", "all"};
 static SC_Bundle sc_clipboard = {.slot = -1};
 static bool sc_ready, sc_muzzle_swap_ready;
-static int sc_item_name, sc_item_tooltip;
+static int sc_item_name, sc_item_tooltip, sc_item_description = -1;
 static const char *(*sc_localize)(const char *, bool, bool);
 static int sc_binding_offset, sc_swap_offset, sc_firearm_type;
 static SC_Action sc_pending;
@@ -90,8 +90,9 @@ static bool sc_in_picker(const void *trooper, int slot, const void *item) {
     return false;
 }
 
-static const char *sc_display_name(const void *item) {
-    const char *label = pm_pointer(item, sc_item_tooltip);
+static const char *sc_display_text(const void *item, int offset) {
+    if (offset < 0) return NULL;
+    const char *label = pm_pointer(item, offset);
     if (!label || !*label) return NULL;
     if (*label != '@') return label;
     const char *translated = sc_localize(label, true, false);
@@ -105,8 +106,7 @@ static const void *sc_same_name(const void *target, const void *unlocks, int slo
         if (trace) loader->Log("GMO armor fallback unavailable: item metadata or localization is unavailable.");
         return NULL;
     }
-    const char *wanted_key = pm_pointer(wanted, sc_item_tooltip);
-    const char *label = sc_display_name(wanted);
+    const char *label = sc_display_text(wanted, sc_item_tooltip);
     char display[256];
     const char *wanted_id = pm_pointer(wanted, sc_item_name);
     if (!label || strnlen(label, sizeof display) == sizeof display) {
@@ -115,28 +115,28 @@ static const void *sc_same_name(const void *target, const void *unlocks, int slo
         return NULL;
     }
     strcpy(display, label);
+    const char *description = sc_display_text(wanted, sc_item_description);
+    // Keep the copied description across localization lookups for the candidates.
+    char *wanted_description = description ? _strdup(description) : NULL;
     const void *items[SC_PICKER_CAPACITY], *match = NULL;
     const char *match_name = NULL;
-    bool match_has_key = false;
+    bool match_has_description = false;
     const int count = sc_picker_items(target, slot, items);
-    unsigned eligible = 0, same_key_count = 0;
+    unsigned eligible = 0, same_description_count = 0;
     if (trace) loader->Log("GMO armor fallback item='%s' name='%s' picker entries=%d",
                            wanted_id ? wanted_id : "?", display, count);
     for (int i = 0; i < count; ++i) {
         const void *candidate = items[i];
         if (!candidate || candidate == wanted || gmo_item_type(candidate) != gmo_item_type(wanted)) continue;
         const char *candidate_name = pm_pointer(candidate, sc_item_name);
-        const char *candidate_key = pm_pointer(candidate, sc_item_tooltip);
-        const char *candidate_label = sc_display_name(candidate);
-        const bool same_key = wanted_key && *wanted_key == '@' && candidate_key &&
-                              !strcmp(wanted_key, candidate_key);
+        const char *candidate_label = sc_display_text(candidate, sc_item_tooltip);
         const bool same_name = candidate_label && !strcmp(display, candidate_label);
         const bool usable_id = candidate_name && *candidate_name &&
                                strnlen(candidate_name, PM_TEXT) < PM_TEXT;
         const bool unlocked = usable_id && (same_name || trace) && sc_unlocked(candidate, unlocks, candidate_name);
-        if (trace) loader->Log("GMO armor candidate item='%s' name='%s' same name=%d same key=%d unlocked=%d",
+        if (trace) loader->Log("GMO armor candidate item='%s' name='%s' same name=%d unlocked=%d",
                                candidate_name ? candidate_name : "?", candidate_label ? candidate_label : "?",
-                               (int)same_name, (int)same_key, (int)unlocked);
+                               (int)same_name, (int)unlocked);
         if (!same_name || !unlocked) continue;
         bool duplicate = false;
         for (int j = 0; j < i; ++j) {
@@ -144,18 +144,19 @@ static const void *sc_same_name(const void *target, const void *unlocks, int slo
         }
         if (duplicate) continue;
         ++eligible;
-        same_key_count += same_key;
-        // A shared localization key can preserve color. Use the internal ID
-        // to keep equivalent choices stable even if the picker order changes.
-        if (!match || (same_key && !match_has_key) ||
-            (same_key == match_has_key && strcmp(candidate_name, match_name) < 0)) {
+        const char *candidate_description = wanted_description
+            ? sc_display_text(candidate, sc_item_description) : NULL;
+        const bool same_description = candidate_description && !strcmp(wanted_description, candidate_description);
+        same_description_count += same_description;
+        if (!match || (same_description && !match_has_description)) {
             match = candidate;
             match_name = candidate_name;
-            match_has_key = same_key;
+            match_has_description = same_description;
         }
     }
-    if (trace) loader->Log("GMO armor fallback eligible same-name candidates=%u same key=%u selected='%s'",
-                           eligible, same_key_count, match_name ? match_name : "");
+    free(wanted_description);
+    if (trace) loader->Log("GMO armor fallback eligible same-name candidates=%u same description=%u selected='%s'",
+                           eligible, same_description_count, match_name ? match_name : "");
     if (!match) return NULL;
     memset(name, 0, PM_TEXT);
     strcpy(name, match_name);
@@ -485,6 +486,9 @@ static void sc_init(void) {
     sc_binding_offset = loader->GetFieldOffset("Equipment_Template", "inventoryBinding");
     sc_swap_offset = loader->GetFieldOffset("EqpFirearm_Template", "suppressedSwitch");
     const unsigned equipment_size = loader->GetTypeSize("Equipment_Template");
+    const int description = loader->GetFieldOffset("Equipment_Template", "description");
+    if (description >= 0 && (unsigned)description + sizeof(const char *) <= equipment_size)
+        sc_item_description = description;
     sc_fallback_ready = sc_localize && name >= 0 && text >= 0 && sc_item_tooltip >= 0 &&
         (unsigned)sc_item_name + sizeof(const char *) <= equipment_size &&
         (unsigned)sc_item_tooltip + sizeof(const char *) <= equipment_size;
