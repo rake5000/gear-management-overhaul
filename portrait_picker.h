@@ -159,7 +159,7 @@ missing:
 static bool init_portraits(void) {
     pg_texture_manager=gmo_require_symbol("g_textureManager");
     pg_load_texture=(unsigned (*)(void *,const char *,bool))gmo_require_symbol("TextureManagerImpl::Load");
-    pg_set_texture=(void (*)(void *,unsigned))gmo_require_symbol("RenderObject2D::SetTexture");
+    pg_set_texture=(void (*)(void *,unsigned))gmo_require_symbol("?SetTexture@RenderObject2D@@QEAAXI@Z");
     pg_update_portrait=(void (*)(void *,void *))gmo_require_symbol("Customize_UpdatePortrait");
     pg_deploy_update=(void (*)(void *))gmo_require_symbol("GameGUI::Deploy_Update");
     pg_selection_offset=gmo_require_field("GameGUI","m_deploySelection");
