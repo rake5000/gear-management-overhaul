@@ -12,9 +12,9 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 
 The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. With the game closed, update the DLL in the `native` folder of an existing GMO package and copy the contents of `build/package` into the package root, including the Empty item definitions in `equipment`. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
 
-## GMO 0.5.43-dev
+## GMO 0.5.44-dev
 
-- Slot paste checks equipped muzzle swaps and NVG headgear, and can use an eligible item with the same displayed name.
+- NVG paste checks the specific model. Optional diagnostics show how same-name armor candidates were evaluated.
 
 ## GMO 0.5.35-dev
 

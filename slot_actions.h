@@ -9,7 +9,7 @@ typedef enum { SC_COPY, SC_PASTE, SC_PASTE_ALL, SC_ACTIONS } SC_Action;
 static const char *const sc_action_keys[SC_ACTIONS] = {"copy", "paste", "all"};
 static SC_Bundle sc_clipboard = {.slot = -1};
 static bool sc_ready, sc_muzzle_swap_ready;
-static int sc_item_name, sc_item_tooltip, sc_nvg_type = -1;
+static int sc_item_name, sc_item_tooltip;
 static const char *(*sc_localize)(const char *, bool, bool);
 static int sc_binding_offset, sc_swap_offset, sc_firearm_type;
 static SC_Action sc_pending;
@@ -100,39 +100,62 @@ static const char *sc_display_name(const void *item) {
 
 static const void *sc_same_name(const void *target, const void *unlocks, int slot,
                                 const void *wanted, char *name, bool *ambiguous) {
-    if (!sc_fallback_ready || gmo_item_type(wanted) == sc_empty_type) return NULL;
+    const bool trace = paste_diagnostics && !strcmp(pm_slot_keys[slot], "Armor");
+    if (!sc_fallback_ready || gmo_item_type(wanted) == sc_empty_type) {
+        if (trace) loader->Log("GMO armor fallback unavailable: item metadata or localization is unavailable.");
+        return NULL;
+    }
     const char *label = sc_display_name(wanted);
     char display[256];
-    if (!label || strnlen(label, sizeof display) == sizeof display) return NULL;
+    const char *wanted_id = pm_pointer(wanted, sc_item_name);
+    if (!label || strnlen(label, sizeof display) == sizeof display) {
+        if (trace) loader->Log("GMO armor fallback item='%s': display name could not be resolved.",
+                               wanted_id ? wanted_id : "?");
+        return NULL;
+    }
     strcpy(display, label);
     const void *items[SC_PICKER_CAPACITY], *match = NULL;
     const char *match_name = NULL;
     const int count = sc_picker_items(target, slot, items);
+    unsigned eligible = 0;
+    if (trace) loader->Log("GMO armor fallback item='%s' name='%s' picker entries=%d",
+                           wanted_id ? wanted_id : "?", display, count);
     for (int i = 0; i < count; ++i) {
         const void *candidate = items[i];
-        if (!candidate || candidate == wanted || candidate == match ||
-            gmo_item_type(candidate) != gmo_item_type(wanted)) continue;
+        if (!candidate || candidate == wanted || gmo_item_type(candidate) != gmo_item_type(wanted)) continue;
         const char *candidate_name = pm_pointer(candidate, sc_item_name);
         const char *candidate_label = sc_display_name(candidate);
-        if (!candidate_name || !*candidate_name || strnlen(candidate_name, PM_TEXT) == PM_TEXT ||
-            !candidate_label || strcmp(display, candidate_label) ||
-            !sc_unlocked(candidate, unlocks, candidate_name)) continue;
-        if (match) {
-            *ambiguous = true;
-            return NULL;
+        const bool same_name = candidate_label && !strcmp(display, candidate_label);
+        const bool usable_id = candidate_name && *candidate_name &&
+                               strnlen(candidate_name, PM_TEXT) < PM_TEXT;
+        const bool unlocked = usable_id && (same_name || trace) && sc_unlocked(candidate, unlocks, candidate_name);
+        if (trace) loader->Log("GMO armor candidate item='%s' name='%s' same name=%d unlocked=%d",
+                               candidate_name ? candidate_name : "?", candidate_label ? candidate_label : "?",
+                               (int)same_name, (int)unlocked);
+        if (!same_name || !unlocked) continue;
+        bool duplicate = false;
+        for (int j = 0; j < i; ++j) {
+            if (items[j] == candidate) { duplicate = true; break; }
         }
+        if (duplicate) continue;
+        ++eligible;
         match = candidate;
         match_name = candidate_name;
     }
-    if (match) {
-        memset(name, 0, PM_TEXT);
-        strcpy(name, match_name);
+    if (trace) loader->Log("GMO armor fallback eligible same-name candidates=%u", eligible);
+    if (eligible != 1) {
+        *ambiguous = eligible > 1;
+        return NULL;
     }
+    memset(name, 0, PM_TEXT);
+    strcpy(name, match_name);
     return match;
 }
-static void sc_whole_fallback(const void *source, void *target, const void *unlocks,
+
+static bool sc_whole_fallback(const void *source, void *target, const void *unlocks,
                               const unsigned char *before, uint64_t locked) {
-    if (!object_library || !*object_library || !gmo_choices) return;
+    if (!object_library || !*object_library || !gmo_choices) return false;
+    bool nvg_skipped = false;
     unsigned substituted = 0;
     for (int i = 8; i < PM_EQUIPMENT; ++i) {
         const int slot = pm_inventory_slots[i];
@@ -140,7 +163,27 @@ static void sc_whole_fallback(const void *source, void *target, const void *unlo
         const char *incoming = (const char *)slot_at(source, slot) + string_offset;
         const char *current = (const char *)slot_at(target, slot) + string_offset;
         const char *old = (const char *)before + (size_t)slot * string_size + string_offset;
-        if (!*incoming || !strncmp(incoming, current, PM_TEXT) || strncmp(old, current, PM_TEXT)) continue;
+        if (!*incoming) continue;
+        if (nvg_ready && slot == nvg_slot && strncmp(old, current, PM_TEXT) &&
+            nvg_is_equipped(current)) {
+            const void *installed = get_equipment(*object_library, current);
+            void *scratch = malloc(trooper_size);
+            bool allowed = false;
+            if (scratch && installed && nvg_helmet_allows(target)) {
+                memcpy(scratch, target, trooper_size);
+                sc_store_item(scratch, i, "");
+                allowed = sc_unlocked(installed, unlocks, current) && sc_in_picker(scratch, i, installed);
+            }
+            free(scratch);
+            if (!allowed) {
+                nvg_skipped = true;
+                unsigned char *destination = (unsigned char *)target + inventory_offset + (size_t)slot * string_size;
+                memcpy(destination, before + (size_t)slot * string_size, string_size);
+                if (paste_diagnostics)
+                    diag_slot("whole loadout", target, slot, old, incoming, "NVG model unavailable");
+            }
+        }
+        if (!strncmp(incoming, current, PM_TEXT) || strncmp(old, current, PM_TEXT)) continue;
         if (nvg_ready && slot == nvg_slot && !nvg_helmet_allows(target)) continue;
         const void *wanted = get_equipment(*object_library, incoming);
         if (!wanted) continue;
@@ -150,6 +193,7 @@ static void sc_whole_fallback(const void *source, void *target, const void *unlo
         if (sc_same_name(target, unlocks, i, wanted, replacement, &ambiguous)) {
             sc_store_item(target, i, replacement);
             ++substituted;
+            if (slot == nvg_slot) nvg_skipped = false;
             if (paste_diagnostics) diag_slot("whole loadout", target, slot, old, incoming, "same-name fallback");
         }
     }
@@ -159,6 +203,7 @@ static void sc_whole_fallback(const void *source, void *target, const void *unlo
         sc_notice_cursor = (NoticeVec){NAN, NAN};
         sc_notice_until = GetTickCount64() + 2000;
     }
+    return nvg_skipped;
 }
 
 static bool sc_weapon_allowed(const void *item, const void *target, const void *unlocks,
@@ -220,12 +265,10 @@ static const char *sc_rejection(const void *target, const void *unlocks,
                 nvg_equipment_type(item) != nvg_empty_type && !nvg_helmet_allows(target))
                 return "This trooper's headgear cannot take NVGs.";
             const void *candidate_target = count == 4 && i ? scratch : target;
-            const bool nvg = nvg_ready && pm_inventory_slots[slot] == nvg_slot &&
-                             nvg_equipment_type(item) == sc_nvg_type;
             const bool unlocked = sc_unlocked(item, unlocks, name);
-            const bool allowed = unlocked && (nvg || (count == 4 && !i
+            const bool allowed = unlocked && (count == 4 && !i
                 ? sc_weapon_allowed(item, target, unlocks, scratch, slot)
-                : sc_in_picker(candidate_target, slot, item)));
+                : sc_in_picker(candidate_target, slot, item));
             if (!allowed) {
                 bool ambiguous = false;
                 if (!sc_same_name(candidate_target, unlocks, slot, item, name, &ambiguous)) {
@@ -432,9 +475,6 @@ static void sc_init(void) {
     const int text = loader->GetFieldOffset("HashedString", "m_pString");
     sc_item_tooltip = loader->GetFieldOffset("Equipment_Template", "tooltip");
     sc_item_name = name + text;
-    int64_t nvg_type;
-    if (loader->GetEnumValue("EquipmentType::eType", "HELMET_NVG", &nvg_type) == DK2ML_OK)
-        sc_nvg_type = (int)nvg_type;
     sc_binding_offset = loader->GetFieldOffset("Equipment_Template", "inventoryBinding");
     sc_swap_offset = loader->GetFieldOffset("EqpFirearm_Template", "suppressedSwitch");
     const unsigned equipment_size = loader->GetTypeSize("Equipment_Template");

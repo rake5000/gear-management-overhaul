@@ -176,9 +176,10 @@ static const void *lookup_headgear(const void *lib, const char *name) {
     if (!strcmp(name, "EmptyNVG")) return &empty_nvg;
     return NULL;
 }
+static bool nvg_model_offered = true;
 static void offer_nvg(const void *trooper, const char *key, GMO_Choices *choices) {
-    assert(trooper == target && !strcmp(key, "HelmetNVG"));
-    choices->items[choices->count++] = &goggles;
+    assert(trooper && !strcmp(key, "HelmetNVG"));
+    if (nvg_model_offered) choices->items[choices->count++] = &goggles;
 }
 static void test_nvg_headgear(void) {
     setup();
@@ -190,7 +191,6 @@ static void test_nvg_headgear(void) {
     nvg_allow_offset = offsetof(TestHeadgear, allow);
     nvg_helmet_type = 17;
     nvg_empty_type = 19;
-    sc_nvg_type = 18;
     pm_inventory_slots[9] = nvg_slot;
     sc_stars_offset = offsetof(TestHeadgear, stars);
     unlock_cost_offset = offsetof(TestHeadgear, honors);
@@ -214,6 +214,21 @@ static void test_nvg_headgear(void) {
     assert(!strcmp((const char *)slot_at(target, nvg_slot), "EmptyNVG"));
     put(target, nvg_helmet_slot, "Helmet", 44);
     assert(!sc_rejection(target, NULL, &bundle, NULL));
+    nvg_model_offered = false;
+    assert(sc_rejection(target, NULL, &bundle, NULL));
+    trooper_size = sizeof target;
+    for (int i = 8; i < PM_EQUIPMENT; ++i) {
+        pm_inventory_slots[i] = i;
+        put(source, i, "", 0);
+        if (i != nvg_helmet_slot) put(target, i, "", 0);
+    }
+    put(source, nvg_slot, "NVG", 22);
+    unsigned char before[PM_EQUIPMENT * 16];
+    memcpy(before, slot_at(target, 0), sizeof before);
+    put(target, nvg_slot, "NVG", 22); // Stock paste applied a model the picker does not offer.
+    assert(sc_whole_fallback(source, target, NULL, before, 0));
+    assert(!*(const char *)slot_at(target, nvg_slot));
+    nvg_model_offered = true;
     put(target, nvg_slot, "NVG", 22);
     nvg_clear_unsupported(target, 0);
     assert(!strcmp((const char *)slot_at(target, nvg_slot), "NVG"));
