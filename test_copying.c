@@ -307,18 +307,27 @@ typedef struct { int type; unsigned cost; const char *name, *label; } NameGear;
 static const NameGear name_original = {1, 0, "Original", "Role armor"};
 static const NameGear name_match = {1, 0, "Match", "Role armor"};
 static const NameGear name_second = {1, 0, "Second", "Role armor"};
-static bool name_offer_exact, name_offer_duplicate;
+static const NameGear name_green_source = {1, 0, "Original", "@armor_green"};
+static const NameGear name_green = {1, 0, "Match", "@armor_green"};
+static const NameGear name_multicam = {1, 0, "A_Multicam", "@armor_mc"};
+static bool name_offer_exact, name_offer_duplicate, name_use_colors;
+static const char *localize_test_armor(const char *key, bool silent, bool use_default) {
+    (void)silent;
+    (void)use_default;
+    assert(!strcmp(key, "@armor_green") || !strcmp(key, "@armor_mc"));
+    return "Role armor";
+}
 
 static const void *lookup_name(const void *lib, const char *name) {
     assert(lib == library);
-    if (!strcmp(name, "Original")) return &name_original;
+    if (!strcmp(name, "Original")) return name_use_colors ? &name_green_source : &name_original;
     return NULL;
 }
 static void offer_names(const void *trooper, const char *slot, GMO_Choices *choices) {
     assert(trooper == target && !strcmp(slot, "Armor"));
-    choices->items[choices->count++] = &name_match;
+    choices->items[choices->count++] = name_use_colors ? &name_green : &name_match;
     if (name_offer_exact) choices->items[choices->count++] = &name_original;
-    if (name_offer_duplicate) choices->items[choices->count++] = &name_second;
+    if (name_offer_duplicate) choices->items[choices->count++] = name_use_colors ? &name_multicam : &name_second;
 }
 static void test_same_name_fallback(void) {
     setup();
@@ -342,9 +351,14 @@ static void test_same_name_fallback(void) {
     assert(resolved.names[0][6] == 0);
     name_offer_duplicate = true;
     resolved = wanted;
-    const char *reason = sc_rejection(target, NULL, &resolved, NULL);
-    assert(reason && strstr(reason, "Multiple available"));
-    assert(!memcmp(resolved.names, wanted.names, sizeof wanted.names));
+    assert(!sc_rejection(target, NULL, &resolved, NULL));
+    assert(!strcmp(resolved.names[0], "Match"));
+    resolved = wanted;
+    name_use_colors = true;
+    sc_localize = localize_test_armor;
+    assert(!sc_rejection(target, NULL, &resolved, NULL));
+    assert(!strcmp(resolved.names[0], "Match"));
+    name_use_colors = false;
     assert(!strcmp((const char *)slot_at(target, 10), "Old"));
 
     for (int i = 8; i < PM_EQUIPMENT; ++i) {

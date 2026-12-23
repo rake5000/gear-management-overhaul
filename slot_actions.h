@@ -99,12 +99,13 @@ static const char *sc_display_name(const void *item) {
 }
 
 static const void *sc_same_name(const void *target, const void *unlocks, int slot,
-                                const void *wanted, char *name, bool *ambiguous) {
+                                const void *wanted, char *name) {
     const bool trace = paste_diagnostics && !strcmp(pm_slot_keys[slot], "Armor");
     if (!sc_fallback_ready || gmo_item_type(wanted) == sc_empty_type) {
         if (trace) loader->Log("GMO armor fallback unavailable: item metadata or localization is unavailable.");
         return NULL;
     }
+    const char *wanted_key = pm_pointer(wanted, sc_item_tooltip);
     const char *label = sc_display_name(wanted);
     char display[256];
     const char *wanted_id = pm_pointer(wanted, sc_item_name);
@@ -116,22 +117,26 @@ static const void *sc_same_name(const void *target, const void *unlocks, int slo
     strcpy(display, label);
     const void *items[SC_PICKER_CAPACITY], *match = NULL;
     const char *match_name = NULL;
+    bool match_has_key = false;
     const int count = sc_picker_items(target, slot, items);
-    unsigned eligible = 0;
+    unsigned eligible = 0, same_key_count = 0;
     if (trace) loader->Log("GMO armor fallback item='%s' name='%s' picker entries=%d",
                            wanted_id ? wanted_id : "?", display, count);
     for (int i = 0; i < count; ++i) {
         const void *candidate = items[i];
         if (!candidate || candidate == wanted || gmo_item_type(candidate) != gmo_item_type(wanted)) continue;
         const char *candidate_name = pm_pointer(candidate, sc_item_name);
+        const char *candidate_key = pm_pointer(candidate, sc_item_tooltip);
         const char *candidate_label = sc_display_name(candidate);
+        const bool same_key = wanted_key && *wanted_key == '@' && candidate_key &&
+                              !strcmp(wanted_key, candidate_key);
         const bool same_name = candidate_label && !strcmp(display, candidate_label);
         const bool usable_id = candidate_name && *candidate_name &&
                                strnlen(candidate_name, PM_TEXT) < PM_TEXT;
         const bool unlocked = usable_id && (same_name || trace) && sc_unlocked(candidate, unlocks, candidate_name);
-        if (trace) loader->Log("GMO armor candidate item='%s' name='%s' same name=%d unlocked=%d",
+        if (trace) loader->Log("GMO armor candidate item='%s' name='%s' same name=%d same key=%d unlocked=%d",
                                candidate_name ? candidate_name : "?", candidate_label ? candidate_label : "?",
-                               (int)same_name, (int)unlocked);
+                               (int)same_name, (int)same_key, (int)unlocked);
         if (!same_name || !unlocked) continue;
         bool duplicate = false;
         for (int j = 0; j < i; ++j) {
@@ -139,14 +144,19 @@ static const void *sc_same_name(const void *target, const void *unlocks, int slo
         }
         if (duplicate) continue;
         ++eligible;
-        match = candidate;
-        match_name = candidate_name;
+        same_key_count += same_key;
+        // A shared localization key can preserve color. Use the internal ID
+        // to keep equivalent choices stable even if the picker order changes.
+        if (!match || (same_key && !match_has_key) ||
+            (same_key == match_has_key && strcmp(candidate_name, match_name) < 0)) {
+            match = candidate;
+            match_name = candidate_name;
+            match_has_key = same_key;
+        }
     }
-    if (trace) loader->Log("GMO armor fallback eligible same-name candidates=%u", eligible);
-    if (eligible != 1) {
-        *ambiguous = eligible > 1;
-        return NULL;
-    }
+    if (trace) loader->Log("GMO armor fallback eligible same-name candidates=%u same key=%u selected='%s'",
+                           eligible, same_key_count, match_name ? match_name : "");
+    if (!match) return NULL;
     memset(name, 0, PM_TEXT);
     strcpy(name, match_name);
     return match;
@@ -189,8 +199,7 @@ static bool sc_whole_fallback(const void *source, void *target, const void *unlo
         if (!wanted) continue;
 
         char replacement[PM_TEXT];
-        bool ambiguous = false;
-        if (sc_same_name(target, unlocks, i, wanted, replacement, &ambiguous)) {
+        if (sc_same_name(target, unlocks, i, wanted, replacement)) {
             sc_store_item(target, i, replacement);
             ++substituted;
             if (slot == nvg_slot) nvg_skipped = false;
@@ -270,9 +279,7 @@ static const char *sc_rejection(const void *target, const void *unlocks,
                 ? sc_weapon_allowed(item, target, unlocks, scratch, slot)
                 : sc_in_picker(candidate_target, slot, item));
             if (!allowed) {
-                bool ambiguous = false;
-                if (!sc_same_name(candidate_target, unlocks, slot, item, name, &ambiguous)) {
-                    if (ambiguous) return "Multiple available items share the copied name.";
+                if (!sc_same_name(candidate_target, unlocks, slot, item, name)) {
                     if (!unlocked) return "Gear is locked for this unit.";
                     return count == 4 && !i ? "Weapon is incompatible with this trooper."
                                             : "Gear is unavailable for this trooper.";

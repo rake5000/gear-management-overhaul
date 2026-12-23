@@ -45,4 +45,4 @@ Huge thanks to:
 
 [i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
 
-Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.44-dev&#10;- NVG paste checks the specific model. Optional diagnostics show how same-name armor candidates were evaluated." languageMod="" tags="UI" ugcId="3844387255"/>
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.45-dev&#10;- Same-name paste fallbacks prefer the copied variant’s display-name key and break remaining ties consistently." languageMod="" tags="UI" ugcId="3844387255"/>
