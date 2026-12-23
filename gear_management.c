@@ -1,7 +1,7 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include <stdbool.h>
 
-DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.42-dev", "Rake5000", "", 116);
+DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.43-dev", "Rake5000", "", 116);
 static const DK2ML_API *loader;
 #ifdef GMO_STANDALONE_PICKER
 int gmo_init_standalone_picker(const DK2ML_API *api);
@@ -169,6 +169,10 @@ static void paste_post(DK2ML_Regs *regs, void *user) {
     if (regs->scratch[0] && paste_depth) --paste_depth;
 }
 
+static bool sc_fallback_ready;
+static void sc_whole_fallback(const void *source, void *target, const void *unlocks,
+                              const unsigned char *before, uint64_t locked);
+
 typedef struct {
     uint64_t locked;
     unsigned char inventory[];
@@ -186,7 +190,7 @@ static int copy_pre(DK2ML_Regs *regs, void *user) {
     const void *target = (const void *)(uintptr_t)regs->scratch[2];
     const uint64_t locked = el_trooper_locks(lock_file, target);
     free(lock_file);
-    if (!locked && !paste_diagnostics) return DK2ML_CALL_ORIGINAL;
+    if (!locked && !paste_diagnostics && !sc_fallback_ready) return DK2ML_CALL_ORIGINAL;
 
     const size_t bytes = (size_t)el_inventory_count * string_size;
     EL_PasteInventory *original = malloc(sizeof *original + bytes);
@@ -218,6 +222,9 @@ static void copy_post(DK2ML_Regs *regs, void *user) {
     }
     unsigned rejected = supplement_loadout((const void *)(uintptr_t)regs->scratch[0],
                                           (const void *)(uintptr_t)regs->scratch[1], target, locked);
+    if (original && sc_fallback_ready)
+        sc_whole_fallback((const void *)(uintptr_t)regs->scratch[1], target,
+                          (const void *)(uintptr_t)regs->scratch[0], original->inventory, locked);
     nvg_clear_unsupported(target, locked);
     if (original && paste_diagnostics) {
         const void *source = (const void *)(uintptr_t)regs->scratch[1];
@@ -397,6 +404,6 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api, const DK2ML_PluginInfo *
 #ifdef GMO_STANDALONE_PICKER
     if (!gmo_init_standalone_picker(api)) api->Log("GMO standalone equipment grid initialization unavailable.");
 #endif
-    api->Log("Gear Management Overhaul v0.5.42-dev loaded.");
+    api->Log("Gear Management Overhaul v0.5.43-dev loaded.");
     return 0;
 }

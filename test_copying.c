@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include "gear_management.c"
 
-static unsigned char source[384], target[384];
+static unsigned char source[512], target[512];
 static unsigned char unlock_entries[16], unlock_list[32];
 static unsigned free_item, locked_item = 1;
 static void *library = (void *)1;
@@ -190,11 +190,12 @@ static void test_nvg_headgear(void) {
     nvg_allow_offset = offsetof(TestHeadgear, allow);
     nvg_helmet_type = 17;
     nvg_empty_type = 19;
+    sc_nvg_type = 18;
     pm_inventory_slots[9] = nvg_slot;
     sc_stars_offset = offsetof(TestHeadgear, stars);
     unlock_cost_offset = offsetof(TestHeadgear, honors);
     gmo_choices = offer_nvg;
-    const SC_Bundle bundle = {.slot = 9, .names = {"NVG"}};
+    SC_Bundle bundle = {.slot = 9, .names = {"NVG"}};
 
     put(target, nvg_helmet_slot, "Beret", 11);
     const char *reason = sc_rejection(target, NULL, &bundle, NULL);
@@ -242,10 +243,9 @@ static const void *lookup_swap(const void *lib, const char *name) {
 }
 static bool can_use_swap(const void *item, const void *trooper) {
     assert(trooper == target);
-    return item == &swap_base;
+    return item == &swap_base && strcmp((const char *)slot_at(target, swap_slot), "Base");
 }
 static void swap_choices(const void *trooper, const char *slot, GMO_Choices *choices) {
-    assert(trooper != target);
     const char *weapon = (const char *)slot_at(trooper, pm_inventory_slots[swap_slot]);
     if (!strcmp(slot, pm_slot_keys[swap_slot + 3])) {
         assert(!strcmp(weapon, "Base"));
@@ -273,7 +273,7 @@ static void test_suppressed_swaps(void) {
 
     unsigned char scratch[sizeof target], before[sizeof target];
     for (swap_slot = 0; swap_slot <= 4; swap_slot += 4) {
-        const SC_Bundle bundle = {.slot = swap_slot, .names = {"Suppressed", "Optic"}};
+        SC_Bundle bundle = {.slot = swap_slot, .names = {"Suppressed", "Optic"}};
         for (int equipped_base = 0; equipped_base < 2; ++equipped_base) {
             put(target, swap_slot, equipped_base ? "Base" : "Other", 17);
             memcpy(before, target, sizeof target);
@@ -285,6 +285,69 @@ static void test_suppressed_swaps(void) {
         }
     }
     sc_muzzle_swap_ready = false;
+    gmo_choices = NULL;
+}
+
+typedef struct { int type; unsigned cost; const char *name, *label; } NameGear;
+static const NameGear name_original = {1, 0, "Original", "Role armor"};
+static const NameGear name_match = {1, 0, "Match", "Role armor"};
+static const NameGear name_second = {1, 0, "Second", "Role armor"};
+static bool name_offer_exact, name_offer_duplicate;
+
+static const void *lookup_name(const void *lib, const char *name) {
+    assert(lib == library);
+    if (!strcmp(name, "Original")) return &name_original;
+    return NULL;
+}
+static void offer_names(const void *trooper, const char *slot, GMO_Choices *choices) {
+    assert(trooper == target && !strcmp(slot, "Armor"));
+    choices->items[choices->count++] = &name_match;
+    if (name_offer_exact) choices->items[choices->count++] = &name_original;
+    if (name_offer_duplicate) choices->items[choices->count++] = &name_second;
+}
+static void test_same_name_fallback(void) {
+    setup();
+    get_equipment = lookup_name;
+    gmo_choices = offer_names;
+    gmo_type_offset = offsetof(NameGear, type);
+    sc_stars_offset = unlock_cost_offset = offsetof(NameGear, cost);
+    sc_item_name = offsetof(NameGear, name);
+    sc_item_tooltip = offsetof(NameGear, label);
+    sc_empty_type = 19;
+    pm_inventory_slots[10] = 10;
+    sc_fallback_ready = true;
+    const SC_Bundle wanted = {.slot = 10, .names = {"Original"}};
+    SC_Bundle resolved = wanted;
+    name_offer_exact = true;
+    assert(!sc_rejection(target, NULL, &resolved, NULL));
+    assert(!memcmp(resolved.names, wanted.names, sizeof wanted.names));
+    name_offer_exact = false;
+    assert(!sc_rejection(target, NULL, &resolved, NULL));
+    assert(!strcmp(resolved.names[0], "Match"));
+    assert(resolved.names[0][6] == 0);
+    name_offer_duplicate = true;
+    resolved = wanted;
+    const char *reason = sc_rejection(target, NULL, &resolved, NULL);
+    assert(reason && strstr(reason, "Multiple available"));
+    assert(!memcmp(resolved.names, wanted.names, sizeof wanted.names));
+    assert(!strcmp((const char *)slot_at(target, 10), "Old"));
+
+    for (int i = 8; i < PM_EQUIPMENT; ++i) {
+        pm_inventory_slots[i] = i;
+        put(source, i, "", 0);
+        put(target, i, "", 0);
+    }
+    put(source, 10, "Original", 11);
+    put(target, 10, "Old", 12);
+    unsigned char before[PM_EQUIPMENT * 16];
+    memcpy(before, slot_at(target, 0), sizeof before);
+    name_offer_duplicate = false;
+    sc_whole_fallback(source, target, NULL, before, UINT64_C(1) << 10);
+    assert(!strcmp((const char *)slot_at(target, 10), "Old"));
+    sc_whole_fallback(source, target, NULL, before, 0);
+    assert(!strcmp((const char *)slot_at(target, 10), "Match"));
+    assert(strstr(sc_status, "1 slot"));
+    sc_fallback_ready = false;
     gmo_choices = NULL;
 }
 
@@ -341,6 +404,7 @@ int main(void) {
     test_slot_unlock_currencies();
     test_nvg_headgear();
     test_suppressed_swaps();
+    test_same_name_fallback();
     puts("Suppressed variant checks passed: primary and secondary muzzle swaps, unavailable variants, and staged optics.");
     puts("NVG compatibility checks passed: berets, compatible helmets, empty slots, and era locks.");
     puts("Slot unlock checks passed: global stars, squad honors, free gear, and locked gear.");
