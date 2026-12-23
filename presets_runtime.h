@@ -216,20 +216,37 @@ static void pm_apply(void) {
         const uint64_t locked = el_trooper_locks(lock_file, target);
         for(int g=0;g<PM_EQUIPMENT;++g) {
             const char *item=member->gear[g];
+            const char *before = (const char *)slot_at(target, pm_inventory_slots[g]) + string_offset;
+            char previous[PM_TEXT];
+            if (paste_diagnostics) {
+                memcpy(previous, before, sizeof previous - 1);
+                previous[sizeof previous - 1] = 0;
+            }
             if (el_is_locked(locked, pm_inventory_slots[g])) {
                 const char *current = (const char *)slot_at(target, pm_inventory_slots[g]) + string_offset;
                 if (strncmp(current, item, PM_TEXT)) ++locked_slots;
+                if (paste_diagnostics) diag_slot("preset", target, pm_inventory_slots[g], previous, item,
+                    strncmp(current, item, PM_TEXT) ? "locked" : "already matched");
                 continue;
             }
             if (nvg_ready && pm_inventory_slots[g] == nvg_slot && nvg_is_equipped(item) &&
                 !nvg_helmet_allows(target)) {
                 ++blocked_nvg;
+                if (paste_diagnostics) diag_slot("preset", target, pm_inventory_slots[g], previous, item,
+                    "headgear does not accept NVGs");
                 continue;
             }
-            if(*item && (!*object_library || !get_equipment(*object_library,item))) {++missing;continue;}
+            if(*item && (!*object_library || !get_equipment(*object_library,item))) {
+                ++missing;
+                if (paste_diagnostics) diag_slot("preset", target, pm_inventory_slots[g], previous, item,
+                    "equipment definition unavailable");
+                continue;
+            }
             unsigned char *destination=target+inventory_offset+(size_t)pm_inventory_slots[g]*string_size;
             memset(destination,0,string_size);strcpy((char *)destination+string_offset,item);
             uint32_t hash=pm_hash(item);memcpy(destination+hash_offset,&hash,sizeof hash);
+            if (paste_diagnostics) diag_slot("preset", target, pm_inventory_slots[g], previous, item,
+                strcmp(previous, item) ? "applied" : "already matched");
         }
         nvg_clear_unsupported(target, locked);
         if(member->portrait[0]) {

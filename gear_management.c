@@ -1,7 +1,7 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include <stdbool.h>
 
-DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.41-dev", "Rake5000", "", 116);
+DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.42-dev", "Rake5000", "", 116);
 static const DK2ML_API *loader;
 #ifdef GMO_STANDALONE_PICKER
 int gmo_init_standalone_picker(const DK2ML_API *api);
@@ -44,6 +44,26 @@ static const unsigned char *slot_at(const void *trooper, int slot) {
 }
 
 #include "era_slot_locks.h"
+
+static bool paste_diagnostics;
+static const char *(*paste_slot_name)(int);
+static int paste_class_offset;
+static void diag_slot(const char *action, const void *target, int slot,
+                      const char *before, const char *incoming, const char *outcome) {
+    if (!paste_diagnostics) return;
+    const char *name = el_ready ? (const char *)target + el_trooper_name : "?";
+    const char *class_name = (const char *)target + paste_class_offset;
+    const char *key = paste_slot_name ? paste_slot_name(slot) : NULL;
+    const char *after = (const char *)slot_at(target, slot) + string_offset;
+    loader->Log("GMO paste [%s] recipient='%.47s' class='%.47s' slot=%s(%d) before='%.47s' incoming='%.47s' after='%.47s' outcome=%s",
+                action, name, class_name, key ? key : "?", slot, before, incoming, after, outcome);
+}
+
+static void reset_paste_diagnostics(const DK2ML_Option *option, void *user) {
+    (void)option;
+    (void)user;
+    paste_diagnostics = false;
+}
 
 static bool nvg_ready;
 static int nvg_helmet_slot, nvg_slot, nvg_type_offset, nvg_allow_offset;
@@ -166,11 +186,12 @@ static int copy_pre(DK2ML_Regs *regs, void *user) {
     const void *target = (const void *)(uintptr_t)regs->scratch[2];
     const uint64_t locked = el_trooper_locks(lock_file, target);
     free(lock_file);
-    if (!locked) return DK2ML_CALL_ORIGINAL;
+    if (!locked && !paste_diagnostics) return DK2ML_CALL_ORIGINAL;
 
     const size_t bytes = (size_t)el_inventory_count * string_size;
     EL_PasteInventory *original = malloc(sizeof *original + bytes);
     if (!original) {
+        if (!locked) return DK2ML_CALL_ORIGINAL;
         regs->scratch[1] = 0;
         regs->rax = 0;
         return DK2ML_SKIP_ORIGINAL;
@@ -194,15 +215,28 @@ static void copy_post(DK2ML_Regs *regs, void *user) {
                 memcpy((unsigned char *)target + inventory_offset + (size_t)slot * string_size,
                        original->inventory + (size_t)slot * string_size, string_size);
         }
-        free(original);
-        regs->scratch[3] = 0;
     }
     unsigned rejected = supplement_loadout((const void *)(uintptr_t)regs->scratch[0],
                                           (const void *)(uintptr_t)regs->scratch[1], target, locked);
     nvg_clear_unsupported(target, locked);
+    if (original && paste_diagnostics) {
+        const void *source = (const void *)(uintptr_t)regs->scratch[1];
+        for (unsigned slot = 1; slot < el_inventory_count; ++slot) {
+            const char *before = (const char *)original->inventory + (size_t)slot * string_size + string_offset;
+            const char *incoming = (const char *)slot_at(source, (int)slot) + string_offset;
+            const char *after = (const char *)slot_at(target, (int)slot) + string_offset;
+            const char *outcome = !strncmp(before, after, 48)
+                ? (!strncmp(before, incoming, 48) ? "already matched" :
+                   el_is_locked(locked, (int)slot) ? "locked" : "unchanged by paste")
+                : "changed";
+            diag_slot("whole loadout", target, (int)slot, before, incoming, outcome);
+        }
+    }
+    free(original);
+    regs->scratch[3] = 0;
     // Preserve an existing partial-failure result; let the game's normal warning run.
     if (rejected) regs->rax &= ~UINT64_C(0xff);
-    loader->Log("Extended paste completed: both extra support slots and all nine cosmetics checked; %u additional rejected slot(s).", rejected);
+    if (paste_diagnostics) loader->Log("Extended paste completed: both extra support slots and all nine cosmetics checked; %u additional rejected slot(s).", rejected);
 }
 
 static bool init_copying(void) {
@@ -343,11 +377,26 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api, const DK2ML_PluginInfo *
     }
     if (!init_slot_visibility()) api->Log("Automatic slot visibility unavailable. Keeping the original inventory layout.");
     el_init();
+    paste_slot_name = (const char *(*)(int))loader->ResolveSymbol("Inventory::GetNameForEnum");
+    paste_class_offset = pm_class_offset + string_offset;
+    const DK2ML_Option diagnostics = {
+        .structSize = sizeof diagnostics, .type = DK2ML_OPTION_BOOL,
+        .label = "Paste diagnostics", .tooltip = "Log slot-by-slot paste results for this session.",
+        .value = &paste_diagnostics
+    };
+    const DK2ML_Option reset_diagnostics = {
+        .structSize = sizeof reset_diagnostics, .type = DK2ML_OPTION_BUTTON,
+        .label = "Reset to defaults", .onChange = reset_paste_diagnostics
+    };
+    if (loader->AddOption) {
+        loader->AddOption(&diagnostics);
+        loader->AddOption(&reset_diagnostics);
+    }
     sc_init();
     if (api->Subscribe(DK2ML_EVENT_GUI_LOADED, check_layout, NULL) != DK2ML_OK) return 1;
 #ifdef GMO_STANDALONE_PICKER
     if (!gmo_init_standalone_picker(api)) api->Log("GMO standalone equipment grid initialization unavailable.");
 #endif
-    api->Log("Gear Management Overhaul v0.5.41-dev loaded.");
+    api->Log("Gear Management Overhaul v0.5.42-dev loaded.");
     return 0;
 }

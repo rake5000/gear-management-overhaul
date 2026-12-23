@@ -117,6 +117,16 @@ static const char *sc_rejection(const void *target, const void *unlocks,
     for (int i = 0; i < count; ++i) {
         const int slot = bundle->slot + i;
         const char *name = bundle->names[i];
+        if (paste_diagnostics && count == 4) {
+            const char *weapon = (const char *)slot_at(scratch, pm_inventory_slots[bundle->slot]) + string_offset;
+            loader->Log("GMO paste check slot=%s item='%.47s' staged weapon='%.47s'",
+                        pm_slot_keys[slot], name, weapon);
+        }
+        if (paste_diagnostics && nvg_ready && pm_inventory_slots[slot] == nvg_slot) {
+            const char *helmet = (const char *)slot_at(target, nvg_helmet_slot) + string_offset;
+            loader->Log("GMO paste NVG check item='%.47s' helmet='%.47s' supports NVG=%d",
+                        name, helmet, (int)nvg_helmet_allows(target));
+        }
         if (*name) {
             const void *item = get_equipment(*object_library, name);
             if (!item) return "Gear definition is unavailable.";
@@ -144,6 +154,14 @@ static void sc_save_refresh(void) {
     pm_update_inventory(pm_live_selected,loader->GuiFind(screen,"#inventory_panel"));
     pm_update_stats(pm_live_selected,pm_live_squad,false,screen);
 }
+static void sc_log_bundle(const SC_Bundle *bundle, const SC_Bundle *before, const void *target,
+                          bool all, const char *outcome) {
+    for (int i = 0; i < sc_span(bundle->slot); ++i) {
+        const int slot = pm_inventory_slots[bundle->slot + i];
+        diag_slot(all ? "slot paste to all" : "slot paste", target, slot,
+                  before->names[i], bundle->names[i], outcome);
+    }
+}
 static void sc_apply(const SC_Bundle *bundle, bool all, const char *lock_file) {
     void *scratch = malloc(trooper_size);
     if (!scratch) {
@@ -156,22 +174,29 @@ static void sc_apply(const SC_Bundle *bundle, bool all, const char *lock_file) {
     const int count = all ? pm_context.count : 1;
     for (int i = 0; i < count; ++i) {
         void *target = all ? (void *)(pm_live_roster + (size_t)i * trooper_size) : sc_owner;
+        SC_Bundle before;
+        if (paste_diagnostics && !sc_capture(target, bundle->slot, &before))
+            memset(&before, 0, sizeof before);
         if (sc_matches(target, bundle)) {
+            if (paste_diagnostics) sc_log_bundle(bundle, &before, target, all, "already matched");
             ++same;
             continue;
         }
         if (el_is_locked(el_trooper_locks(lock_file, target), pm_inventory_slots[bundle->slot])) {
             ++locked;
+            if (paste_diagnostics) sc_log_bundle(bundle, &before, target, all, "locked");
             continue;
         }
         const char *rejection = sc_rejection(target, unlocks, bundle, scratch);
         if (rejection) {
+            if (paste_diagnostics) sc_log_bundle(bundle, &before, target, all, rejection);
             if (!reason) reason = rejection;
             else if (strcmp(reason, rejection)) reason = "Gear is incompatible or unavailable for these troopers.";
             ++blocked;
             continue;
         }
         sc_write(target, bundle);
+        if (paste_diagnostics) sc_log_bundle(bundle, &before, target, all, "applied");
         ++applied;
     }
     free(scratch);
