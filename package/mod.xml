@@ -45,4 +45,4 @@ Huge thanks to:
 
 [i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
 
-Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.46&#10;- Updated for the latest Door Kickers 2 1.16 build.&#10;- Copy and paste individual equipment slots, or apply a slot across the unit.&#10;- Gear paste respects slot locks and equipment compatibility and reports skipped targets.&#10;- Presets stay open alongside the gear screen." languageMod="" tags="UI" ugcId="3844387255"/>
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.47&#10;- Unused equipment slots stay hidden after you select an item." languageMod="" tags="UI" ugcId="3844387255"/>
