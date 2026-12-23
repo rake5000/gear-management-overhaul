@@ -67,13 +67,8 @@ static int gmo_inventory_pre(DK2ML_Regs *regs,void *user) {
     return DK2ML_CALL_ORIGINAL;
 }
 
-static void gmo_inventory_post(DK2ML_Regs *regs,void *user) {
-    (void)user;
-    const void *trooper=(const void *)(uintptr_t)regs->scratch[0];
-    void *panel=(void *)(uintptr_t)regs->scratch[1];
-    if (!layout_active || !trooper || !panel || !*object_library) return;
-    void *screen=loader->GuiFind(NULL,"Customization_Screen");
-    if (!screen || loader->GuiFind(screen,"#inventory_panel")!=panel) return;
+static void gmo_update_slot_visibility(const void *trooper,void *panel) {
+    if (!trooper || !panel || !*object_library) return;
     const void *empty=get_equipment(*object_library,"EmptyUtility");
     int empty_type=empty ? gmo_item_type(empty) : -1;
     for (int i=0;i<PM_EQUIPMENT;++i) {
@@ -87,6 +82,29 @@ static void gmo_inventory_post(DK2ML_Regs *regs,void *user) {
         bool show=!empty || gmo_slot_visible(trooper,i,empty_type);
         if (!!loader->GuiIsShown(slot)!=show) loader->GuiShow(slot,show);
     }
+}
+
+static void gmo_inventory_post(DK2ML_Regs *regs,void *user) {
+    (void)user;
+    void *panel=(void *)(uintptr_t)regs->scratch[1];
+    if (!layout_active || !panel) return;
+    void *screen=loader->GuiFind(NULL,"Customization_Screen");
+    if (screen && loader->GuiFind(screen,"#inventory_panel")==panel)
+        gmo_update_slot_visibility((const void *)(uintptr_t)regs->scratch[0],panel);
+}
+
+static int gmo_equip_pre(DK2ML_Regs *regs,void *user) {
+    (void)user;
+    regs->scratch[0]=DK2ML_Arg(regs,2);
+    return DK2ML_CALL_ORIGINAL;
+}
+
+static void gmo_equip_post(DK2ML_Regs *regs,void *user) {
+    (void)user;
+    const void *trooper=(const void *)(uintptr_t)regs->scratch[0];
+    void *screen=pm_gear_screen();
+    if (screen && trooper && pm_pointer(*pm_game_gui,pm_gui_selected)==trooper)
+        gmo_update_slot_visibility(trooper,loader->GuiFind(screen,"#inventory_panel"));
 }
 
 static bool init_slot_visibility(void) {
@@ -105,6 +123,13 @@ static bool init_slot_visibility(void) {
                              loader->EnableHook(picker)==DK2ML_OK;
     if(!gmo_crowbar_picker_ready)loader->Log("GMO compatibility: stock crowbar picker extension unavailable.");
     void *refresh=(void *)pm_update_inventory;
-    return loader->CreateSafeHook(refresh,gmo_inventory_pre,gmo_inventory_post,NULL)==DK2ML_OK &&
-           loader->EnableHook(refresh)==DK2ML_OK;
+    if (loader->CreateSafeHook(refresh,gmo_inventory_pre,gmo_inventory_post,NULL)!=DK2ML_OK ||
+        loader->EnableHook(refresh)!=DK2ML_OK) return false;
+
+    // The equipment handler continues updating the UI after the inventory refresh.
+    void *equip=gmo_require_symbol("GameGUI::Customize_OnActuallyEquipItem");
+    if (!equip || loader->CreateSafeHook(equip,gmo_equip_pre,gmo_equip_post,NULL)!=DK2ML_OK ||
+        loader->EnableHook(equip)!=DK2ML_OK)
+        loader->Log("GMO compatibility: slot visibility after equipping unavailable.");
+    return true;
 }

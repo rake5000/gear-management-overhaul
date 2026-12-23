@@ -4,6 +4,9 @@
 
 static int screen,panel,shown[PM_EQUIPMENT],empty=19,locked=8;
 static void *library=&panel;
+typedef struct { void *screen, *selected; } TestCustomization;
+static TestCustomization customization;
+static void *game_gui=&customization;
 static char roster[2][PM_EQUIPMENT][PM_TEXT];
 static unsigned queries,changes;
 static int crowbar=23;
@@ -16,7 +19,8 @@ static void *find_slot(void *under,const char *name) {
         if (!strcmp(name,pm_slot_keys[i])) return &shown[i];
     return NULL;
 }
-static int is_shown(void *slot) {return *(int *)slot;}
+static int screen_shown=1;
+static int is_shown(void *slot) {return slot==&screen ? screen_shown : *(int *)slot;}
 static void show_slot(void *slot,int value) {*(int *)slot=value; ++changes;}
 static const void *lookup_item(const void *lib,const char *name) {
     assert(lib==library);
@@ -38,6 +42,35 @@ static void refresh(void *trooper,void *inventory) {
     assert(gmo_inventory_pre(&regs,NULL)==DK2ML_CALL_ORIGINAL);
     regs.rcx=regs.rdx=0;
     gmo_inventory_post(&regs,NULL);
+}
+static void test_equip_visibility(void) {
+    pm_game_gui=&game_gui;
+    pm_gui_screen=offsetof(TestCustomization,screen);
+    pm_gui_selected=offsetof(TestCustomization,selected);
+    customization.screen=&screen;
+    customization.selected=roster[0];
+
+    DK2ML_Regs regs={.r8=(uintptr_t)roster[0]};
+    assert(gmo_equip_pre(&regs,NULL)==DK2ML_CALL_ORIGINAL);
+    regs.r8=0;
+    refresh(roster[0],&panel);
+    assert(!shown[16] && !shown[24]);
+    strcpy(roster[0][24],"RosterOnly");
+    for (int i=0;i<PM_EQUIPMENT;++i) shown[i]=1;
+    gmo_equip_post(&regs,NULL);
+    assert(!shown[16] && shown[24] && shown[18] && shown[9]);
+
+    roster[0][24][0]=0;
+    customization.selected=roster[1];
+    gmo_equip_post(&regs,NULL);
+    assert(shown[24]);
+    customization.selected=roster[0];
+    screen_shown=0;
+    gmo_equip_post(&regs,NULL);
+    assert(shown[24]);
+    screen_shown=1;
+    gmo_equip_post(&regs,NULL);
+    assert(!shown[24]);
 }
 int main(void) {
     static const DK2ML_API api={.GuiFind=find_slot,.GuiIsShown=is_shown,.GuiShow=show_slot};
@@ -66,6 +99,7 @@ int main(void) {
     roster[0][24][0]=0;
     refresh(roster[0],&panel);
     assert(!shown[24]);
+    test_equip_visibility();
     // The slot and picker share one augmentation rule, with no unit check.
     stock_crowbar_available=true;
     gmo_crowbar_picker_ready=true;
@@ -86,6 +120,6 @@ int main(void) {
     list.capacity=3;layout_active=false;
     assert(gmo_choices_pre(&picker,NULL)==DK2ML_CALL_ORIGINAL);gmo_choices_post(&picker,NULL);
     assert(list.count==2 && !items[2]);
-    puts("PASS: empty slots, placeholders, locked and equipped choices, panel scope, native children, trooper switching, and stock crowbar picker.");
+    puts("PASS: empty slots, placeholders, locked and equipped choices, panel scope, native children, trooper switching, equipment selection, and stock crowbar picker.");
     return 0;
 }
