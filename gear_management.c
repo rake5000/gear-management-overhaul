@@ -1,8 +1,9 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include <stdbool.h>
 
-DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.48-dev", "Rake5000", "", 116);
+DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.49-dev", "Rake5000", "", 116);
 static const DK2ML_API *loader;
+#include "rac_slot_counts.h"
 #ifdef GMO_STANDALONE_PICKER
 int gmo_init_standalone_picker(const DK2ML_API *api);
 #endif
@@ -157,21 +158,34 @@ static unsigned supplement_loadout(const void *unlocks, const void *source, void
     return rejected;
 }
 
+typedef struct GMO_RacWholePaste GMO_RacWholePaste;
+static GMO_RacWholePaste *gmo_rac_whole_begin(void *gui,bool all);
+static void gmo_rac_whole_prepare(const void *source,void *target);
+static void gmo_rac_whole_apply(const void *source,void *target,uint64_t locked,uint64_t fallback);
+static void gmo_rac_whole_end(GMO_RacWholePaste *scope);
 static int paste_pre(DK2ML_Regs *regs, void *user) {
     (void)user;
     regs->scratch[0] = layout_active ? 1 : 0;
-    if (regs->scratch[0]) ++paste_depth;
+    regs->scratch[1]=0;
+    if (regs->scratch[0]) {
+        ++paste_depth;
+        regs->scratch[1]=(uintptr_t)gmo_rac_whole_begin((void*)(uintptr_t)DK2ML_Arg(regs,0),
+            (DK2ML_Arg(regs,1)&0xffu)!=0);
+    }
     return DK2ML_CALL_ORIGINAL;
 }
 
 static void paste_post(DK2ML_Regs *regs, void *user) {
     (void)user;
-    if (regs->scratch[0] && paste_depth) --paste_depth;
+    if (regs->scratch[0] && paste_depth) {
+        gmo_rac_whole_end((GMO_RacWholePaste*)(uintptr_t)regs->scratch[1]);
+        --paste_depth;
+    }
 }
 
 static bool sc_fallback_ready;
 static bool sc_whole_fallback(const void *source, void *target, const void *unlocks,
-                              const unsigned char *before, uint64_t locked);
+                              const unsigned char *before, uint64_t locked,uint64_t *rac_fallback);
 
 typedef struct {
     uint64_t locked;
@@ -185,6 +199,7 @@ static int copy_pre(DK2ML_Regs *regs, void *user) {
     regs->scratch[2] = paste_depth ? DK2ML_Arg(regs, 2) : 0;
     regs->scratch[3] = 0;
     if (!regs->scratch[1] || !regs->scratch[2]) return DK2ML_CALL_ORIGINAL;
+    gmo_rac_whole_prepare((const void*)(uintptr_t)regs->scratch[1],(void*)(uintptr_t)regs->scratch[2]);
 
     char *lock_file = el_read_locks();
     const void *target = (const void *)(uintptr_t)regs->scratch[2];
@@ -227,10 +242,12 @@ static void copy_post(DK2ML_Regs *regs, void *user) {
     }
     unsigned rejected = supplement_loadout((const void *)(uintptr_t)regs->scratch[0],
                                           (const void *)(uintptr_t)regs->scratch[1], target, locked);
+    uint64_t rac_fallback=0;
     if (original && sc_whole_fallback((const void *)(uintptr_t)regs->scratch[1], target,
-                                     (const void *)(uintptr_t)regs->scratch[0], original->inventory, locked))
+                                     (const void *)(uintptr_t)regs->scratch[0], original->inventory, locked,&rac_fallback))
         ++rejected;
     nvg_clear_unsupported(target, locked);
+    gmo_rac_whole_apply((const void*)(uintptr_t)regs->scratch[1],target,locked,rac_fallback);
     if (original && paste_diagnostics) {
         const void *source = (const void *)(uintptr_t)regs->scratch[1];
         for (unsigned slot = 1; slot < el_inventory_count; ++slot) {
@@ -289,6 +306,7 @@ static bool init_copying(void) {
 #include "universal_bindings.h"
 #include "slot_visibility.h"
 #include "slot_actions.h"
+#include "rac_whole_paste.h"
 
 static uint64_t el_trooper_locks(const char *text, const void *trooper) {
     if (!text || !trooper) return 0;
@@ -405,12 +423,13 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api, const DK2ML_PluginInfo *
         loader->AddOption(&reset_diagnostics);
     }
     sc_init();
+    rac_whole_copied_offset=loader->GetFieldOffset("GameGUI","m_pCustomizeCopiedTrooper");
     if(api->Subscribe(DK2ML_EVENT_PLUGINS_LOADED,gmo_rac_discover,NULL)!=DK2ML_OK)
         api->Log("GMO: optional RAC interface discovery unavailable.");
     if (api->Subscribe(DK2ML_EVENT_GUI_LOADED, check_layout, NULL) != DK2ML_OK) return 1;
 #ifdef GMO_STANDALONE_PICKER
     if (!gmo_init_standalone_picker(api)) api->Log("GMO standalone equipment grid initialization unavailable.");
 #endif
-    api->Log("Gear Management Overhaul v0.5.48-dev loaded.");
+    api->Log("Gear Management Overhaul v0.5.49-dev loaded.");
     return 0;
 }

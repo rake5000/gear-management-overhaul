@@ -226,7 +226,7 @@ static void test_nvg_headgear(void) {
     unsigned char before[PM_EQUIPMENT * 16];
     memcpy(before, slot_at(target, 0), sizeof before);
     put(target, nvg_slot, "NVG", 22); // Stock paste applied a model the picker does not offer.
-    assert(sc_whole_fallback(source, target, NULL, before, 0));
+    assert(sc_whole_fallback(source, target, NULL, before, 0,NULL));
     assert(!*(const char *)slot_at(target, nvg_slot));
     nvg_model_offered = true;
     put(target, nvg_slot, "NVG", 22);
@@ -381,9 +381,9 @@ static void test_same_name_fallback(void) {
     unsigned char before[PM_EQUIPMENT * 16];
     memcpy(before, slot_at(target, 0), sizeof before);
     name_offer_duplicate = false;
-    sc_whole_fallback(source, target, NULL, before, UINT64_C(1) << 10);
+    sc_whole_fallback(source, target, NULL, before, UINT64_C(1) << 10,NULL);
     assert(!strcmp((const char *)slot_at(target, 10), "Old"));
-    sc_whole_fallback(source, target, NULL, before, 0);
+    sc_whole_fallback(source, target, NULL, before, 0,NULL);
     assert(!strcmp((const char *)slot_at(target, 10), "Match"));
     assert(strstr(sc_status, "1 slot"));
     sc_fallback_ready = false;
@@ -401,11 +401,11 @@ static int rac_index(const void *tr){
 }
 static const void *rac_mock_squad(const void *tr){return rac_index(tr)>=0?rac_squad:NULL;}
 static bool rac_mock_get(const void *tr,int32_t slot,int32_t *count){
-    if(slot!=0)return false;
+    if(slot!=0&&slot!=11)return false;
     int i=rac_index(tr);
-    if(tr==source){*count=3;return true;}
+    if(tr==source){*count=slot==0?3:4;return true;}
     if(i<0)return false;
-    *count=rac_counts[i];return true;
+    *count=slot==0?rac_counts[i]:rac_smokes[i];return true;
 }
 static bool rac_mock_secondary(const void *tr,int32_t slot,int32_t *count){
     if(slot!=0)return false;
@@ -415,9 +415,9 @@ static bool rac_mock_secondary(const void *tr,int32_t slot,int32_t *count){
     *count=rac_secondary[i];return true;
 }
 static bool rac_mock_set(void *tr,int32_t slot,const char *item,int32_t count){
-    int i=rac_index(tr);assert(i>=0&&rac_scopes[i]&&slot==0);
-    assert(!strcmp(item,"Allowed")&&!strcmp((const char*)slot_at(tr,slot),item));
-    rac_counts[i]=count;return true;
+    int i=rac_index(tr);assert(i>=0&&rac_scopes[i]&&(slot==0||slot==11));
+    assert(!strcmp(item,slot==0?"Allowed":"Flash")&&!strcmp((const char*)slot_at(tr,slot),item));
+    if(slot==0)rac_counts[i]=count;else rac_smokes[i]=count;return true;
 }
 static bool rac_mock_set_secondary(void *tr,int32_t slot,const char *item,int32_t count){
     int i=rac_index(tr);assert(i>=0&&rac_scopes[i]&&slot==0);
@@ -437,6 +437,12 @@ static const GMO_RacApi rac_mock_api={
     sizeof(GMO_RacApi),rac_mock_get,rac_mock_set,rac_mock_begin,rac_mock_end,
     rac_mock_secondary,rac_mock_set_secondary
 };
+static const GMO_RacApi *rac_lookup_table;
+static uint32_t rac_lookup_version;
+static const void *rac_mock_lookup_interface(const char *name,uint32_t minimum,uint32_t *version){
+    assert(!strcmp(name,"RAC.LoadoutCounts")&&minimum==1);
+    *version=rac_lookup_version;return rac_lookup_table;
+}
 static void rac_mock_save(void){
     if(gmo_rac&&!rac_fail_begin){
         assert(rac_scopes[0]&&rac_scopes[1]&&!rac_scopes[2]&&!rac_scopes[3]);
@@ -456,7 +462,7 @@ static void rac_mock_choices(const void *tr,const char *slot,GMO_Choices *choice
 }
 static void test_rac_slot_integration(void){
     setup();
-    static const DK2ML_API fake={.Log=quiet_log,.GuiFind=rac_mock_find};
+    static const DK2ML_API fake={.Log=quiet_log,.GuiFind=rac_mock_find,.GetInterface=rac_mock_lookup_interface};
     loader=&fake;trooper_size=512;sc_stars_offset=unlock_cost_offset=0;
     can_use=rac_mock_allowed;gmo_choices=rac_mock_choices;sc_fallback_ready=false;sc_muzzle_swap_ready=false;
     for(int i=0;i<PM_EQUIPMENT;i++)pm_inventory_slots[i]=i;
@@ -511,6 +517,77 @@ static void test_rac_slot_integration(void){
     sc_apply(&b,false,NULL);
     assert(!strcmp((const char*)slot_at(rac_target(0),0),"Allowed")&&rac_counts[0]==6);
     assert(rac_begins==3&&rac_ends==3);
+    // Native whole-loadout Paste All: begin scopes for every recipient
+    // including the native hook's possible rejected recipients. Counts are
+    // transferred only by the actual per-trooper copy callback.
+    gmo_rac=&rac_mock_api;
+    for(int i=0;i<PM_EQUIPMENT;i++)put(source,i,"",0);
+    put(source,0,"Allowed",100);put(source,11,"Flash",101);
+    for(unsigned i=0;i<sizeof slots/sizeof slots[0];i++)slots[i]=(int)i+14;
+    for(int i=0;i<4;i++){
+        for(int j=0;j<PM_EQUIPMENT;j++)put(rac_target(i),j,"",0);
+        put(rac_target(i),0,i==1||i==2?"Allowed":"Old",20+i);
+        put(rac_target(i),11,i==1?"Flash":"Smoke",40+i);
+        rac_counts[i]=i+5;rac_secondary[i]=i+1;rac_smokes[i]=2;
+    }
+    void *gui_fields[2]={rac_target(0),source};
+    pm_gui_selected=0;rac_whole_copied_offset=sizeof(void*);
+    DK2ML_Regs outer={.rcx=(uintptr_t)gui_fields,.rdx=1};
+    assert(paste_pre(&outer,NULL)==DK2ML_CALL_ORIGINAL);
+    assert(rac_whole_active&&paste_depth==1);
+    for(int i=0;i<4;i++)assert(rac_scopes[i]);
+    for(int i=0;i<4;i++){
+        DK2ML_Regs inner={.rcx=(uintptr_t)unlock_list,.rdx=(uintptr_t)source,.r8=(uintptr_t)rac_target(i),.rax=1};
+        assert(copy_pre(&inner,NULL)==DK2ML_CALL_ORIGINAL);
+        if(i==2){
+            // Simulate era's locked primary and utility slots. The native
+            // helper may write them, GMO restores before RAC applies.
+            free((void*)(uintptr_t)inner.scratch[3]);
+            size_t bytes=el_inventory_count*string_size;
+            EL_PasteInventory *original=malloc(sizeof *original+bytes);
+            assert(original);
+            original->locked=(UINT64_C(1)<<0)|(UINT64_C(1)<<11);
+            memcpy(original->inventory,slot_at(rac_target(i),0),bytes);
+            inner.scratch[3]=(uintptr_t)original;
+        }
+        if(i<3){
+            put(rac_target(i),0,"Allowed",100);put(rac_target(i),11,"Flash",101);
+        }else inner.rax=0;
+        copy_post(&inner,NULL);
+    }
+    assert(rac_counts[0]==3&&rac_counts[1]==3&&rac_secondary[0]==0&&rac_secondary[1]==0);
+    assert(rac_smokes[0]==4&&rac_smokes[1]==4);
+    assert(rac_counts[2]==7&&rac_counts[3]==8&&rac_secondary[2]==3&&rac_secondary[3]==4);
+    assert(rac_smokes[2]==2&&rac_smokes[3]==2);
+    assert(!strcmp((const char*)slot_at(rac_target(2),11),"Smoke"));
+    assert(!strcmp((const char*)slot_at(rac_target(3),0),"Old"));
+    for(int i=0;i<4;i++)assert(rac_scopes[i]); // still scoped during native Save and outer post
+    paste_post(&outer,NULL);
+    assert(!rac_whole_active&&!paste_depth&&rac_begins==rac_ends);
+    for(int i=0;i<4;i++)assert(!rac_scopes[i]);
+
+    // Single whole-loadout paste does not scope or change other troopers.
+    rac_counts[0]=6;
+    outer=(DK2ML_Regs){.rcx=(uintptr_t)gui_fields,.rdx=0};
+    paste_pre(&outer,NULL);
+    assert(rac_scopes[0]&&!rac_scopes[1]&&!rac_scopes[2]&&!rac_scopes[3]);
+    DK2ML_Regs inner={.rcx=(uintptr_t)unlock_list,.rdx=(uintptr_t)source,.r8=(uintptr_t)rac_target(0),.rax=1};
+    copy_pre(&inner,NULL);copy_post(&inner,NULL);paste_post(&outer,NULL);
+    assert(rac_counts[0]==3&&rac_counts[2]==7&&rac_begins==rac_ends);
+    gmo_rac=NULL;rac_whole_copied_offset=-1;
+    outer=(DK2ML_Regs){.rcx=(uintptr_t)gui_fields,.rdx=1};
+    paste_pre(&outer,NULL);assert(!rac_whole_active);paste_post(&outer,NULL);
+    rac_lookup_table=NULL;rac_lookup_version=0;gmo_rac_discover(NULL,NULL);
+    assert(!gmo_rac); // older RAC or absent RAC: no API, no new calls
+    GMO_RacApi prefix=rac_mock_api;
+    prefix.structSize=(uint32_t)offsetof(GMO_RacApi,GetSecondaryCount);
+    rac_lookup_table=&prefix;rac_lookup_version=1;gmo_rac_discover(NULL,NULL);
+    assert(gmo_rac==&prefix&&!gmo_rac_has_secondary());
+    prefix.structSize=4;gmo_rac_discover(NULL,NULL);assert(!gmo_rac);
+    rac_lookup_table=&rac_mock_api;gmo_rac_discover(NULL,NULL);
+    assert(gmo_rac==&rac_mock_api&&gmo_rac_has_secondary());
+    rac_lookup_table=NULL;gmo_rac_discover(NULL,NULL);assert(!gmo_rac);
+    puts("RAC whole-loadout checks passed: native scopes, locked and rejected slots, identical gear, and optional absence.");
     pm_get_squad=NULL;gmo_choices=NULL;
     el_inventory_count=0;sc_owner=NULL;
     puts("RAC slot integration checks passed: zero, identical gear, locked/incompatible recipients, managed save, and optional absence.");

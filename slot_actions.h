@@ -172,7 +172,7 @@ static const void *sc_same_name(const void *target, const void *unlocks, int slo
 }
 
 static bool sc_whole_fallback(const void *source, void *target, const void *unlocks,
-                              const unsigned char *before, uint64_t locked) {
+                              const unsigned char *before, uint64_t locked,uint64_t *rac_fallback) {
     if (!object_library || !*object_library || !gmo_choices) return false;
     bool nvg_skipped = false;
     unsigned substituted = 0;
@@ -210,6 +210,7 @@ static bool sc_whole_fallback(const void *source, void *target, const void *unlo
         char replacement[PM_TEXT];
         if (sc_same_name(target, unlocks, i, wanted, replacement)) {
             sc_store_item(target, i, replacement);
+            if(rac_fallback&&slot>=0&&slot<64)*rac_fallback|=UINT64_C(1)<<slot;
             ++substituted;
             if (slot == nvg_slot) nvg_skipped = false;
             if (paste_diagnostics) diag_slot("whole loadout", target, slot, old, incoming, "same-name fallback");

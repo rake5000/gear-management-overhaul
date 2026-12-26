@@ -12,6 +12,10 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 
 The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. With the game closed, update the DLL in the `native` folder of an existing GMO package and copy the contents of `build/package` into the package root, including the Empty item definitions in `equipment`. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
 
+## GMO 0.5.49-dev
+
+- Extends optional RAC integration to the native whole-loadout Paste and Paste to All in the current section actions. The native copied trooper is the source. RAC counts are applied only after GMO has restored locked equipment and validated the final slot; accepted same-name replacements are included. Scope covers the native roster save and legacy RAC paste post-hook. Presets remain unchanged. Local validation pending.
+
 ## GMO 0.5.48-dev
 
 - Initial optional integration with braindead12's Realistic Ammo Count (`RAC.LoadoutCounts` v1). Copy/Paste of one slot and Paste to All capture the regular and (where supported) secondary count, apply only to accepted and unlocked slots, and hold the managed scopes through the roster save. Already-equipped matching gear can receive a different count. Without RAC the equipment actions still work. Full-loadout paste and preset files remain unchanged for this MVP. Local validation pending.
