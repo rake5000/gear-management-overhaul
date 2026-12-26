@@ -88,7 +88,7 @@ static void gmo_rac_whole_apply(const void *source,void *target,uint64_t locked,
     }
 }
 static void gmo_rac_whole_end(GMO_RacWholePaste *scope){
-    if(!scope)return;
+    if(!scope||scope!=rac_whole_active)return;
     for(int i=0;i<scope->count;i++)gmo_rac->EndManagedPaste(scope->managed[i]);
     if(scope->failed)loader->Log("GMO: RAC whole-loadout paste could not transfer %u slot count(s).",scope->failed);
     rac_whole_active=scope->previous;

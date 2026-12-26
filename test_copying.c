@@ -628,9 +628,10 @@ int main(void) {
     DK2ML_Regs regs={.rcx=(uintptr_t)unlock_list, .rdx=(uintptr_t)source, .r8=(uintptr_t)target, .rax=1};
     copy_pre(&regs, NULL); copy_post(&regs, NULL);
     assert(checks==0); // unrelated helper calls have no side effects
-    paste_pre(&regs, NULL); copy_pre(&regs, NULL);
+    DK2ML_Regs paste_regs=regs; // Each hook receives its own per-callback scratch storage.
+    paste_pre(&paste_regs, NULL); copy_pre(&regs, NULL);
     regs.rcx=regs.rdx=regs.r8=0; // original may clobber every volatile argument
-    copy_post(&regs, NULL); paste_post(&regs, NULL);
+    copy_post(&regs, NULL); paste_post(&paste_regs, NULL);
     assert_inventory_matches(); assert(paste_depth==0 && regs.rax==1);
     regs.rax=0; copy_post(&regs, NULL); assert(regs.rax==0);
     put(source, slots[1], "Missing", 999); regs.rax=1;
