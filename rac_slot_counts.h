@@ -15,7 +15,7 @@ typedef struct {
     bool (*GetSecondaryCount)(const void *,int32_t,int32_t *);
     bool (*SetSecondaryCount)(void *,int32_t,const char *,int32_t);
 } GMO_RacApi;
-typedef struct { bool have_count,have_secondary; int32_t count,secondary; } GMO_RacCounts;
+#include "rac_count_data.h"
 typedef struct { bool changed,failed; } GMO_RacResult;
 static const GMO_RacApi *gmo_rac;
 static bool gmo_rac_has_secondary(void){

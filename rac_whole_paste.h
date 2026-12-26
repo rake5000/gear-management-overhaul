@@ -5,15 +5,13 @@
 // before Roster::Save, and RAC's outer native post-hook may run either
 // before or after GMO's. Hold the scopes until that outer call returns.
 static int rac_whole_copied_offset=-1;
-static const int rac_whole_slots[]={0,4,11,12,13,14,15};
-enum { RAC_WHOLE_SLOTS=sizeof rac_whole_slots/sizeof rac_whole_slots[0] };
 struct GMO_RacWholePaste {
     struct GMO_RacWholePaste *previous;
     const void *source;
     void *managed[PM_MEMBERS];
     int count;
-    GMO_RacCounts counts[RAC_WHOLE_SLOTS];
-    char names[RAC_WHOLE_SLOTS][PM_TEXT];
+    GMO_RacCounts counts[PM_RAC_SLOTS];
+    char names[PM_RAC_SLOTS][PM_TEXT];
     unsigned failed;
 };
 static GMO_RacWholePaste *rac_whole_active;
@@ -33,8 +31,8 @@ static void rac_whole_capture(GMO_RacWholePaste *scope,const void *source){
     memset(scope->counts,0,sizeof scope->counts);
     memset(scope->names,0,sizeof scope->names);
     if(!source)return;
-    for(unsigned i=0;i<RAC_WHOLE_SLOTS;i++){
-        int slot=pm_inventory_slots[rac_whole_slots[i]];
+    for(unsigned i=0;i<PM_RAC_SLOTS;i++){
+        int slot=pm_inventory_slots[pm_rac_slots[i]];
         if(pm_read_static(slot_at(source,slot),string_offset,scope->names[i],PM_TEXT)&&scope->names[i][0])
             scope->counts[i]=gmo_rac_capture(source,slot);
     }
@@ -75,8 +73,8 @@ static void gmo_rac_whole_prepare(const void *source,void *target){
 static void gmo_rac_whole_apply(const void *source,void *target,uint64_t locked,uint64_t fallback){
     GMO_RacWholePaste *scope=rac_whole_active;
     if(!scope||source!=scope->source||source==target||!rac_whole_scoped(scope,target))return;
-    for(unsigned i=0;i<RAC_WHOLE_SLOTS;i++){
-        int slot=pm_inventory_slots[rac_whole_slots[i]];
+    for(unsigned i=0;i<PM_RAC_SLOTS;i++){
+        int slot=pm_inventory_slots[pm_rac_slots[i]];
         if(el_is_locked(locked,slot)||(!scope->counts[i].have_count&&!scope->counts[i].have_secondary))continue;
         char equipped[PM_TEXT];
         if(!pm_read_static(slot_at(target,slot),string_offset,equipped,sizeof equipped)||!equipped[0])continue;

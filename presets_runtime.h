@@ -154,6 +154,10 @@ static bool pm_capture(PM_Preset *p) {
             const void *trooper=pm_live_roster+(size_t)index*trooper_size;
             PM_Member *member=&p->members[p->member_count++];strcpy(member->class_id,pm_context.classes[index]);
             for(int g=0;g<PM_EQUIPMENT;++g)if(!pm_read_static(slot_at(trooper,pm_inventory_slots[g]),string_offset,member->gear[g],PM_TEXT))return false;
+            for(int r=0;r<PM_RAC_SLOTS;r++){
+                int g=pm_rac_slots[r];
+                if(member->gear[g][0])member->rac[r]=gmo_rac_capture(trooper,pm_inventory_slots[g]);
+            }
             if(pm_include_portraits)pg_capture_path(trooper,member->portrait);
         }
     }
@@ -171,12 +175,33 @@ static bool pm_save_name_matches(int index) {
     return p->kind==pm_kind && pm_wide(p->name,a,PM_NAME) && pm_wide(pm_name,b,PM_NAME) &&
            CompareStringOrdinal(a,-1,b,-1,TRUE)==CSTR_EQUAL && pm_plan(p,&pm_context,0,&plan);
 }
+// Re-saving with an absent/older RAC must not erase saved optional
+// counts for the same member and exact item. A changed item does not
+// inherit the previous item's count.
+static void pm_preserve_rac(PM_Preset *updated,const PM_Preset *old){
+    if(updated->member_count!=old->member_count||updated->kind!=old->kind||strcmp(updated->unit,old->unit))return;
+    for(int m=0;m<updated->member_count;m++){
+        PM_Member *to=&updated->members[m];const PM_Member *from=&old->members[m];
+        if(!pm_same_role(updated->unit,to->class_id,from->class_id))continue;
+        for(int r=0;r<PM_RAC_SLOTS;r++){
+            int g=pm_rac_slots[r];
+            if(!to->gear[g][0]||strcmp(to->gear[g],from->gear[g]))continue;
+            if(!to->rac[r].have_count&&from->rac[r].have_count){
+                to->rac[r].have_count=true;to->rac[r].count=from->rac[r].count;
+            }
+            if(!to->rac[r].have_secondary&&from->rac[r].have_secondary){
+                to->rac[r].have_secondary=true;to->rac[r].secondary=from->rac[r].secondary;
+            }
+        }
+    }
+}
 static void pm_save_current(void) {
     pm_trim_name();
     if(!pm_text_valid(pm_name,sizeof pm_name,false)) {strcpy(pm_status,"Enter a name without quotes or line breaks.");return;}
     if(!pm_storage_ready() || !pm_capture(&pm_work)) {strcpy(pm_status,"Could not capture this loadout.");return;}
     int existing=-1;
     for(int i=0;i<pm_library_count;++i)if(pm_save_name_matches(i)) {existing=i;if(i==pm_selected)break;}
+    if(existing>=0)pm_preserve_rac(&pm_work,&pm_library[existing].preset);
     if(existing<0 && pm_library_count>=PM_LIBRARY) {strcpy(pm_status,"The library holds 128 presets. Delete one before saving another.");return;}
     FILETIME now;GetSystemTimeAsFileTime(&now);ULARGE_INTEGER time;time.LowPart=now.dwLowDateTime;time.HighPart=now.dwHighDateTime;
     static unsigned counter;
@@ -198,14 +223,21 @@ static void pm_delete_selected(void) {
     if(DeleteFileW(pm_library[pm_selected].file)) {pm_selected_file[0]=0;pm_reload();strcpy(pm_status,"Preset deleted.");}
     else strcpy(pm_status,"Could not delete the preset.");
 }
-static void pm_apply(void) {
+static void pm_apply_with_locks(const char *lock_file) {
     if(!object_library || !*object_library) {strcpy(pm_status,"Equipment definitions are not available yet.");return;}
     if(pm_selected<0 || !pm_get_context() || !pm_plan(&pm_library[pm_selected].preset,&pm_context,pm_scope,&pm_mapping)) {
         strcpy(pm_status,"This preset no longer matches the selected trooper or unit.");return;
     }
     const PM_Preset *p=&pm_library[pm_selected].preset;
-    unsigned missing=0,missing_portraits=0, locked_slots=0, blocked_nvg=0;
-    char *lock_file = el_read_locks();
+    unsigned missing=0,missing_portraits=0, locked_slots=0, blocked_nvg=0,rac_failed=0;
+    bool managed[PM_MEMBERS]={0};
+    // The old RAC preset-hash lookup can affect other members of the
+    // current roster from a single Roster::Save. Suppress it throughout
+    // the managed load, including old presets without count keys.
+    if(gmo_rac)for(int i=0;i<pm_context.count;i++){
+        void *trooper=pm_live_roster+(size_t)i*trooper_size;
+        managed[i]=gmo_rac->BeginManagedPaste(trooper);
+    }
     bool portrait_applied[PM_MEMBERS]={0};
     const uint32_t portrait_unit=pm_hash(pm_context.unit);
     // Unit/class filtering has already passed. As requested, leave gear restrictions
@@ -214,6 +246,7 @@ static void pm_apply(void) {
         unsigned char *target=pm_live_roster+(size_t)pm_mapping.target[i]*trooper_size;
         const PM_Member *member=&p->members[pm_mapping.source[i]];
         const uint64_t locked = el_trooper_locks(lock_file, target);
+        uint32_t accepted=0;
         for(int g=0;g<PM_EQUIPMENT;++g) {
             const char *item=member->gear[g];
             const char *before = (const char *)slot_at(target, pm_inventory_slots[g]) + string_offset;
@@ -224,7 +257,10 @@ static void pm_apply(void) {
             }
             if (el_is_locked(locked, pm_inventory_slots[g])) {
                 const char *current = (const char *)slot_at(target, pm_inventory_slots[g]) + string_offset;
-                if (strncmp(current, item, PM_TEXT)) ++locked_slots;
+                const int rac_index=pm_rac_index(g);
+                const bool saved_count=gmo_rac&&rac_index>=0&&
+                    (member->rac[rac_index].have_count||member->rac[rac_index].have_secondary);
+                if (strncmp(current, item, PM_TEXT)||saved_count) ++locked_slots;
                 if (paste_diagnostics) diag_slot("preset", target, pm_inventory_slots[g], previous, item,
                     strncmp(current, item, PM_TEXT) ? "locked" : "already matched");
                 continue;
@@ -245,17 +281,31 @@ static void pm_apply(void) {
             unsigned char *destination=target+inventory_offset+(size_t)pm_inventory_slots[g]*string_size;
             memset(destination,0,string_size);strcpy((char *)destination+string_offset,item);
             uint32_t hash=pm_hash(item);memcpy(destination+hash_offset,&hash,sizeof hash);
+            accepted|=UINT32_C(1)<<g;
             if (paste_diagnostics) diag_slot("preset", target, pm_inventory_slots[g], previous, item,
                 strcmp(previous, item) ? "applied" : "already matched");
         }
         nvg_clear_unsupported(target, locked);
+        // Equipment equality is irrelevant: only accepted, unlocked slots
+        // can receive their recorded counts, including count-only changes.
+        if(gmo_rac)for(int r=0;r<PM_RAC_SLOTS;r++){
+            int g=pm_rac_slots[r];
+            if(!(accepted&(UINT32_C(1)<<g))||!member->gear[g][0]||
+               (!member->rac[r].have_count&&!member->rac[r].have_secondary))continue;
+            int slot=pm_inventory_slots[g];
+            if(managed[pm_mapping.target[i]]){
+                GMO_RacResult result=gmo_rac_apply(target,slot,member->gear[g],member->rac[r]);
+                rac_failed+=result.failed;
+            }else if(gmo_rac_needs_count(target,slot,member->rac[r]))++rac_failed;
+        }
         if(member->portrait[0]) {
             portrait_applied[i]=pg_apply_path(target,member->portrait,portrait_unit,pm_hash(pm_context.classes[pm_mapping.target[i]]));
             if(!portrait_applied[i])++missing_portraits;
         }
     }
-    free(lock_file);
     pm_roster_save();
+    for(int i=0;i<pm_context.count;i++)if(managed[i])
+        gmo_rac->EndManagedPaste(pm_live_roster+(size_t)i*trooper_size);
     void *screen=pm_pointer(*pm_game_gui,pm_gui_screen);
     void *inventory=loader->GuiFind(screen,"#inventory_panel");
     pm_update_inventory(pm_live_selected,inventory);
@@ -277,7 +327,16 @@ static void pm_apply(void) {
         size_t used=strlen(pm_status);
         snprintf(pm_status+used,sizeof pm_status-used," %u unavailable portrait%s kept unchanged.",missing_portraits,missing_portraits==1?"":"s");
     }
+    if(rac_failed){
+        size_t used=strlen(pm_status);
+        snprintf(pm_status+used,sizeof pm_status-used," %u RAC slot count(s) could not be applied.",rac_failed);
+    }
     loader->Log("Preset '%s' applied to %d troopers; %u missing items retained.",p->name,pm_mapping.count,missing);
+}
+static void pm_apply(void){
+    char *lock_file=el_read_locks();
+    pm_apply_with_locks(lock_file);
+    free(lock_file);
 }
 static void pm_capture_input(bool active) {
     bool capture=active;

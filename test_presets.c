@@ -38,7 +38,49 @@ static const void *squad_for(const void *trooper) {
     assert((const unsigned char *)trooper<(const unsigned char *)(test_squad.roster+32));return &test_squad;
 }
 static const void *equipment(const void *lib,const char *name) {assert(lib==library_pointer);return !strcmp(name,"Missing")?NULL:(void *)4;}
-static void save_roster(void) {++saves;}
+static int32_t preset_rac_counts[PM_MEMBERS][PM_RAC_SLOTS],preset_rac_secondary[PM_MEMBERS];
+static bool preset_rac_scoped[PM_MEMBERS],preset_rac_check_save;
+static unsigned preset_rac_begins,preset_rac_ends,preset_rac_sets;
+static int preset_rac_member(const void *trooper){
+    for(int i=0;i<test_squad.count;i++)if(trooper==&test_squad.roster[i])return i;
+    return -1;
+}
+static bool preset_rac_get(const void *trooper,int32_t slot,int32_t *value){
+    int i=preset_rac_member(trooper),r=pm_rac_index(slot);
+    if(i<0||r<0)return false;
+    *value=preset_rac_counts[i][r];return true;
+}
+static bool preset_rac_get_secondary(const void *trooper,int32_t slot,int32_t *value){
+    int i=preset_rac_member(trooper);
+    if(i<0||slot!=0)return false;
+    *value=preset_rac_secondary[i];return true;
+}
+static bool preset_rac_set(void *trooper,int32_t slot,const char *item,int32_t value){
+    int i=preset_rac_member(trooper),r=pm_rac_index(slot);
+    assert(i>=0&&r>=0&&preset_rac_scoped[i]);
+    assert(!strcmp(test_squad.roster[i].equipment[slot].text,item));
+    preset_rac_counts[i][r]=value;++preset_rac_sets;return true;
+}
+static bool preset_rac_set_secondary(void *trooper,int32_t slot,const char *item,int32_t value){
+    int i=preset_rac_member(trooper);
+    assert(i>=0&&slot==0&&preset_rac_scoped[i]);
+    assert(!strcmp(test_squad.roster[i].equipment[slot].text,item));
+    preset_rac_secondary[i]=value;++preset_rac_sets;return true;
+}
+static bool preset_rac_begin(void *trooper){
+    int i=preset_rac_member(trooper);assert(i>=0&&!preset_rac_scoped[i]);
+    preset_rac_scoped[i]=true;++preset_rac_begins;return true;
+}
+static void preset_rac_end(void *trooper){
+    int i=preset_rac_member(trooper);assert(i>=0&&preset_rac_scoped[i]);
+    preset_rac_scoped[i]=false;++preset_rac_ends;
+}
+static const GMO_RacApi preset_rac_api={sizeof(GMO_RacApi),preset_rac_get,preset_rac_set,
+    preset_rac_begin,preset_rac_end,preset_rac_get_secondary,preset_rac_set_secondary};
+static void save_roster(void) {
+    if(preset_rac_check_save)for(int i=0;i<test_squad.count;i++)assert(preset_rac_scoped[i]);
+    ++saves;
+}
 static void refresh_inventory(void *trooper,void *panel) {assert(trooper==test_gui.selected && panel==(void *)3);++inventory_refresh;}
 static void refresh_stats(void *trooper,const void *squad,bool unused,void *screen) {
     assert(trooper==test_gui.selected && squad==&test_squad && !unused && screen==(void *)2);++stats_refresh;
@@ -192,6 +234,96 @@ static void test_loadout_shortcuts(void) {
     loader=original;
 }
 
+static void test_rac_presets(const wchar_t *folder){
+    setup();
+    gmo_rac=&preset_rac_api;
+    memset(preset_rac_scoped,0,sizeof preset_rac_scoped);
+    preset_rac_begins=preset_rac_ends=preset_rac_sets=0;
+    for(int i=0;i<PM_MEMBERS;i++){
+        for(int r=0;r<PM_RAC_SLOTS;r++)preset_rac_counts[i][r]=i+r;
+        preset_rac_secondary[i]=i;
+    }
+    pm_kind=PM_SECTION;
+    assert(pm_capture(&pm_work)&&pm_work.member_count==8);
+    for(int m=0;m<8;m++){
+        for(int r=0;r<PM_RAC_SLOTS;r++){
+            assert(pm_work.members[m].rac[r].have_count);
+            assert(pm_work.members[m].rac[r].count==m+r);
+            assert(pm_work.members[m].rac[r].have_secondary==(r==0));
+        }
+        assert(pm_work.members[m].rac[0].secondary==m);
+    }
+    // Real format-1 file round trip includes legitimate zero and absent
+    // optional values. A malformed count does not invalidate gear.
+    wchar_t file[MAX_PATH];swprintf(file,MAX_PATH,L"%ls\\rac-roundtrip.ini",folder);
+    static PM_Preset loaded,old,updated;
+    assert(pm_write_preset(file,&pm_work)&&pm_read_preset(file,&loaded));
+    assert(loaded.members[0].rac[0].have_count&&loaded.members[0].rac[0].count==0);
+    assert(loaded.members[0].rac[0].have_secondary&&loaded.members[0].rac[0].secondary==0);
+    for(int m=0;m<8;m++)for(int r=0;r<PM_RAC_SLOTS;r++){
+        assert(loaded.members[m].rac[r].have_count&&loaded.members[m].rac[r].count==m+r);
+        assert(loaded.members[m].rac[r].have_secondary==(r==0));
+    }
+    assert(WritePrivateProfileStringW(L"member0",L"RAC_PrimaryWeapon_Count",L"-1",file));
+    assert(WritePrivateProfileStringW(L"member1",L"RAC_PrimaryWeapon_Count",L"2147483648",file));
+    assert(pm_read_preset(file,&loaded));
+    assert(!loaded.members[0].rac[0].have_count&&!loaded.members[1].rac[0].have_count);
+    assert(loaded.members[0].rac[0].have_secondary);
+    assert(!strcmp(loaded.members[0].gear[0],pm_work.members[0].gear[0]));
+    assert(pm_write_preset(file,&pm_work)&&pm_read_preset(file,&loaded));
+
+    // The target slot can already have identical equipment but different
+    // RAC ammo. Lock must take precedence even in that count-only case.
+    test_gui.selected=&test_squad.roster[8];assert(pm_get_context());
+    strcpy(test_squad.roster[8].equipment[0].text,loaded.members[0].gear[0]);
+    strcpy(test_squad.roster[9].equipment[0].text,loaded.members[1].gear[0]);
+    el_trooper_name=offsetof(TestTrooper,identity);el_squad_name=offsetof(TestSquad,name);
+    el_inventory_count=PM_EQUIPMENT;el_group_names[0]="PrimaryWeapon";el_group_names[11]="UtilityPouch1";
+    strcpy(loaded.members[2].gear[14],"Missing"); // unavailable support equipment
+    loaded.members[3].rac[4].have_count=false; // old/missing count metadata
+    pm_library[0].preset=loaded;pm_selected=0;
+    const char *locks="[VECTOR TEST|IDENTITY 8]\nlocked=PrimaryWeapon UtilityPouch1\n";
+    preset_rac_check_save=true;
+    pm_apply_with_locks(locks);
+    preset_rac_check_save=false;
+    assert(preset_rac_begins==32&&preset_rac_ends==32&&saves==1);
+    for(int i=0;i<32;i++)assert(!preset_rac_scoped[i]);
+    assert(preset_rac_counts[8][0]==8&&preset_rac_secondary[8]==8); // matching locked rifle
+    assert(preset_rac_counts[8][2]==10); // differently equipped locked pouch
+    assert(!strcmp(test_squad.roster[8].equipment[11].text,"Item_8_11"));
+    assert(preset_rac_counts[9][0]==1&&preset_rac_secondary[9]==1); // matching unlocked rifle
+    assert(preset_rac_counts[10][5]==15); // unavailable support item stays unchanged
+    assert(preset_rac_counts[11][4]==15); // no stored count
+    for(int i=8;i<16;i++)for(int r=0;r<PM_RAC_SLOTS;r++){
+        if((i==8&&(r==0||r==2))||(i==10&&r==5)||(i==11&&r==4))continue;
+        assert(preset_rac_counts[i][r]==i-8+r);
+    }
+    for(int i=0;i<32;i++)if(i<8||i>=16)
+        for(int r=0;r<PM_RAC_SLOTS;r++)assert(preset_rac_counts[i][r]==i+r);
+
+    // Old format-1 presets have no count keys. With the new API, scope
+    // legacy RAC restore but do not reset existing counts to defaults.
+    old=loaded;
+    for(int m=0;m<old.member_count;m++)memset(old.members[m].rac,0,sizeof old.members[m].rac);
+    assert(pm_write_preset(file,&old)&&pm_read_preset(file,&updated));
+    assert(!updated.members[0].rac[0].have_count&&!updated.members[0].rac[0].have_secondary);
+    pm_library[0].preset=updated;unsigned previous_sets=preset_rac_sets;
+    preset_rac_check_save=true;pm_apply_with_locks(locks);preset_rac_check_save=false;
+    assert(preset_rac_sets==previous_sets&&preset_rac_begins==preset_rac_ends);
+
+    // Re-saving a preset without RAC preserves optional data for unchanged
+    // item IDs only; no external RAC sidecar dependency.
+    gmo_rac=NULL;updated=old;
+    strcpy(updated.members[0].gear[0],"DifferentItem");
+    pm_preserve_rac(&updated,&loaded);
+    assert(!updated.members[0].rac[0].have_count&&!updated.members[0].rac[0].have_secondary);
+    assert(updated.members[0].rac[1].have_count&&updated.members[0].rac[1].count==1);
+    pm_library[0].preset=loaded;pm_apply_with_locks(locks);
+    assert(preset_rac_sets==previous_sets);
+    assert(DeleteFileW(file));
+    el_inventory_count=0;gmo_rac=NULL;
+    puts("RAC preset checks passed: optional format-1 counts and zero, malformed count isolation, member mapping, locked matching gear, missing items, old presets, and absent RAC.");
+}
 int main(int argc,char **argv) {
     test_loadout_shortcuts();
     test_slot_paste_counts();
@@ -247,6 +379,7 @@ int main(int argc,char **argv) {
     assert(pm_write_preset(file,&pm_work));assert(WritePrivateProfileStringW(L"member0",L"Custom9",NULL,file));assert(!pm_read_preset(file,&loaded));
     assert(pm_write_preset(file,&pm_work));assert(WritePrivateProfileStringW(L"preset",L"format",L"99",file));assert(!pm_read_preset(file,&loaded));
     assert(DeleteFileW(file));
+    test_rac_presets(folder);
     setup();swprintf(test_config,MAX_PATH,L"%ls\\dk2ml\\test-plugin\\",folder);
     pm_root[0]=0;pm_library_count=0;pm_selected=-1;pm_selected_file[0]=0;pm_kind=PM_SECTION;
     strcpy(pm_name,"Saved section");pm_save_current();

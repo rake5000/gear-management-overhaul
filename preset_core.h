@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
+#include "rac_count_data.h"
 #define PM_MEMBERS 32
 #define PM_EQUIPMENT 25
 #define PM_TEXT 48
@@ -20,8 +21,15 @@ static const char *pm_slot_enums[PM_EQUIPMENT] = {
     "SECONDARY_WEAPON", "SECONDARY_WEAPON_SCOPE", "SECONDARY_WEAPON_AMMO", "SECONDARY_WEAPON_MUZZLE",
     "HELMET", "HELMET_NVG", "ARMOR", "UTILITY_POUCH1", "UTILITY_POUCH2", "SUPPORT_GEAR1", "SUPPORT_GEAR2", "SUPPORT_GEAR3",
     "CUSTOM1", "CUSTOM2", "CUSTOM3", "CUSTOM4", "CUSTOM5", "CUSTOM6", "CUSTOM7", "CUSTOM8", "CUSTOM9"};
+// GMO equipment indices corresponding to RAC v1's supported slots.
+static const int pm_rac_slots[]={0,4,11,12,13,14,15};
+enum { PM_RAC_SLOTS=sizeof pm_rac_slots/sizeof pm_rac_slots[0] };
+static inline int pm_rac_index(int equipment){
+    for(int r=0;r<PM_RAC_SLOTS;r++)if(pm_rac_slots[r]==equipment)return r;
+    return -1;
+}
 typedef struct { char class_id[PM_TEXT]; int count; } PM_Section;
-typedef struct { char class_id[PM_TEXT]; char gear[PM_EQUIPMENT][PM_TEXT]; char portrait[PM_PORTRAIT]; } PM_Member;
+typedef struct { char class_id[PM_TEXT]; char gear[PM_EQUIPMENT][PM_TEXT]; char portrait[PM_PORTRAIT]; GMO_RacCounts rac[PM_RAC_SLOTS]; } PM_Member;
 typedef struct {
     int kind, section_count, member_count;
     char name[PM_NAME], unit[PM_TEXT];
@@ -81,6 +89,10 @@ static bool pm_valid(const PM_Preset *p) {
             if(!pm_text_valid(p->members[index].class_id,PM_TEXT,false) || strcmp(section->class_id,p->members[index].class_id)) return false;
             for(int g=0;g<PM_EQUIPMENT;++g) if(!pm_text_valid(p->members[index].gear[g],PM_TEXT,true)) return false;
             if(!pm_text_valid(p->members[index].portrait,PM_PORTRAIT,true)) return false;
+            for(int r=0;r<PM_RAC_SLOTS;r++){
+                GMO_RacCounts c=p->members[index].rac[r];
+                if((c.have_count&&c.count<0)||(c.have_secondary&&c.secondary<0))return false;
+            }
         }
     }
     return index==p->member_count;

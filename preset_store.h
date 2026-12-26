@@ -18,6 +18,23 @@ static bool pm_read_text(const wchar_t *file,const wchar_t *section,const wchar_
     if(n>=511 || buffer[0]==1 || !pm_utf8(buffer,dst,capacity)) return false;
     return pm_text_valid(dst,(size_t)capacity,empty);
 }
+// Optional count fields stay in format 1. Invalid or absent values
+// are ignored without invalidating the equipment preset.
+static bool pm_read_rac_value(const wchar_t *file,const wchar_t *section,int gear,bool secondary,int32_t *out){
+    char label[64];wchar_t key[64],text[16];
+    snprintf(label,sizeof label,"RAC_%s_%s",pm_slot_keys[gear],secondary?"SecondaryCount":"Count");
+    if(!pm_wide(label,key,64))return false;
+    DWORD n=GetPrivateProfileStringW(section,key,L"",text,16,file);
+    if(!n||n>=15)return false;
+    uint32_t value=0;
+    for(DWORD i=0;i<n;++i){
+        if(text[i]<L'0'||text[i]>L'9')return false;
+        uint32_t digit=(uint32_t)(text[i]-L'0');
+        if(value>((uint32_t)INT32_MAX-digit)/10u)return false;
+        value=value*10u+digit;
+    }
+    *out=(int32_t)value;return true;
+}
 static bool pm_read_preset(const wchar_t *file,PM_Preset *p) {
     WIN32_FILE_ATTRIBUTE_DATA attr;
     if(!GetFileAttributesExW(file,GetFileExInfoStandard,&attr) || attr.nFileSizeHigh || attr.nFileSizeLow>256*1024) return false;
@@ -44,6 +61,14 @@ static bool pm_read_preset(const wchar_t *file,PM_Preset *p) {
             wchar_t key[64]; if(!pm_wide(pm_slot_keys[g],key,64) ||
                 !pm_read_text(file,section,key,p->members[m].gear[g],PM_TEXT,true)) return false;
         }
+        for(int r=0;r<PM_RAC_SLOTS;r++){
+            int g=pm_rac_slots[r];
+            GMO_RacCounts *counts=&p->members[m].rac[r];
+            if(p->members[m].gear[g][0]){
+                counts->have_count=pm_read_rac_value(file,section,g,false,&counts->count);
+                counts->have_secondary=pm_read_rac_value(file,section,g,true,&counts->secondary);
+            }
+        }
     }
     return pm_valid(p);
 }
@@ -59,6 +84,15 @@ static bool pm_write_preset(const wchar_t *file,const PM_Preset *p) {
         for(int g=0;g<PM_EQUIPMENT;++g) used+=(size_t)snprintf(text+used,capacity-used,"%s=%s\r\n",pm_slot_keys[g],p->members[m].gear[g]);
         if(p->members[m].portrait[0])
             used+=(size_t)snprintf(text+used,capacity-used,"Portrait=%s\r\n",p->members[m].portrait);
+        for(int r=0;r<PM_RAC_SLOTS;r++){
+            const GMO_RacCounts counts=p->members[m].rac[r];
+            const int g=pm_rac_slots[r];
+            if(!p->members[m].gear[g][0])continue;
+            if(counts.have_count)
+                used+=(size_t)snprintf(text+used,capacity-used,"RAC_%s_Count=%d\r\n",pm_slot_keys[g],counts.count);
+            if(counts.have_secondary)
+                used+=(size_t)snprintf(text+used,capacity-used,"RAC_%s_SecondaryCount=%d\r\n",pm_slot_keys[g],counts.secondary);
+        }
     }
     bool ok=false;
     int count=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,text,-1,wide,(int)capacity);
