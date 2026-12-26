@@ -3,8 +3,9 @@
 #define R5K_SLOT_ACTIONS_H
 #include <stdlib.h>
 #include "notice_position_115.h"
+#include "rac_slot_counts.h"
 
-typedef struct { int slot; char names[4][PM_TEXT]; } SC_Bundle;
+typedef struct { int slot; char names[4][PM_TEXT]; GMO_RacCounts rac; } SC_Bundle;
 typedef enum { SC_COPY, SC_PASTE, SC_PASTE_ALL, SC_ACTIONS } SC_Action;
 static const char *const sc_action_keys[SC_ACTIONS] = {"copy", "paste", "all"};
 static SC_Bundle sc_clipboard = {.slot = -1};
@@ -35,6 +36,13 @@ static bool sc_capture(const void *trooper,int slot,SC_Bundle *out) {
     for(int i=0;i<sc_span(slot);++i)
         if(!pm_read_static(slot_at(trooper,pm_inventory_slots[slot+i]),string_offset,b.names[i],PM_TEXT))return false;
     *out=b;return true;
+}
+static bool sc_capture_copy(const void *trooper,int slot,SC_Bundle *out) {
+    if(!sc_capture(trooper,slot,out))return false;
+    // Capture once, at the explicit copy action, not in sc_matches().
+    if(out->names[0][0]&&(slot==0||slot==4||(slot>=11&&slot<=15)))
+        out->rac=gmo_rac_capture(trooper,pm_inventory_slots[slot]);
+    return true;
 }
 static bool sc_matches(const void *target,const SC_Bundle *b) {
     SC_Bundle current;
@@ -294,8 +302,7 @@ static const char *sc_rejection(const void *target, const void *unlocks,
     }
     return NULL;
 }
-static void sc_save_refresh(void) {
-    pm_roster_save();
+static void sc_refresh(void) {
     void *screen=pm_pointer(*pm_game_gui,pm_gui_screen);
     pm_update_inventory(pm_live_selected,loader->GuiFind(screen,"#inventory_panel"));
     pm_update_stats(pm_live_selected,pm_live_squad,false,screen);
@@ -314,7 +321,10 @@ static void sc_apply(const SC_Bundle *bundle, bool all, const char *lock_file) {
         strcpy(sc_status, "Could not check slot compatibility.");
         return;
     }
-    unsigned applied = 0, same = 0, blocked = 0, locked = 0, substituted = 0;
+    unsigned applied = 0, same = 0, blocked = 0, locked = 0, substituted = 0, rac_failed = 0;
+    bool gear_changed_any=false;
+    void *managed[PM_MEMBERS];
+    int managed_count=0;
     const char *reason = NULL;
     const void *unlocks = (const unsigned char *)pm_live_squad + sc_unlocks_offset;
     const int count = all ? pm_context.count : 1;
@@ -323,18 +333,22 @@ static void sc_apply(const SC_Bundle *bundle, bool all, const char *lock_file) {
         SC_Bundle before;
         if (paste_diagnostics && !sc_capture(target, bundle->slot, &before))
             memset(&before, 0, sizeof before);
-        if (sc_matches(target, bundle)) {
-            if (paste_diagnostics) sc_log_bundle(bundle, &before, target, all, "already matched");
-            ++same;
-            continue;
-        }
-        if (el_is_locked(el_trooper_locks(lock_file, target), pm_inventory_slots[bundle->slot])) {
-            ++locked;
-            if (paste_diagnostics) sc_log_bundle(bundle, &before, target, all, "locked");
+        const int native_slot=pm_inventory_slots[bundle->slot];
+        const bool matched=sc_matches(target,bundle);
+        // A matched item can still have different ammo, but an era-locked
+        // slot must never have its count altered either.
+        if (el_is_locked(el_trooper_locks(lock_file, target), native_slot)) {
+            if(matched&&!bundle->rac.have_count&&!bundle->rac.have_secondary){
+                ++same;
+                if(paste_diagnostics)sc_log_bundle(bundle,&before,target,all,"already matched");
+            }else{
+                ++locked;
+                if(paste_diagnostics)sc_log_bundle(bundle,&before,target,all,"locked");
+            }
             continue;
         }
         SC_Bundle resolved = *bundle;
-        const char *rejection = sc_rejection(target, unlocks, &resolved, scratch);
+        const char *rejection = matched ? NULL : sc_rejection(target, unlocks, &resolved, scratch);
         if (rejection) {
             if (paste_diagnostics) sc_log_bundle(bundle, &before, target, all, rejection);
             if (!reason) reason = rejection;
@@ -343,17 +357,36 @@ static void sc_apply(const SC_Bundle *bundle, bool all, const char *lock_file) {
             continue;
         }
         const bool fallback = memcmp(bundle->names, resolved.names, sizeof bundle->names) != 0;
-        if (sc_matches(target, &resolved)) {
+        const bool gear_changed=!matched&&!sc_matches(target,&resolved);
+        if (!gear_changed&&!gmo_rac_needs_count(target,native_slot,resolved.rac)) {
+            if(paste_diagnostics)sc_log_bundle(bundle,&before,target,all,"already matched");
             ++same;
             continue;
         }
-        sc_write(target, &resolved);
-        if (paste_diagnostics) sc_log_bundle(bundle, &before, target, all, fallback ? "same-name fallback" : "applied");
-        substituted += fallback;
-        ++applied;
+        // Also negotiate a scope for non-ammo gear changes: RAC's legacy
+        // roster-save heuristics otherwise see them as a whole-loadout paste.
+        bool scope=gmo_rac&&gmo_rac->BeginManagedPaste(target);
+        if(scope)managed[managed_count++]=target;
+        if(gear_changed){
+            sc_write(target,&resolved);gear_changed_any=true;
+        }
+        GMO_RacResult rac_result={0};
+        if(scope)rac_result=gmo_rac_apply(target,native_slot,resolved.names[0],resolved.rac);
+        else if(gmo_rac_needs_count(target,native_slot,resolved.rac))rac_result.failed=true;
+        if(rac_result.failed)++rac_failed;
+        if(gear_changed||rac_result.changed){
+            if(paste_diagnostics)sc_log_bundle(bundle,&before,target,all,
+                gear_changed?(fallback?"same-name fallback":"applied"):"RAC count applied");
+            substituted+=gear_changed&&fallback;
+            ++applied;
+        }else ++same;
     }
     free(scratch);
-    if (applied) sc_save_refresh();
+    // Keep every successful scope active through the native roster save.
+    // End refreshes RAC's snapshot and UI after the final gear is in place.
+    if(gear_changed_any)pm_roster_save();
+    for(int i=0;i<managed_count;++i)gmo_rac->EndManagedPaste(managed[i]);
+    if(applied)sc_refresh();
     if (locked || blocked) {
         const char *detail = !applied && blocked ? reason : NULL;
         snprintf(sc_status, sizeof sc_status, "Applied to %u %s. Skipped %u locked, %u unavailable.%s%s",
@@ -362,6 +395,8 @@ static void sc_apply(const SC_Bundle *bundle, bool all, const char *lock_file) {
     } else if (applied) {
         snprintf(sc_status, sizeof sc_status, "Applied to %u %s.",
                  applied, applied == 1 ? "trooper" : "troopers");
+    } else if (rac_failed) {
+        strcpy(sc_status, "Equipment unchanged.");
     } else if (same) {
         strcpy(sc_status, all ? "All troopers already match." : "This slot already matches.");
     } else {
@@ -371,6 +406,11 @@ static void sc_apply(const SC_Bundle *bundle, bool all, const char *lock_file) {
         const size_t used = strlen(sc_status);
         snprintf(sc_status + used, sizeof sc_status - used, "\nSame-name replacement used for %u %s.",
                  substituted, substituted == 1 ? "trooper" : "troopers");
+    }
+    if(rac_failed){
+        const size_t used=strlen(sc_status);
+        snprintf(sc_status+used,sizeof sc_status-used,"\nRAC counts could not be applied to %u %s.",
+                 rac_failed,rac_failed==1?"trooper":"troopers");
     }
 }
 static void sc_frame(void) {
@@ -420,7 +460,7 @@ static void sc_click(void *item, float x, float y, void *user) {
     if (!sc_menu_slot(slot) || sc_pending != SC_COPY || !pm_get_context()) return;
     if (action == SC_COPY) {
         const int previous = sc_clipboard.slot;
-        if (sc_capture(pm_live_selected, slot, &sc_clipboard)) {
+        if (sc_capture_copy(pm_live_selected, slot, &sc_clipboard)) {
             void *screen = pm_pointer(*pm_game_gui, pm_gui_screen);
             void *inventory = sc_inventory(screen);
             if (previous != slot) sc_update_buttons(inventory, previous);
@@ -433,7 +473,7 @@ static void sc_click(void *item, float x, float y, void *user) {
     sc_notice_cursor = (NoticeVec){NAN, NAN};
     if (io) memcpy(&sc_notice_cursor, io + sc_mouse_pos, sizeof sc_notice_cursor);
     if (action == SC_PASTE_ALL) {
-        if (!sc_capture(pm_live_selected, slot, &sc_pending_bundle)) {
+        if (!sc_capture_copy(pm_live_selected, slot, &sc_pending_bundle)) {
             strcpy(sc_status, "Could not read this equipment slot.");
             sc_notice_until = GetTickCount64() + 2000;
             return;

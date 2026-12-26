@@ -390,7 +390,133 @@ static void test_same_name_fallback(void) {
     gmo_choices = NULL;
 }
 
+static unsigned char rac_squad[64+4*512];
+static int32_t rac_counts[4],rac_secondary[4],rac_smokes[4];
+static bool rac_scopes[4],rac_fail_begin;
+static unsigned rac_saves,rac_refreshes,rac_begins,rac_ends;
+static unsigned char *rac_target(int i){return rac_squad+64+(size_t)i*512;}
+static int rac_index(const void *tr){
+    for(int i=0;i<4;i++)if(tr==rac_target(i))return i;
+    return -1;
+}
+static const void *rac_mock_squad(const void *tr){return rac_index(tr)>=0?rac_squad:NULL;}
+static bool rac_mock_get(const void *tr,int32_t slot,int32_t *count){
+    if(slot!=0)return false;
+    int i=rac_index(tr);
+    if(tr==source){*count=3;return true;}
+    if(i<0)return false;
+    *count=rac_counts[i];return true;
+}
+static bool rac_mock_secondary(const void *tr,int32_t slot,int32_t *count){
+    if(slot!=0)return false;
+    int i=rac_index(tr);
+    if(tr==source){*count=0;return true;}
+    if(i<0)return false;
+    *count=rac_secondary[i];return true;
+}
+static bool rac_mock_set(void *tr,int32_t slot,const char *item,int32_t count){
+    int i=rac_index(tr);assert(i>=0&&rac_scopes[i]&&slot==0);
+    assert(!strcmp(item,"Allowed")&&!strcmp((const char*)slot_at(tr,slot),item));
+    rac_counts[i]=count;return true;
+}
+static bool rac_mock_set_secondary(void *tr,int32_t slot,const char *item,int32_t count){
+    int i=rac_index(tr);assert(i>=0&&rac_scopes[i]&&slot==0);
+    assert(!strcmp(item,"Allowed")&&!strcmp((const char*)slot_at(tr,slot),item));
+    rac_secondary[i]=count;return true;
+}
+static bool rac_mock_begin(void *tr){
+    int i=rac_index(tr);assert(i>=0&&!rac_scopes[i]);
+    if(rac_fail_begin)return false;
+    rac_scopes[i]=true;rac_begins++;return true;
+}
+static void rac_mock_end(void *tr){
+    int i=rac_index(tr);assert(i>=0&&rac_scopes[i]);
+    rac_scopes[i]=false;rac_ends++;
+}
+static const GMO_RacApi rac_mock_api={
+    sizeof(GMO_RacApi),rac_mock_get,rac_mock_set,rac_mock_begin,rac_mock_end,
+    rac_mock_secondary,rac_mock_set_secondary
+};
+static void rac_mock_save(void){
+    if(gmo_rac&&!rac_fail_begin){
+        assert(rac_scopes[0]&&rac_scopes[1]&&!rac_scopes[2]&&!rac_scopes[3]);
+    }
+    rac_saves++;
+}
+static void rac_mock_refresh(void *tr,void *inventory){(void)tr;(void)inventory;rac_refreshes++;}
+static void rac_mock_stats(void *tr,const void *squad,bool b,void *screen){
+    (void)tr;(void)squad;(void)b;(void)screen;
+}
+static void *rac_mock_find(void *under,const char *name){(void)under;(void)name;return NULL;}
+static bool rac_mock_allowed(const void *equipment,const void *tr){
+    assert(equipment);return tr!=rac_target(3);
+}
+static void rac_mock_choices(const void *tr,const char *slot,GMO_Choices *choices){
+    (void)tr;(void)slot;choices->items[choices->count++]=&free_item;
+}
+static void test_rac_slot_integration(void){
+    setup();
+    static const DK2ML_API fake={.Log=quiet_log,.GuiFind=rac_mock_find};
+    loader=&fake;trooper_size=512;sc_stars_offset=unlock_cost_offset=0;
+    can_use=rac_mock_allowed;gmo_choices=rac_mock_choices;sc_fallback_ready=false;sc_muzzle_swap_ready=false;
+    for(int i=0;i<PM_EQUIPMENT;i++)pm_inventory_slots[i]=i;
+    put(source,0,"Allowed",100);
+    for(int i=1;i<4;i++)put(source,i,"",0);
+    memset(rac_squad,0,sizeof rac_squad);
+    int roster_count=4;memcpy(rac_squad,&roster_count,4);strcpy((char*)rac_squad+8,"Unit");
+    pm_squad_count=0;pm_squad_roster=64;el_squad_name=8;el_trooper_name=0;
+    el_inventory_count=PM_EQUIPMENT;el_group_names[0]="PrimaryWeapon";
+    pm_get_squad=rac_mock_squad;pm_live_roster=rac_target(0);pm_live_squad=rac_squad;
+    pm_context.count=4;pm_live_selected=sc_owner=rac_target(0);sc_unlocks_offset=32;
+    static void *screen=(void*)1, *gui=&screen;
+    pm_game_gui=&gui;pm_gui_screen=0;pm_roster_save=rac_mock_save;
+    pm_update_inventory=rac_mock_refresh;pm_update_stats=rac_mock_stats;
+    for(int i=0;i<4;i++){
+        snprintf((char*)rac_target(i),48,"Trooper%d",i);
+        put(rac_target(i),0,i==1||i==2?"Allowed":"Old",20+i);
+        for(int j=1;j<4;j++)put(rac_target(i),j,"",0);
+        rac_counts[i]=i+5;rac_secondary[i]=i+1;rac_smokes[i]=2;
+        rac_scopes[i]=false;
+    }
+    rac_saves=rac_refreshes=rac_begins=rac_ends=0;rac_fail_begin=false;
+    gmo_rac=&rac_mock_api;
+    SC_Bundle b;
+    assert(sc_capture_copy(source,0,&b)&&b.rac.have_count&&b.rac.count==3&&
+           b.rac.have_secondary&&b.rac.secondary==0);
+    sc_apply(&b,true,"[Unit|Trooper2]\nlocked=PrimaryWeapon\n");
+    assert(!strcmp((const char*)slot_at(rac_target(0),0),"Allowed"));
+    assert(rac_counts[0]==3&&rac_counts[1]==3&&rac_secondary[0]==0&&rac_secondary[1]==0);
+    assert(rac_counts[2]==7&&rac_counts[3]==8&&rac_secondary[2]==3&&rac_secondary[3]==4);
+    assert(!strcmp((const char*)slot_at(rac_target(3),0),"Old"));
+    assert(rac_saves==1&&rac_refreshes==1&&rac_begins==2&&rac_ends==2);
+    for(int i=0;i<4;i++)assert(!rac_scopes[i]&&rac_smokes[i]==2);
+    assert(strstr(sc_status,"Applied to 2 troopers")&&strstr(sc_status,"1 locked, 1 unavailable"));
+
+    // Identical gear with a different count is a count-only action.
+    sc_owner=rac_target(1);rac_counts[1]=9;
+    sc_apply(&b,false,NULL);
+    assert(rac_counts[1]==3&&rac_saves==1&&rac_refreshes==2&&rac_ends==3);
+    sc_apply(&b,false,NULL);
+    assert(rac_begins==3&&rac_ends==3&&rac_refreshes==2);
+
+    // Denied scopes do not block gear or silently set counts.
+    rac_fail_begin=true;sc_owner=rac_target(0);put(rac_target(0),0,"Old",20);rac_counts[0]=6;
+    sc_apply(&b,false,NULL);
+    assert(!strcmp((const char*)slot_at(rac_target(0),0),"Allowed")&&rac_counts[0]==6);
+    assert(strstr(sc_status,"RAC counts could not be applied"));
+
+    // If RAC is not installed, retain ordinary GMO behavior.
+    gmo_rac=NULL;rac_fail_begin=false;put(rac_target(0),0,"Old",20);
+    assert(sc_capture_copy(source,0,&b)&&!b.rac.have_count&&!b.rac.have_secondary);
+    sc_apply(&b,false,NULL);
+    assert(!strcmp((const char*)slot_at(rac_target(0),0),"Allowed")&&rac_counts[0]==6);
+    assert(rac_begins==3&&rac_ends==3);
+    pm_get_squad=NULL;gmo_choices=NULL;
+    el_inventory_count=0;sc_owner=NULL;
+    puts("RAC slot integration checks passed: zero, identical gear, locked/incompatible recipients, managed save, and optional absence.");
+}
 int main(void) {
+    test_rac_slot_integration();
     test_locked_whole_paste();
     test_slot_bundle();
     test_universal_bindings();
