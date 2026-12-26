@@ -530,6 +530,8 @@ static void test_rac_slot_integration(void){
         put(rac_target(i),11,i==1?"Flash":"Smoke",40+i);
         rac_counts[i]=i+5;rac_secondary[i]=i+1;rac_smokes[i]=2;
     }
+    pm_class_offset=448;
+    for(int i=0;i<4;i++)strcpy((char*)rac_target(i)+pm_class_offset,"Role");
     void *gui_fields[2]={rac_target(0),source};
     pm_gui_selected=0;rac_whole_copied_offset=sizeof(void*);
     DK2ML_Regs outer={.rcx=(uintptr_t)gui_fields,.rdx=1};
@@ -564,6 +566,32 @@ static void test_rac_slot_integration(void){
     for(int i=0;i<4;i++)assert(rac_scopes[i]); // still scoped during native Save and outer post
     paste_post(&outer,NULL);
     assert(!rac_whole_active&&!paste_depth&&rac_begins==rac_ends);
+    for(int i=0;i<4;i++)assert(!rac_scopes[i]);
+
+    // The native bulk path may inline copying and bypass the inner hook
+    // completely. Only exact-class targets, accepted items, and unlocked
+    // counts receive updates in the outer post-hook.
+    strcpy((char*)rac_target(3)+pm_class_offset,"OtherRole");
+    el_group_names[11]="UtilityPouch1";
+    for(int i=0;i<4;i++){
+        put(rac_target(i),0,"Allowed",100);
+        put(rac_target(i),11,"Flash",101);
+        rac_counts[i]=i+5;rac_secondary[i]=i+1;rac_smokes[i]=2;
+    }
+    // A native rejected utility slot remains different.
+    put(rac_target(1),11,"Smoke",22);
+    outer=(DK2ML_Regs){.rcx=(uintptr_t)gui_fields,.rdx=1};
+    paste_pre(&outer,NULL);assert(rac_whole_active&&rac_whole_active->section_count==3);
+    rac_whole_collect_section(rac_whole_active,rac_target(0),rac_target(0),4,
+        "[Unit|Trooper2]\nlocked=PrimaryWeapon UtilityPouch1\n");
+    for(int i=0;i<4;i++)assert(rac_scopes[i]); // native Save occurs here
+    // No calls to copy_pre or copy_post in this fixture.
+    paste_post(&outer,NULL);
+    assert(rac_counts[0]==3&&rac_counts[1]==3&&rac_secondary[0]==0&&rac_secondary[1]==0);
+    assert(rac_smokes[0]==4&&rac_smokes[1]==2);
+    assert(rac_counts[2]==7&&rac_counts[3]==8&&rac_secondary[2]==3&&rac_secondary[3]==4);
+    assert(rac_smokes[2]==2&&rac_smokes[3]==2);
+    assert(rac_begins==rac_ends);
     for(int i=0;i<4;i++)assert(!rac_scopes[i]);
 
     // Single whole-loadout paste does not scope or change other troopers.

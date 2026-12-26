@@ -12,6 +12,10 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 
 The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. With the game closed, update the DLL in the `native` folder of an existing GMO package and copy the contents of `build/package` into the package root, including the Empty item definitions in `equipment`. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
 
+## GMO 0.5.52-dev
+
+- Handles native section Paste to All builds that inline the per-trooper equipment copy. Records the selected class and recipient lock masks before the native action; after it completes, applies RAC counts only to final matching, unlocked slots for recipients not already handled by the individual copy hook. Other classes and rejected items remain untouched. Local validation pending.
+
 ## GMO 0.5.51-dev
 
 - Completes optional RAC integration for trooper, section and unit presets. Format-1 preset files now include optional per-member RAC count fields beside their associated item IDs (including zero and independent secondary counts). All equipment and supported counts are captured even for locked slots; apply honors recipient locks and missing gear, including count-only changes. Older presets without the new fields remain valid; with the new RAC API, their unspecified counts remain unchanged. Existing optional counts are retained when resaving the same item without access to RAC. Legacy RAC sidecars are not imported automatically. Local validation pending.
