@@ -4,15 +4,16 @@ I made Gear Management Overhaul because I wanted to spend less time switching me
 
 [h1]What it adds[/h1]
 [list]
-[*][b]One-page equipment screen.[/b] Choose glasses, gloves, patches, and both extra equipment slots for Vector One and other mods using them alongside your regular gear.
-[*][b]Expanded copy and paste.[/b] Both extra equipment slots and all nine cosmetic slots carry over, including patches.
-[*][b]Named loadout presets.[/b] Save, apply, rename, and delete presets for individual troopers, sections, and whole units. Section and unit presets keep each member&apos;s loadout separate. You can also include portraits when saving a preset. The preset list filters by unit type and compatible roles.
+[*][b]One-page equipment screen.[/b] Choose glasses, gloves, patches, and both extra equipment slots for Vector One and other mods using them alongside your regular gear. Equipment slots are hidden when there is nothing available to equip.
+[*][b]Expanded and per-slot copy and paste.[/b] Copy entire loadouts or individual equipment slots, including both extra equipment slots and all nine cosmetic slots. Apply individual slots to one trooper or across the unit. Locked slots are preserved, incompatible equipment is skipped, and paste results tell you which recipients were skipped.
+[*][b]Named loadout presets.[/b] Save, apply, rename, and delete presets for individual troopers, sections, and whole units. Section and unit presets keep each member&apos;s loadout separate. You can also include portraits when saving a preset. The preset list filters by unit type and compatible roles and remains open while you manage equipment.
+[*][b]Realistic Ammo Count integration.[/b] With the updated RAC installed, ammunition and equipment quantities carry over when copying individual slots, pasting whole loadouts, or saving and applying presets. Locked slots retain their quantities even if the equipment is identical.
 [*][b]Portrait picker.[/b] Click the large trooper portrait to browse a grid and pick one directly. The default arrows still work, but you no longer have to click them 69 times to get the portrait you want.
 [/list]
 
 [h1]Requirements and compatibility[/h1]
 ✅ You can use the equipment screen without Modloader.
-⚠️ DK2 Modloader is required for expanded copy/paste, presets, the portrait picker and the equipment grid. Follow the [url=https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players]DK2 Modloader installation instructions[/url].
+⚠️ DK2 Modloader 2.0.3 or newer is required for expanded copy/paste, presets, the portrait picker and the equipment grid. Follow the [url=https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players]DK2 Modloader installation instructions[/url].
 After enabling GMO, quit the game fully and relaunch it through Steam so the Modloader can load it.
 
 [h2]Recommended companion mods[/h2]
@@ -22,11 +23,14 @@ After enabling GMO, quit the game fully and relaunch it through Steam so the Mod
 [/list]
 If you use these companion mods, load [b]GMO last[/b] to enjoy their additional features within GMO&apos;s one-page equipment layout.
 
+[h2]Realistic Ammo Count[/h2]
+RAC is entirely optional. Its new integration interface is required to copy and save RAC quantities; GMO still works without RAC or with an older RAC version, but the new count-aware features require the updated RAC. Resave older presets with RAC enabled to include their quantities.
+
 [h2]Trooper Toolbox[/h2]
 ⚠️ You should disable [b]Trooper Toolbox[/b] when using GMO, since both cover the same equipment screen. era&apos;s UI Enhancements supports TT. But if you want GMO and era&apos;s UI Enhancements, leave TT disabled.
 If some mods like Dron&apos;s Armory &quot;force&quot; you to enable Trooper Toolbox, [b]activate GMO last / after Trooper Toolbox[/b] and it should work just fine.
 
-Tested with Door Kickers 2 [b]v1.14 on Windows[/b].
+Tested with Door Kickers 2 [b]v1.16 on Windows[/b].
 
 [h1]Quick start[/h1]
 [list]
@@ -41,8 +45,9 @@ Huge thanks to:
 [*][b]AnthonyNonStop[/b] for In-Game Camouflage Selector.
 [*][b]era[/b] for UI Enhancements.
 [*][b]gabrweu[/b] for creating Door Kickers 2 Modloader.
+[*][b][url=https://github.com/clueless2000/RealisticAmmoCount]braindead12[/url][/b] for implementing the Realistic Ammo Count integration interface and collaborating on compatibility.
 [/list]
 
 [i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
 
-Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.52-dev&#10;- Optional Realistic Ammo Count integration: individual slot, full loadout and preset copy/paste carry compatible RAC counts while retaining locked slots.&#10;- Unused equipment slots stay hidden after you select an item." languageMod="" tags="UI" ugcId="3844387255"/>
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.52&#10;- Optional Realistic Ammo Count integration: copy and paste ammo quantities with individual equipment slots and entire loadouts, including Paste to All.&#10;- Loadout presets now save and restore RAC quantities. Locked slots keep their existing quantities, even when the equipment matches.&#10;- Fixed unused equipment slots becoming visible after selecting gear." languageMod="" tags="UI" ugcId="3844387255"/>

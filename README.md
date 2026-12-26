@@ -12,25 +12,13 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 
 The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. With the game closed, update the DLL in the `native` folder of an existing GMO package and copy the contents of `build/package` into the package root, including the Empty item definitions in `equipment`. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
 
-## GMO 0.5.52-dev
+## GMO 0.5.52
 
-- Handles native section Paste to All builds that inline the per-trooper equipment copy. Records the selected class and recipient lock masks before the native action; after it completes, applies RAC counts only to final matching, unlocked slots for recipients not already handled by the individual copy hook. Other classes and rejected items remain untouched. Local validation pending.
-
-## GMO 0.5.51-dev
-
-- Completes optional RAC integration for trooper, section and unit presets. Format-1 preset files now include optional per-member RAC count fields beside their associated item IDs (including zero and independent secondary counts). All equipment and supported counts are captured even for locked slots; apply honors recipient locks and missing gear, including count-only changes. Older presets without the new fields remain valid; with the new RAC API, their unspecified counts remain unchanged. Existing optional counts are retained when resaving the same item without access to RAC. Legacy RAC sidecars are not imported automatically. Local validation pending.
-
-## GMO 0.5.50-dev
-
-- Fixes the whole-loadout regression fixture to use separate scratch storage for the outer paste and inner copy hooks; RAC scope cleanup checks the active context. No change to equipment or count-copy rules.
-
-## GMO 0.5.49-dev
-
-- Extends optional RAC integration to the native whole-loadout Paste and Paste to All in the current section actions. The native copied trooper is the source. RAC counts are applied only after GMO has restored locked equipment and validated the final slot; accepted same-name replacements are included. Scope covers the native roster save and legacy RAC paste post-hook. Presets remain unchanged. Local validation pending.
-
-## GMO 0.5.48-dev
-
-- Initial optional integration with braindead12's Realistic Ammo Count (`RAC.LoadoutCounts` v1). Copy/Paste of one slot and Paste to All capture the regular and (where supported) secondary count, apply only to accepted and unlocked slots, and hold the managed scopes through the roster save. Already-equipped matching gear can receive a different count. Without RAC the equipment actions still work. Full-loadout paste and preset files remain unchanged for this MVP. Local validation pending.
+- Optional integration with braindead12's [Realistic Ammo Count](https://github.com/clueless2000/RealisticAmmoCount) via its published `RAC.LoadoutCounts` interface. Individual slot, whole-loadout and section Paste to All operations transfer supported counts, respecting recipient locks and equipment compatibility even for identical items.
+- Trooper, section and unit presets store optional per-member RAC counts (including zero and independent secondary counts). Older presets remain valid; resave them with RAC enabled to capture quantities. Existing saved counts are retained when resaving the same item without RAC's interface. Legacy RAC sidecars are not imported automatically.
+- GMO remains usable without RAC or with an older RAC version. The count-aware integration requires the updated RAC interface.
+- Unused equipment slots stay hidden after selecting gear.
+- In-game testing of 0.5.52-dev confirmed paste, Paste to All, presets, locks and operation without RAC. The stable promotion changes only metadata and documentation.
 
 ## GMO 0.5.46-dev
 
