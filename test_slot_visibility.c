@@ -183,6 +183,11 @@ static void test_developer_item_names(void) {
     gmo_dev_text_vtable=&tag;gmo_dev_scale_offset=(int)((unsigned char *)&sample.scale-(unsigned char *)&sample);
     gmo_dev_smaller(&sample);assert(sample.scale==0.72f);
     sample.scale=0.5f;gmo_dev_smaller(&sample);assert(sample.scale==0.5f);
+    assert(gmo_dev_text_fit(0.72f,200,16,100,14)==0.5f);
+    assert(gmo_dev_text_fit(0.72f,60,16,100,14)==0.72f);
+    assert(gmo_dev_compact(3)&&gmo_dev_compact(7)&&!gmo_dev_compact(0));
+    char variant_id[PM_TEXT]={0};bool variant=false;
+    assert(gmo_dev_slot_id(roster[0],3,variant_id,&variant)&&variant&&!strcmp(variant_id,"com_vhsK2"));
     gmo_dev_scale_offset=-1;gmo_dev_text_vtable=NULL;
     loader=saved;
 }

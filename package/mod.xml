@@ -50,4 +50,4 @@ Huge thanks to:
 
 [i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
 
-Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.54-dev&#10;- Shows small, muted equipment XML names in the item picker and main inventory when developer mode is enabled." languageMod="" tags="UI" ugcId="3844387255"/>
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.55-dev&#10;- Refines equipment card spacing, developer-mode labels and compatibility with Realistic Ammo Count controls." languageMod="" tags="UI" ugcId="3844387255"/>
