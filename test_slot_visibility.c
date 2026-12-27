@@ -184,6 +184,9 @@ static void test_developer_item_names(void) {
     gmo_dev_smaller(&sample);assert(sample.scale==0.72f);
     sample.scale=0.5f;gmo_dev_smaller(&sample);assert(sample.scale==0.5f);
     assert(gmo_dev_text_fit(0.72f,200,16,100,14)==0.5f);
+    assert(gmo_dev_text_fit(1.0f,150,20,140,0)==140.0f/150.0f);
+    assert(gmo_dev_text_fit(1.0f,90,20,140,0)==1.0f);
+    assert(gmo_dev_clamp(40,-20,20)==20 && gmo_dev_clamp(-40,-20,20)==-20);
     assert(gmo_dev_text_fit(0.72f,60,16,100,14)==0.72f);
     assert(gmo_dev_compact(3)&&gmo_dev_compact(7)&&!gmo_dev_compact(0));
     char variant_id[PM_TEXT]={0};bool variant=false;
