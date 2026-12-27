@@ -50,4 +50,4 @@ Huge thanks to:
 
 [i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
 
-Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.52&#10;- Optional Realistic Ammo Count integration: copy and paste ammo quantities with individual equipment slots and entire loadouts, including Paste to All.&#10;- Loadout presets now save and restore RAC quantities. Locked slots keep their existing quantities, even when the equipment matches.&#10;- Fixed unused equipment slots becoming visible after selecting gear." languageMod="" tags="UI" ugcId="3844387255"/>
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.53-dev&#10;- Shows exact equipment XML names on item cards in developer mode, including the UI Enhancements grid." languageMod="" tags="UI" ugcId="3844387255"/>

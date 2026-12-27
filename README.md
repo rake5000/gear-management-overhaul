@@ -12,6 +12,10 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 
 The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. With the game closed, update the DLL in the `native` folder of an existing GMO package and copy the contents of `build/package` into the package root, including the Empty item definitions in `equipment`. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
 
+## GMO 0.5.53-dev
+
+- Displays the exact equipment XML name in muted text on stock and grid item cards in the game's developer mode, including all UI Enhancements grid sizes. Reuses the native sort-ID visibility flag and the existing item ID label; no equipment logic changes.
+
 ## GMO 0.5.52
 
 - Optional integration with braindead12's [Realistic Ammo Count](https://github.com/clueless2000/RealisticAmmoCount) via its published `RAC.LoadoutCounts` interface. Individual slot, whole-loadout and section Paste to All operations transfer supported counts, respecting recipient locks and equipment compatibility even for identical items.

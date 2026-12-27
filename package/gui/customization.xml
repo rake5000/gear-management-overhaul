@@ -815,7 +815,7 @@
 				<StaticImage origin="0 16" name="#image">
 					<RenderObject2D texture="data/models/weapons/m4_ui.dds" />
 				</StaticImage>
-				<StaticText name="#id" font="paragraph_2" hidden="true" />
+				<StaticText name="#id" align="lb" origin="10 38" sizeX="390" sizeY="20" font="paragraph_3" fontAutoDownsize="true" textColor="888178" hidden="true" acceptInput="false" ignoreFocus="true" />
 				<StaticText name="#name" origin="10 4" text="M4 Carbine" font="paragraph_2" align="lb" textColor="f0e3cc" />
 				<StaticText name="#sortid" font="paragraph_3" origin="0 -5" align="ct" hidden="true" />
 				<Item name="#unlock" origin="-4 -12" align="rt" hidden="true" sizeX="100" sizeY="48">
