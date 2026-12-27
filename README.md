@@ -12,6 +12,10 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 
 The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. With the game closed, update the DLL in the `native` folder of an existing GMO package and copy the contents of `build/package` into the package root, including the Empty item definitions in `equipment`. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
 
+## GMO 0.5.54-dev
+
+- Places developer XML names between the icon and the regular name (or at the bottom of icon-only cells), reduces text size and contrast, and extends the labels to equipped items in the main inventory. Resolves the native Options::devMode flag directly; picker sort-ID visibility remains a fallback.
+
 ## GMO 0.5.53-dev
 
 - Displays the exact equipment XML name in muted text on stock and grid item cards in the game's developer mode, including all UI Enhancements grid sizes. Reuses the native sort-ID visibility flag and the existing item ID label; no equipment logic changes.

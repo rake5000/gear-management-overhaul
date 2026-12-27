@@ -815,7 +815,7 @@
 				<StaticImage origin="0 16" name="#image">
 					<RenderObject2D texture="data/models/weapons/m4_ui.dds" />
 				</StaticImage>
-				<StaticText name="#id" align="lb" origin="10 38" sizeX="390" sizeY="20" font="paragraph_3" fontAutoDownsize="true" textColor="888178" hidden="true" acceptInput="false" ignoreFocus="true" />
+				<StaticText name="#id" align="lb" origin="10 30" sizeX="390" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" />
 				<StaticText name="#name" origin="10 4" text="M4 Carbine" font="paragraph_2" align="lb" textColor="f0e3cc" />
 				<StaticText name="#sortid" font="paragraph_3" origin="0 -5" align="ct" hidden="true" />
 				<Item name="#unlock" origin="-4 -12" align="rt" hidden="true" sizeX="100" sizeY="48">
@@ -1245,6 +1245,7 @@
 				<StaticImage name="#r5k_slot_SupportGear3_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_SupportGear3" align="b" origin="0 -30" sizeX="310" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="SupportGear2" align="r" origin="-493 -435" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1300,6 +1301,7 @@
 				<StaticImage name="#r5k_slot_SupportGear2_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_SupportGear2" align="b" origin="0 -30" sizeX="144" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="Custom9" align="r" origin="-153 278" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1355,6 +1357,7 @@
 				<StaticImage name="#r5k_slot_Custom9_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_Custom9" align="b" origin="0 -64" sizeX="144" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="Custom8" align="r" origin="-373 -206" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1410,6 +1413,7 @@
 				<StaticImage name="#r5k_slot_Custom8_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_Custom8" align="b" origin="0 -64" sizeX="144" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="Custom7" align="r" origin="-373 528" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1465,6 +1469,7 @@
 				<StaticImage name="#r5k_slot_Custom7_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_Custom7" align="b" origin="0 -64" sizeX="144" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="Custom6" align="r" origin="-153 -206" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1520,6 +1525,7 @@
 				<StaticImage name="#r5k_slot_Custom6_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_Custom6" align="b" origin="0 -64" sizeX="144" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="Custom5" align="r" origin="-593 -206" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1575,6 +1581,7 @@
 				<StaticImage name="#r5k_slot_Custom5_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_Custom5" align="b" origin="0 -64" sizeX="144" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="Custom4" align="r" origin="-153 30" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1630,6 +1637,7 @@
 				<StaticImage name="#r5k_slot_Custom4_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_Custom4" align="b" origin="0 -64" sizeX="144" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="Custom3" align="r" origin="-593 30" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1685,6 +1693,7 @@
 				<StaticImage name="#r5k_slot_Custom3_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_Custom3" align="b" origin="0 -64" sizeX="144" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="Custom2" align="r" origin="-153 528" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1740,6 +1749,7 @@
 				<StaticImage name="#r5k_slot_Custom2_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_Custom2" align="b" origin="0 -64" sizeX="144" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="Custom1" align="r" origin="-373 30" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1795,6 +1805,7 @@
 				<StaticImage name="#r5k_slot_Custom1_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_Custom1" align="b" origin="0 -64" sizeX="144" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="PrimaryWeapon" align="r" origin="-1099 -435" defaultState="UncheckedState">
 				<UncheckedState>
@@ -1864,6 +1875,7 @@
 					<StaticImage origin="44 0" name="#r5k_border_PrimaryWeaponMuzzle_3">
 						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
 					</StaticImage>
+					<StaticText name="#r5k_dev_item_PrimaryWeaponMuzzle" align="b" origin="0 -15" sizeX="80" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 				</Checkbox>
 				<Checkbox name="PrimaryWeaponScope" align="b" origin="209.333 58.5" defaultState="UncheckedState">
 					<UncheckedState sizeX="110">
@@ -1903,6 +1915,7 @@
 					<StaticImage origin="44 0" name="#r5k_border_PrimaryWeaponScope_3">
 						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
 					</StaticImage>
+					<StaticText name="#r5k_dev_item_PrimaryWeaponScope" align="b" origin="0 -15" sizeX="80" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 				</Checkbox>
 				<Checkbox name="PrimaryWeaponAmmo" align="b" origin="187.333 0" defaultState="UncheckedState">
 					<UncheckedState sizeX="60">
@@ -1942,6 +1955,7 @@
 					<StaticImage origin="22 0" name="#r5k_border_PrimaryWeaponAmmo_3">
 						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
 					</StaticImage>
+					<StaticText name="#r5k_dev_item_PrimaryWeaponAmmo" align="b" origin="0 -15" sizeX="36" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 				</Checkbox>
 				<StaticImage origin="0 80.5" name="#r5k_border_PrimaryWeapon_0">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="4" color="ffffffff" blendMode="none" />
@@ -1970,6 +1984,7 @@
 				<StaticImage name="#r5k_slot_PrimaryWeapon_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_PrimaryWeapon" align="b" origin="0 -30" sizeX="310" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="SecondaryWeapon" align="r" origin="-1099 -613" defaultState="UncheckedState">
 				<UncheckedState>
@@ -2039,6 +2054,7 @@
 					<StaticImage origin="44 0" name="#r5k_border_SecondaryWeaponMuzzle_3">
 						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
 					</StaticImage>
+					<StaticText name="#r5k_dev_item_SecondaryWeaponMuzzle" align="b" origin="0 -15" sizeX="80" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 				</Checkbox>
 				<Checkbox name="SecondaryWeaponScope" align="b" origin="209.333 58.5" defaultState="UncheckedState">
 					<UncheckedState sizeX="110">
@@ -2078,6 +2094,7 @@
 					<StaticImage origin="44 0" name="#r5k_border_SecondaryWeaponScope_3">
 						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
 					</StaticImage>
+					<StaticText name="#r5k_dev_item_SecondaryWeaponScope" align="b" origin="0 -15" sizeX="80" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 				</Checkbox>
 				<Checkbox name="SecondaryWeaponAmmo" align="b" origin="187.333 0" defaultState="UncheckedState">
 					<UncheckedState sizeX="60">
@@ -2117,6 +2134,7 @@
 					<StaticImage origin="22 0" name="#r5k_border_SecondaryWeaponAmmo_3">
 						<RenderObject2D texture="data/textures/gui/square.tga" sizeX="4" sizeY="48" color="ffffffff" blendMode="none" />
 					</StaticImage>
+					<StaticText name="#r5k_dev_item_SecondaryWeaponAmmo" align="b" origin="0 -15" sizeX="36" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 				</Checkbox>
 				<StaticImage origin="0 80.5" name="#r5k_border_SecondaryWeapon_0">
 					<RenderObject2D texture="data/textures/gui/square.tga" sizeX="322" sizeY="4" color="ffffffff" blendMode="none" />
@@ -2145,6 +2163,7 @@
 				<StaticImage name="#r5k_slot_SecondaryWeapon_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_SecondaryWeapon" align="b" origin="0 -30" sizeX="310" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="Helmet" align="r" origin="-593 528" defaultState="UncheckedState">
 				<UncheckedState>
@@ -2225,6 +2244,7 @@
 					<StaticImage name="#r5k_slot_HelmetNVG_paste_disabled" align="lb" origin="54 -28" hidden="true" acceptInput="false">
 						<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 					</StaticImage>
+					<StaticText name="#r5k_dev_item_HelmetNVG" align="b" origin="0 -15" sizeX="80" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 				</Checkbox>
 				<StaticText name="#name" origin="0 -170" text="Helmet" wordWrap="true" font="paragraph_3" align="t" textColor="f0e3cc" fontAutoDownsize="false" acceptInput="false" sizeX="204" />
 				<StaticImage origin="0 80.5" name="#r5k_border_Helmet_0">
@@ -2254,6 +2274,7 @@
 				<StaticImage name="#r5k_slot_Helmet_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_Helmet" align="b" origin="0 -64" sizeX="144" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="Armor" align="r" origin="-373 278" defaultState="UncheckedState">
 				<UncheckedState>
@@ -2309,6 +2330,7 @@
 				<StaticImage name="#r5k_slot_Armor_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_Armor" align="b" origin="0 -64" sizeX="144" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="UtilityPouch1" align="r" origin="-841 -435" defaultState="UncheckedState">
 				<UncheckedState>
@@ -2364,6 +2386,7 @@
 				<StaticImage name="#r5k_slot_UtilityPouch1_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_UtilityPouch1" align="b" origin="0 -30" sizeX="144" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="UtilityPouch2" align="r" origin="-667 -435" defaultState="UncheckedState">
 				<UncheckedState>
@@ -2419,6 +2442,7 @@
 				<StaticImage name="#r5k_slot_UtilityPouch2_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_UtilityPouch2" align="b" origin="0 -30" sizeX="144" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Checkbox name="SupportGear1" align="r" origin="-667 -613" defaultState="UncheckedState">
 				<UncheckedState>
@@ -2474,6 +2498,7 @@
 				<StaticImage name="#r5k_slot_SupportGear1_paste_disabled" align="lt" origin="4 -57" hidden="true" acceptInput="false">
 					<RenderObject2D texture="data/textures/gui/customization/loadout_paste_normal.tga" sizeX="24" sizeY="24" color="777777ff" />
 				</StaticImage>
+				<StaticText name="#r5k_dev_item_SupportGear1" align="b" origin="0 -30" sizeX="318" sizeY="14" font="paragraph_3" fontAutoDownsize="true" textColor="6f6963" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 			</Checkbox>
 			<Button name="#copy" align="r" origin="-235 -635" tooltip="@menu_cust_copy">
 				<RenderObject2D texture="data/textures/gui/customization/loadout_copy_normal.tga" />

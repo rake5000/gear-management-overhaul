@@ -77,6 +77,7 @@ typedef struct DevLabelNode {
     const char *name;
     int shown,count;
     struct DevLabelNode **children;
+    char text[PM_TEXT];
 } DevLabelNode;
 static unsigned dev_label_changes;
 static void *dev_label_find(void *under,const char *name) {
@@ -97,14 +98,19 @@ static int dev_label_children(void *item,void **out,int capacity) {
 }
 static int dev_label_shown(void *item) {return ((DevLabelNode *)item)->shown;}
 static void dev_label_show(void *item,int shown) {
-    DevLabelNode *p=item;assert(!strcmp(p->name,"#id"));
+    DevLabelNode *p=item;assert(!strcmp(p->name,"#id")||!strncmp(p->name,"#r5k_dev_item_",14));
     p->shown=shown;++dev_label_changes;
+}
+static DK2ML_Status dev_label_set_text(void *item,const char *name) {
+    DevLabelNode *p=item;
+    assert(strlen(name)<sizeof p->text);
+    strcpy(p->text,name);return DK2ML_OK;
 }
 static void test_developer_item_names(void) {
     const DK2ML_API *saved=loader;
     static const DK2ML_API api={
         .GuiFind=dev_label_find,.GuiChildren=dev_label_children,
-        .GuiIsShown=dev_label_shown,.GuiShow=dev_label_show
+        .GuiIsShown=dev_label_shown,.GuiShow=dev_label_show,.GuiSetText=dev_label_set_text
     };
     loader=&api;
     DevLabelNode sort={.name="#sortid"},stock_id={.name="#id"};
@@ -142,6 +148,42 @@ static void test_developer_item_names(void) {
     sort.shown=1;
     gmo_dev_names_sync(&stock,NULL);
     assert(stock_id.shown&&!grid_id.shown&&dev_label_changes==6);
+    // Native mode is authoritative even when the sort-ID widget has not appeared.
+    bool mode=true;gmo_dev_mode=&mode;sort.shown=0;
+    assert(gmo_dev_names_sync(&stock,&grid)&&stock_id.shown&&grid_id.shown);
+    mode=false;sort.shown=1;
+    assert(!gmo_dev_names_sync(&stock,&grid)&&!stock_id.shown&&!grid_id.shown);
+    gmo_dev_mode=NULL;
+
+    DevLabelNode primary_id={.name="#r5k_dev_item_PrimaryWeapon"};
+    DevLabelNode scope_id={.name="#r5k_dev_item_PrimaryWeaponScope"};
+    DevLabelNode *scopes[]={&scope_id};
+    DevLabelNode scope={.name="PrimaryWeaponScope",.shown=1,.count=1,.children=scopes};
+    DevLabelNode *primary_children[]={&scope,&primary_id};
+    DevLabelNode primary={.name="PrimaryWeapon",.shown=1,.count=2,.children=primary_children};
+    DevLabelNode *inventory_children[]={&primary};
+    DevLabelNode inv={.name="#inventory_panel",.shown=1,.count=1,.children=inventory_children};
+    memset(roster,0,sizeof roster);
+    strcpy(roster[0][0],"com_vhsK2");
+    gmo_dev_inventory_names(&inv,roster[0],true);
+    assert(primary_id.shown&&!strcmp(primary_id.text,"com_vhsK2")&&!scope_id.shown);
+    strcpy(roster[1][0],"com_M4");
+    gmo_dev_inventory_names(&inv,roster[1],true);
+    assert(primary_id.shown&&!strcmp(primary_id.text,"com_M4"));
+    roster[1][0][0]=0;
+    gmo_dev_inventory_names(&inv,roster[1],true);
+    assert(!primary_id.shown);
+    gmo_dev_inventory_names(&inv,roster[0],true);
+    assert(primary_id.shown);
+    gmo_dev_inventory_names(&inv,roster[0],false);
+    assert(!primary_id.shown);
+
+    int tag;
+    struct {void *vt;float scale;} sample={&tag,1.0f};
+    gmo_dev_text_vtable=&tag;gmo_dev_scale_offset=(int)((unsigned char *)&sample.scale-(unsigned char *)&sample);
+    gmo_dev_smaller(&sample);assert(sample.scale==0.72f);
+    sample.scale=0.5f;gmo_dev_smaller(&sample);assert(sample.scale==0.5f);
+    gmo_dev_scale_offset=-1;gmo_dev_text_vtable=NULL;
     loader=saved;
 }
 

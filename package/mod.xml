@@ -50,4 +50,4 @@ Huge thanks to:
 
 [i]ChatGPT was used to assist with research, development, coding, and artwork.[/i]
 
-Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.53-dev&#10;- Shows exact equipment XML names on item cards in developer mode, including the UI Enhancements grid." languageMod="" tags="UI" ugcId="3844387255"/>
+Source code: https://github.com/rake5000/gear-management-overhaul" changeNotes="Gear Management Overhaul 0.5.54-dev&#10;- Shows small, muted equipment XML names in the item picker and main inventory when developer mode is enabled." languageMod="" tags="UI" ugcId="3844387255"/>
