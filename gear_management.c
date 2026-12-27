@@ -1,7 +1,7 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include <stdbool.h>
 
-DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.56-dev", "Rake5000", "", 116);
+DK2ML_PLUGIN_MANIFEST(3, "Gear Management Overhaul", "0.5.57-dev", "Rake5000", "", 116);
 static const DK2ML_API *loader;
 #include "rac_slot_counts.h"
 #ifdef GMO_STANDALONE_PICKER
@@ -305,8 +305,8 @@ static bool init_copying(void) {
 #include "portrait_picker.h"
 #include "universal_bindings.h"
 #include "slot_visibility.h"
-#include "developer_item_names.h"
 #include "slot_actions.h"
+#include "equipment_hover_tooltip.h"
 #include "rac_whole_paste.h"
 
 static uint64_t el_trooper_locks(const char *text, const void *trooper) {
@@ -424,7 +424,7 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api, const DK2ML_PluginInfo *
         loader->AddOption(&reset_diagnostics);
     }
     sc_init();
-    gmo_dev_names_init();
+    eh_init();
     rac_whole_copied_offset=loader->GetFieldOffset("GameGUI","m_pCustomizeCopiedTrooper");
     if(api->Subscribe(DK2ML_EVENT_PLUGINS_LOADED,gmo_rac_discover,NULL)!=DK2ML_OK)
         api->Log("GMO: optional RAC interface discovery unavailable.");
@@ -432,6 +432,6 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api, const DK2ML_PluginInfo *
 #ifdef GMO_STANDALONE_PICKER
     if (!gmo_init_standalone_picker(api)) api->Log("GMO standalone equipment grid initialization unavailable.");
 #endif
-    api->Log("Gear Management Overhaul v0.5.56-dev loaded.");
+    api->Log("Gear Management Overhaul v0.5.57-dev loaded.");
     return 0;
 }

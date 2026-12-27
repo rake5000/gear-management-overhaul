@@ -12,19 +12,8 @@ Install [Zig 0.16.0](https://ziglang.org/download/) and make sure `zig` is on PA
 
 The output is `build/Rake5000GearManagementOverhaul.dll`. The build and tests require no local Door Kickers 2 installation. With the game closed, update the DLL in the `native` folder of an existing GMO package and copy the contents of `build/package` into the package root, including the Empty item definitions in `equipment`. Follow the [DK2 Modloader installation instructions](https://github.com/gabrweu/doorkickers-modloader#installation-steps-for-players).
 
-## GMO 0.5.56-dev
-- Restores original equipment graphics, keeps card geometry and regular labels in XML, uses the native single-line auto-downsize option for bottom-row names, selects fixed developer-ID areas without moving the cards, and adds a cursor-relative full-ID tooltip. RAC controls remain untouched.
-
-## GMO 0.5.55-dev
-- Reorganizes the equipment card graphics and names, keeps separate space for Realistic Ammo Count controls, fits developer IDs to each card, and shows the full hovered item ID for compact attachments.
-
-## GMO 0.5.54-dev
-
-- Places developer XML names between the icon and the regular name (or at the bottom of icon-only cells), reduces text size and contrast, and extends the labels to equipped items in the main inventory. Resolves the native Options::devMode flag directly; picker sort-ID visibility remains a fallback.
-
-## GMO 0.5.53-dev
-
-- Displays the exact equipment XML name in muted text on stock and grid item cards in the game's developer mode, including all UI Enhancements grid sizes. Reuses the native sort-ID visibility flag and the existing item ID label; no equipment logic changes.
+## GMO 0.5.57-dev
+- Preserves the released 0.5.52 equipment layout unchanged. Shows localized item names on mouse-over for optics, ammo, muzzle and night-vision slots, plus exact internal item IDs in developer mode on inventory cards and picker entries. Uses the game's existing hover target and ImGui's cursor tooltip; no UI geometry changes.
 
 ## GMO 0.5.52
 

@@ -68,9 +68,8 @@ template gives more columns (shrink the icon's scale with it). GMO's 808-wide gr
 			     (about 28 px each): the plugin measures the wrapped text and cuts names that need a third. No sizeY, so
 			     the game reports the text's height. The plugin's text can't get longer than this placeholder -->
 			<StaticText name="#dk2ml_ep_cell_name" align="t" origin="0 -86" sizeX="252" wordWrap="true" font="paragraph_3" textColor="f0e3cc" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
-			<!-- The game's exact template ID. Hidden normally; GMO reveals it only in developer mode. -->
-			<StaticText name="#id" origin="0 -5" font="paragraph_3" fontAutoDownsize="false" textColor="8a817a" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
-			<StaticText name="#r5k_dev_picker_bottom" origin="0 -63" font="paragraph_3" fontAutoDownsize="false" textColor="8a817a" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
+			<!-- the Equipment_Template name, for the game (hidden) -->
+			<StaticText name="#id" font="paragraph_3" hidden="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 
 			<!-- locked: dimmed, with the unlock cost on a stars or battle honors ribbon like the stock list's -->
 			<StaticImage name="#dk2ml_ep_cell_locked" hidden="true">
@@ -149,8 +148,7 @@ template gives more columns (shrink the icon's scale with it). GMO's 808-wide gr
 				</StaticImage>
 			</StaticImage>
 			<StaticText name="#dk2ml_ep_cell_name" align="t" origin="0 -88" sizeX="188" wordWrap="true" font="paragraph_3" textColor="f0e3cc" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
-			<StaticText name="#id" origin="0 -6" font="paragraph_3" fontAutoDownsize="false" textColor="8a817a" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
-			<StaticText name="#r5k_dev_picker_bottom" origin="0 -63" font="paragraph_3" fontAutoDownsize="false" textColor="8a817a" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
+			<StaticText name="#id" font="paragraph_3" hidden="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 
 			<StaticImage name="#dk2ml_ep_cell_locked" hidden="true">
 				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="196" sizeY="148" color="0c0b0b90" />
@@ -225,7 +223,7 @@ template gives more columns (shrink the icon's scale with it). GMO's 808-wide gr
 					<RenderObject2D texture="data/models/weapons/m4_ui.dds" scaleX="0.75" scaleY="0.75" />
 				</StaticImage>
 			</StaticImage>
-			<StaticText name="#id" origin="0 -33" font="paragraph_3" fontAutoDownsize="false" textColor="8a817a" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
+			<StaticText name="#id" font="paragraph_3" hidden="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 
 			<StaticImage name="#dk2ml_ep_cell_locked" hidden="true">
 				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="196" sizeY="84" color="0c0b0b90" />
@@ -296,7 +294,7 @@ template gives more columns (shrink the icon's scale with it). GMO's 808-wide gr
 					<RenderObject2D texture="data/models/weapons/m4_ui.dds" scaleX="0.75" scaleY="0.75" />
 				</StaticImage>
 			</StaticImage>
-			<StaticText name="#id" origin="0 -21" font="paragraph_3" fontAutoDownsize="false" textColor="8a817a" hidden="true" acceptInput="false" ignoreFocus="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
+			<StaticText name="#id" font="paragraph_3" hidden="true" text="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" />
 
 			<StaticImage name="#dk2ml_ep_cell_locked" hidden="true">
 				<RenderObject2D texture="data/textures/gui/square.tga" sizeX="128" sizeY="60" color="0c0b0b90" />
